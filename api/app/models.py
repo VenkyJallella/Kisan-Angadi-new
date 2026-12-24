@@ -36,9 +36,13 @@ class Farmer(Base):
     bank_account: Mapped[str | None] = mapped_column(String(30))
     ifsc: Mapped[str | None] = mapped_column(String(11))
     sample: Mapped[bool] = mapped_column(Boolean, default=False)
-    # Rough location of the village (about 1 km), looked up from OpenStreetMap, for "farmers near you".
+    mandal: Mapped[str | None] = mapped_column(String(120))  # mandal, taluk or tehsil
+    pincode: Mapped[str | None] = mapped_column(String(6))
+    # Rough location (about 1 km), for "farmers near you": from the farm's GPS at registration, or looked up
+    # from OpenStreetMap by village, pincode or district. `located_by` says which.
     lat: Mapped[float | None] = mapped_column(Float)
     lng: Mapped[float | None] = mapped_column(Float)
+    located_by: Mapped[str | None] = mapped_column(String(10))  # device | village | pincode | district
 
 
 class Listing(Base):
@@ -56,6 +60,8 @@ class Listing(Base):
     photos: Mapped[int] = mapped_column(Integer, default=0)
     # Uploaded photos (Upload ids), first one is the cover.
     photo_ids: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    # Set when the photos are stock pictures, not this lot: shown as "Illustrative photo" with this credit.
+    photo_credit: Mapped[str | None] = mapped_column(String(300))
     status: Mapped[str] = mapped_column(String(10), index=True, default="pending")
     natural: Mapped[bool] = mapped_column(Boolean, default=False)
     review_note: Mapped[str | None] = mapped_column(Text)
@@ -144,6 +150,10 @@ class Application(Base):
     village: Mapped[str] = mapped_column(String(120))
     district: Mapped[str] = mapped_column(String(120))
     state: Mapped[str] = mapped_column(String(80))
+    mandal: Mapped[str | None] = mapped_column(String(120))
+    pincode: Mapped[str | None] = mapped_column(String(6))
+    lat: Mapped[float | None] = mapped_column(Float)  # the farm's GPS, rounded to about 1 km, if shared
+    lng: Mapped[float | None] = mapped_column(Float)
     language: Mapped[str] = mapped_column(String(2), default="en")
     crops: Mapped[list] = mapped_column(JSON, default=list)
     submitted_at: Mapped[datetime] = mapped_column(UTCDateTime())

@@ -3,8 +3,10 @@
 import { Link, usePathname } from "@/i18n/navigation";
 
 const items = [
-  ["Farmer verification", "/admin/farmers"],
-  ["Listing approvals", "/admin/listings"],
+  ["Overview", "/admin"],
+  ["Farmer applications", "/admin/farmers"],
+  ["Members", "/admin/members"],
+  ["Listings", "/admin/listings"],
   ["Orders and payouts", "/admin/orders"],
 ] as const;
 

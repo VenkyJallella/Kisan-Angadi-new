@@ -125,11 +125,13 @@ def test_registration_to_membership(client, staff):
     id_doc, land_doc = (upload(client, applicant).json()["id"] for _ in range(2))
     assert client.get("/v1/farmer/listings", headers=applicant).status_code == 403
     reg = {
-        "name": "Ramaiah K.", "village": "Tenali", "district": "Guntur", "state": "Andhra Pradesh",
-        "language": "te", "crops": ["turmeric", "chilli"], "upi": "ramaiah@okaxis",
+        "name": "Ramaiah K.", "village": "Tenali", "mandal": "Tenali", "district": "Guntur",
+        "state": "Andhra Pradesh", "pincode": "522201", "lat": 16.2391, "lng": 80.6401, "language": "te",
+        "crops": ["turmeric", "chilli"], "upi": "ramaiah@okaxis",
         "docs": {"id": id_doc, "land": land_doc},
     }
     assert client.post("/v1/applications", json={**reg, "upi": None}, headers=applicant).status_code == 422
+    assert client.post("/v1/applications", json={**reg, "pincode": "52220"}, headers=applicant).status_code == 422
     app = client.post("/v1/applications", json=reg, headers=applicant).json()
     assert app["docs"] == {"id": "uploaded", "land": "uploaded", "bank": "missing"}
     assert app["docFiles"] == {"id": id_doc, "land": land_doc}
@@ -144,4 +146,7 @@ def test_registration_to_membership(client, staff):
     # The same session is now a member farmer.
     me = client.get("/v1/auth/me", headers=applicant).json()
     assert me["role"] == "farmer" and me["farmer"]["district"] == "Guntur"
+    # The farm's GPS carries over, rounded to about 1 km, so buyers nearby find this farmer at once.
+    f = me["farmer"]
+    assert (f["mandal"], f["lat"], f["lng"]) == ("Tenali", 16.24, 80.64)
     assert client.post("/v1/applications", json=reg, headers=applicant).status_code == 409

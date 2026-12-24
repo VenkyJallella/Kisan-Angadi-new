@@ -45,7 +45,7 @@ export function FarmersNear({ farmers }: { farmers: FarmerRow[] }) {
                   <Link href={`/farmers/${f.id}`} className="hover:underline">{f.name}</Link>
                 </h3>
                 <p className="text-lg">
-                  {f.village}, {f.district}, {f.state}
+                  {[f.village, f.mandal, f.district, f.state].filter(Boolean).join(", ")}
                   {f.verified ? <Verified className="ml-3 align-middle" /> : null}
                 </p>
                 <p className="mt-1 text-lg text-ink-soft">{f.cropNames.join(", ")}</p>

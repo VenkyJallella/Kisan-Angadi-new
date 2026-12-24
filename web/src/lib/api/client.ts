@@ -11,6 +11,7 @@ import type {
   Application,
   CartLine,
   Category,
+  FarmerAdmin,
   Listing,
   ListingStatus,
   ListingWithFarmer,
@@ -87,8 +88,13 @@ export interface RegistrationDraft {
   language?: "en" | "kn" | "hi" | "te";
   name?: string;
   village?: string;
+  mandal?: string;
   district?: string;
   state?: string;
+  pincode?: string;
+  /** The farm's GPS, if the farmer shared it (rounded to about 1 km by the server). */
+  lat?: number;
+  lng?: number;
   crops?: string[];
   upi?: string;
   bankAccount?: string;
@@ -119,8 +125,12 @@ export async function submitRegistration(d: RegistrationDraft) {
   const app = await write<Application>("/applications", "POST", {
     name: d.name,
     village: d.village,
+    mandal: d.mandal?.trim() || null,
     district: d.district,
     state: d.state,
+    pincode: d.pincode,
+    lat: d.lat ?? null,
+    lng: d.lng ?? null,
     language: d.language ?? "en",
     crops: d.crops ?? [],
     upi: d.upi?.trim() || null,
@@ -276,6 +286,7 @@ export function submitContact(data: Record<string, string>) {
 /* ---------------- Company staff ---------------- */
 
 export const adminApplications = () => call<Application[]>("/admin/applications");
+export const adminFarmers = () => call<FarmerAdmin[]>("/admin/farmers");
 export const adminListings = () => call<ListingWithFarmer[]>("/admin/listings");
 export const adminOrders = () => call<Order[]>("/admin/orders");
 export const adminPayouts = () => call<Payout[]>("/admin/payouts");
@@ -286,6 +297,59 @@ export function decideApplication(id: string, status: Exclude<Application["statu
 
 export function decideListing(id: string, status: Extract<ListingStatus, "live" | "rejected">, note?: string) {
   return write<Listing>(`/admin/listings/${encodeURIComponent(id)}/decision`, "POST", { status, note: note || null });
+}
+
+export interface FarmerInput {
+  name: string;
+  phone?: string | null;
+  village: string;
+  mandal?: string | null;
+  district: string;
+  state: string;
+  pincode?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  language?: "en" | "kn" | "hi" | "te";
+  crops?: string[];
+  acres?: number;
+  story?: string;
+  verified?: boolean;
+}
+
+/** Adds a member directly (staff), for farmers who register in person. */
+export function addFarmer(input: FarmerInput) {
+  return write<FarmerAdmin>("/admin/farmers", "POST", input);
+}
+
+/** Changes only the fields given. A changed place is looked up again unless lat/lng are given. */
+export function editFarmer(id: string, patch: Partial<FarmerInput>) {
+  return write<FarmerAdmin>(`/admin/farmers/${encodeURIComponent(id)}`, "PATCH", patch);
+}
+
+export interface StaffListingInput {
+  farmerId: string;
+  cropKey: string;
+  variety?: string | null;
+  quantity: number;
+  unit: Unit;
+  price: number;
+  minOrder: number;
+  harvestedOn: string;
+  natural?: boolean;
+  photoIds: string[];
+  photoCredit?: string | null;
+}
+
+/** A lot added by staff for a farmer. Price and quantity may be 0 for a draft. */
+export function addStaffListing(input: StaffListingInput) {
+  return write<Listing>("/admin/listings", "POST", input);
+}
+
+export function editStaffListing(
+  id: string,
+  patch: Partial<Omit<StaffListingInput, "farmerId" | "cropKey">> & { status?: "live" | "paused" | "sold_out" },
+) {
+  return write<Listing>(`/admin/listings/${encodeURIComponent(id)}`, "PATCH", patch);
 }
 
 export function setOrderStatus(id: string, status: OrderStatus) {

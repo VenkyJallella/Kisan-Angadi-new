@@ -93,6 +93,46 @@ def seed(db: Session) -> bool:
     return True
 
 
+def purge_sample(db: Session) -> int:
+    """Deletes every sample record (KA_SEED_SAMPLE_DATA=false), keeping the crop list and real records.
+    Returns how many farmers, listings, orders and applications went."""
+    sample_orders = db.scalars(select(models.Order).where(models.Order.sample.is_(True))).all()
+    sample_farmers = {f.id for f in db.scalars(select(models.Farmer).where(models.Farmer.sample.is_(True)))}
+    # A real order that somehow points at a sample lot keeps that lot and its farmer, so nothing dangles.
+    kept_listings = set(db.scalars(
+        select(models.OrderLine.listing_id).join(models.Order).where(models.Order.sample.is_(False))
+    ))
+    kept_farmers = set(db.scalars(
+        select(models.Listing.farmer_id).where(models.Listing.id.in_(kept_listings))
+    )) if kept_listings else set()
+    gone = 0
+    for p in db.scalars(select(models.Payout)).all():
+        if p.farmer_id in sample_farmers - kept_farmers or p.order_id in {o.id for o in sample_orders}:
+            db.delete(p)
+    db.flush()
+    for o in sample_orders:
+        db.delete(o)
+        gone += 1
+    db.flush()
+    for x in db.scalars(select(models.Listing).where(models.Listing.sample.is_(True))).all():
+        if x.id not in kept_listings:
+            db.delete(x)
+            gone += 1
+    for a in db.scalars(select(models.Application).where(models.Application.sample.is_(True))).all():
+        db.delete(a)
+        gone += 1
+    db.flush()
+    for fid in sample_farmers - kept_farmers:
+        for s in db.scalars(select(models.AuthSession).where(models.AuthSession.farmer_id == fid)).all():
+            db.delete(s)
+        for a in db.scalars(select(models.Application).where(models.Application.farmer_id == fid)).all():
+            a.farmer_id = None
+        db.delete(db.get(models.Farmer, fid))
+        gone += 1
+    db.commit()
+    return gone
+
+
 def sync_staff(db: Session) -> None:
     """Makes sure KA_SEED_STAFF_PHONE is a staff account, on every start (not only the first)."""
     phone = get_settings().seed_staff_phone

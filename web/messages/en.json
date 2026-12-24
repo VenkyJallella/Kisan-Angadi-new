@@ -92,7 +92,9 @@
       "delivered": "Delivered",
       "cancelled": "Cancelled"
     },
-    "apiDown": "The service isn't responding. Try again in a minute."
+    "apiDown": "The service isn't responding. Try again in a minute.",
+    "illustrative": "Illustrative photo",
+    "illustrativeLong": "Illustrative photo, not from this lot. {credit}"
   },
   "nav": {
     "main": "Main",
@@ -118,7 +120,7 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "refunds": "Refunds",
-    "preview": "This is a preview build. Farmers, prices and orders shown are sample data.",
+    "preview": "Prices are set by each member farmer.",
     "shipping": "Shipping"
   },
   "shutter": {
@@ -173,7 +175,10 @@
     "bulkBody": "The company pools stock from several members and sends one quote in quintals or tonnes.",
     "bulkCta": "Ask for a bulk quote",
     "stripTitle": "Grow something? Put it on the shelf.",
-    "stripBody": "Register with your phone number. Listing a crop takes four steps, in English, ಕನ್ನಡ, हिन्दी or తెలుగు."
+    "stripBody": "Register with your phone number. Listing a crop takes four steps, in English, ಕನ್ನಡ, हिन्दी or తెలుగు.",
+    "emptyTitle": "Nothing on the shelves yet",
+    "emptyBody": "Our member farmers are putting up their first lots. Meet the farmers near you in the meantime, or ask us for a bulk quote.",
+    "emptyCta": "See farmers near you"
   },
   "sell": {
     "title": "From your field to your bank account",
@@ -564,8 +569,18 @@
       "nameHelp": "As written on your Aadhaar card.",
       "placeQ": "Where is your farm?",
       "village": "Village",
+      "mandal": "Mandal or taluk (if you know it)",
       "district": "District",
       "state": "State",
+      "pincode": "Pincode",
+      "pinInvalid": "Enter the 6-digit pincode of your village.",
+      "farmGps": "Use my farm's location",
+      "farmLocating": "Finding your location…",
+      "farmLocated": "Farm location added",
+      "farmGpsRemove": "Remove",
+      "farmGpsHelp": "Best done standing on your farm. Buyers near you will see you first. We keep it to about 1 km, never your exact field.",
+      "farmGpsDenied": "Location is blocked on this phone. That's fine: your village and pincode are enough.",
+      "farmGpsFailed": "We couldn't get your location. That's fine: your village and pincode are enough.",
       "cropsQ": "What do you grow?",
       "cropsHelp": "Pick all that apply. You can change this later.",
       "bankQ": "Where should we send your money?",

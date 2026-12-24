@@ -5,6 +5,7 @@ from sqlalchemy import select
 
 from .. import models
 from ..errors import ApiError
+from ..geo import round_km
 from ..schemas import ApplicationOut, RegistrationIn, application_out
 from ..security import CallerDep, DbDep, now
 from ..services import new_id
@@ -33,6 +34,9 @@ def apply(body: RegistrationIn, caller: CallerDep, db: DbDep):
         )
     ) or models.Application(id=new_id(db, models.Application, "A-", 5), phone=caller.phone)
     app.name, app.village, app.district, app.state = body.name, body.village, body.district, body.state
+    app.mandal, app.pincode = body.mandal or None, body.pincode
+    located = body.lat is not None and body.lng is not None
+    app.lat, app.lng = (round_km(body.lat), round_km(body.lng)) if located else (None, None)
     app.language, app.crops = body.language, body.crops
     app.upi, app.bank_account, app.ifsc = body.upi, body.bank_account, body.ifsc
     files = {k: getattr(body.docs, k) for k in ("id", "land", "bank") if getattr(body.docs, k)}

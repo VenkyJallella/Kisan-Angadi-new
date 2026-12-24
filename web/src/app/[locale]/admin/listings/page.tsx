@@ -1,7 +1,14 @@
-import { ListingApprovals } from "./ListingApprovals";
+import { Suspense } from "react";
+import { getCrops } from "@/lib/api";
+import { Listings } from "./Listings";
 
-export const metadata = { title: "Listing approvals" };
+export const metadata = { title: "Listings" };
 
-export default function AdminListingsPage() {
-  return <ListingApprovals />;
+export default async function AdminListingsPage() {
+  const crops = await getCrops();
+  return (
+    <Suspense fallback={<div aria-busy="true" className="h-96" />}>
+      <Listings crops={crops.map((c) => ({ key: c.key, name: c.name.en, unit: c.defaultUnit }))} />
+    </Suspense>
+  );
 }

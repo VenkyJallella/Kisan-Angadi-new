@@ -9,8 +9,9 @@ import { Shelf, chunk } from "@/components/Shelf";
 import { EmptyState } from "@/components/states";
 
 export async function generateStaticParams() {
-  const farmers = await getFarmers();
-  return routing.locales.flatMap((locale) => farmers.map((f) => ({ locale, id: f.id })));
+  const ids = (await getFarmers()).map((f) => f.id);
+  // Cache Components needs at least one; with no members yet this one is a 404. New members render on demand.
+  return routing.locales.flatMap((locale) => (ids.length ? ids : ["none"]).map((id) => ({ locale, id })));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/farmers/[id]">) {
@@ -39,7 +40,7 @@ export default async function FarmerShopPage({ params }: PageProps<"/[locale]/fa
       <div className="bg-enamel p-2 text-limewash sm:p-3">
         <div className="mx-auto max-w-[90rem] border-[3px] border-turmeric px-4 py-8 sm:px-8 sm:py-12">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <p className="sign-light text-lg text-turmeric">{f.village}, {f.district}</p>
+            <p className="sign-light text-lg text-turmeric">{[f.village, f.mandal, f.district].filter(Boolean).join(", ")}</p>
             {f.sample ? <SampleTag /> : null}
           </div>
           <h1 className="sign mt-3 text-[clamp(2.8rem,9vw,8rem)] text-turmeric">{f.name}</h1>

@@ -1,7 +1,7 @@
 import { getCrops } from "@/lib/api";
 import { VerificationQueue } from "./VerificationQueue";
 
-export const metadata = { title: "Farmer verification" };
+export const metadata = { title: "Farmer applications" };
 
 export default async function AdminFarmersPage() {
   const crops = await getCrops();

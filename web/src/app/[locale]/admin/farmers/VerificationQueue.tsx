@@ -50,7 +50,7 @@ export function VerificationQueue({ cropNames }: { cropNames: Record<string, str
 
   return (
     <div>
-      <PageHead title="Farmer verification">
+      <PageHead title="Farmer applications">
         {all.some((a) => a.sample) ? <SampleTag className="text-ink-soft" /> : null}
       </PageHead>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
@@ -92,7 +92,12 @@ export function VerificationQueue({ cropNames }: { cropNames: Record<string, str
                       <span className="block font-semibold">{a.name}</span>
                       <span className="text-ink-soft">{a.id}, {lang[a.language]}</span>
                     </td>
-                    <td className={td}>{a.village}, {a.district}<br /><span className="text-ink-soft">{a.state}</span></td>
+                    <td className={td}>
+                      {[a.village, a.mandal, a.district].filter(Boolean).join(", ")}
+                      <br />
+                      <span className="text-ink-soft">{[a.state, a.pincode].filter(Boolean).join(", ")}</span>{" "}
+                      {a.located ? <Pill tone="ok">Farm GPS</Pill> : null}
+                    </td>
                     <td className={td}>{a.crops.map((k) => cropNames[k] ?? k).join(", ")}</td>
                     <td className={`${td} whitespace-nowrap`}>{formatDate(a.submittedAt, "en", { hour: "numeric", minute: "2-digit" })}</td>
                     <td className={td}>
@@ -118,7 +123,7 @@ export function VerificationQueue({ cropNames }: { cropNames: Record<string, str
               <h2 id="detail" className="text-2xl font-bold">{open.name}</h2>
               <button type="button" onClick={() => setOpenId(null)} className="h-12 px-2 font-semibold underline">Close</button>
             </div>
-            <p className="text-ink-soft">{open.phone}, {open.village}, {open.district}</p>
+            <p className="text-ink-soft">{[open.phone, open.village, open.mandal, open.district, open.pincode].filter(Boolean).join(", ")}</p>
             {open.payTo ? <p className="mt-1">Pay to: <span className="stencil">{open.payTo}</span></p> : null}
             {open.note ? <p className="mt-2 border-l-4 border-turmeric pl-2">{open.note}</p> : null}
             <div className="mt-4 grid grid-cols-3 gap-2">

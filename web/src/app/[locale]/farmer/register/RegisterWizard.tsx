@@ -18,6 +18,7 @@ import {
 import { useHydrated } from "@/lib/api/useHydrated";
 import { getSession } from "@/lib/api/session";
 import { shrinkImage } from "@/lib/image";
+import { LocationError, locateDevice } from "@/lib/near";
 import { useErrorText } from "@/components/useErrorText";
 import { pick } from "@/lib/api/format";
 import type { Crop } from "@/lib/types";
@@ -49,6 +50,18 @@ function Wizard({ crops }: { crops: Crop[] }) {
   const [member, setMember] = useState(false);
   const errorText = useErrorText();
   const [uploadingDoc, setUploadingDoc] = useState<string | null>(null);
+  const [gps, setGps] = useState<"" | "busy" | "denied" | "failed">("");
+
+  async function useFarmLocation() {
+    setGps("busy");
+    try {
+      const p = await locateDevice();
+      update({ lat: p.lat, lng: p.lng });
+      setGps("");
+    } catch (x) {
+      setGps(x instanceof LocationError && x.message === "denied" ? "denied" : "failed");
+    }
+  }
 
   async function pickDoc(k: "id" | "land" | "bank", file: File) {
     setError("");
@@ -100,6 +113,7 @@ function Wizard({ crops }: { crops: Crop[] }) {
           return go(step + 1);
         case "place":
           if (!d.village?.trim() || !d.district?.trim() || !d.state?.trim()) return setError(t("required"));
+          if (!/^[1-9]\d{5}$/.test(d.pincode ?? "")) return setError(t("pinInvalid"));
           return go(step + 1);
         case "crops":
           if (!d.crops?.length) return setError(t("required"));
@@ -241,12 +255,32 @@ function Wizard({ crops }: { crops: Crop[] }) {
 
         {key === "place" && (
           <div className="space-y-5">
-            {(["village", "district", "state"] as const).map((f) => (
+            {(["village", "mandal", "district", "state"] as const).map((f) => (
               <div key={f}>
                 <label htmlFor={`r-${f}`} className="block text-xl font-semibold">{t(f)}</label>
-                <FarmInput id={`r-${f}`} className="mt-2" value={d[f] ?? ""} onChange={(e) => update({ [f]: e.target.value })} invalid={!!error && !d[f]?.trim()} aria-describedby={error ? "reg-error" : undefined} />
+                <FarmInput id={`r-${f}`} className="mt-2" value={d[f] ?? ""} onChange={(e) => update({ [f]: e.target.value })} invalid={!!error && f !== "mandal" && !d[f]?.trim()} aria-describedby={error ? "reg-error" : undefined} />
               </div>
             ))}
+            <div>
+              <label htmlFor="r-pincode" className="block text-xl font-semibold">{t("pincode")}</label>
+              <FarmInput id="r-pincode" className="rate mt-2 tracking-wider" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={d.pincode ?? ""} onChange={(e) => update({ pincode: e.target.value.replace(/\D/g, "") })} invalid={!!error && !/^[1-9]\d{5}$/.test(d.pincode ?? "")} aria-describedby={error ? "reg-error" : undefined} />
+            </div>
+            <div className="border-t-2 border-ink pt-5">
+              {d.lat != null && d.lng != null ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-leaf bg-slot px-4 py-3">
+                  <p className="text-xl font-semibold text-leaf" role="status">{t("farmLocated")}</p>
+                  <button type="button" onClick={() => update({ lat: undefined, lng: undefined })} className="h-12 px-2 text-lg font-semibold underline underline-offset-4">
+                    {t("farmGpsRemove")}
+                  </button>
+                </div>
+              ) : (
+                <button type="button" onClick={useFarmLocation} disabled={gps === "busy"} className="flex min-h-14 w-full items-center justify-center border-2 border-ink px-4 text-xl font-bold disabled:opacity-60">
+                  {gps === "busy" ? t("farmLocating") : t("farmGps")}
+                </button>
+              )}
+              <p className="mt-2 text-lg text-ink-soft">{t("farmGpsHelp")}</p>
+              {gps === "denied" || gps === "failed" ? <p className="mt-2 border-l-4 border-turmeric pl-3 text-lg">{t(gps === "denied" ? "farmGpsDenied" : "farmGpsFailed")}</p> : null}
+            </div>
             {err}
           </div>
         )}
@@ -311,7 +345,7 @@ function Wizard({ crops }: { crops: Crop[] }) {
                   [t("phoneQ"), `+91 ${d.phone}`, 0],
                   [t("langQ"), localeNames[(d.language ?? locale) as AppLocale], 2],
                   [t("nameQ"), d.name, 3],
-                  [t("placeQ"), [d.village, d.district, d.state].filter(Boolean).join(", "), 4],
+                  [t("placeQ"), [d.village, d.mandal, d.district, d.state, d.pincode].filter(Boolean).join(", ") + (d.lat != null ? `. ${t("farmLocated")}` : ""), 4],
                   [t("cropsQ"), (d.crops ?? []).map((k) => pick(crops.find((x) => x.key === k)!.name, locale)).join(", "), 5],
                   [t("bankQ"), d.upi || (d.bankAccount ? `A/c ••${d.bankAccount.slice(-4)}, ${d.ifsc}` : ""), 6],
                   [t("docsQ"), Object.values(d.docs ?? {}).filter(Boolean).length + " / 3", 7],

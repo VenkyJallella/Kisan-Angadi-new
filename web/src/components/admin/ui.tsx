@@ -76,3 +76,38 @@ export function ActionButton({
     </button>
   );
 }
+
+export const input = "h-12 w-full border-2 border-ink bg-limewash px-3 text-base";
+
+/** A labelled form control for the staff console. */
+export function Field({
+  label,
+  htmlFor,
+  hint,
+  children,
+  className = "",
+}: {
+  label: string;
+  htmlFor: string;
+  hint?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={className}>
+      <label htmlFor={htmlFor} className="block font-semibold">{label}</label>
+      <div className="mt-1">{children}</div>
+      {hint ? <p className="mt-1 text-cap text-ink-soft">{hint}</p> : null}
+    </div>
+  );
+}
+
+/** Saved / failed line under a form or table. */
+export function Notice({ msg }: { msg: { ok: boolean; text: string } | null }) {
+  if (!msg) return null;
+  return msg.ok ? (
+    <p role="status" className="border-l-4 border-leaf pl-3 font-semibold text-leaf">{msg.text}</p>
+  ) : (
+    <p role="alert" className="border-l-4 border-chilli pl-3 font-semibold text-chilli">{msg.text}</p>
+  );
+}

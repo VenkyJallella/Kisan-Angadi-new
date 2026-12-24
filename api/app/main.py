@@ -12,7 +12,7 @@ from .db import Base, SessionLocal, add_missing_columns, engine
 from .errors import ApiError, api_error_handler
 from .geo import locate_missing
 from .routers import admin, applications, auth, catalogue, farmer, forms, orders, uploads
-from .seed import seed, sync_staff
+from .seed import purge_sample, seed, sync_staff
 from .services import expire_unpaid
 
 logging.basicConfig(level=logging.INFO)
@@ -25,6 +25,8 @@ async def lifespan(_: FastAPI):
     add_missing_columns()
     with SessionLocal() as db:
         seed(db)
+        if not get_settings().seed_sample_data:
+            purge_sample(db)
         sync_staff(db)
     task = asyncio.create_task(_expire_loop())
     yield

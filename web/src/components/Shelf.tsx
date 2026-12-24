@@ -46,6 +46,7 @@ export function Shelf({
             <PhotoSlot
               hint={l.photoHint}
               src={listingPhotos(l)[0]}
+              illustrative={!!l.photoCredit}
               alt={`${pick(l.crop, locale)}, ${l.farmer.name}`}
               className="h-32 border-b-[12px] border-ink sm:h-44 sm:border-b-0"
               compact

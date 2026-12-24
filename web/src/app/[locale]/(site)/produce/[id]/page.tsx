@@ -13,7 +13,8 @@ import { AddToCart } from "./AddToCart";
 
 export async function generateStaticParams() {
   const ids = await getListingIds();
-  return routing.locales.flatMap((locale) => ids.map((id) => ({ locale, id })));
+  // Cache Components needs at least one; with an empty shelf this one is a 404. New lots render on demand.
+  return routing.locales.flatMap((locale) => (ids.length ? ids : ["none"]).map((id) => ({ locale, id })));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/produce/[id]">) {
@@ -29,6 +30,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   if (!l || l.status === "pending" || l.status === "rejected") notFound();
   const locale = await getLocale();
   const t = await getTranslations("product");
+  const c = await getTranslations("common");
   const more = (await getFarmerListings(l.farmerId)).filter((x) => x.id !== l.id).slice(0, 3);
   const otherNames = (["en", "kn", "hi", "te"] as const).filter((x) => x !== locale && l.crop[x]);
   const photos = Math.max(1, l.photos);
@@ -39,12 +41,13 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
       <div className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] gap-10 px-4 py-10 sm:px-8 lg:grid-cols-12">
         {/* Photos */}
         <div className="lg:col-span-7">
-          <PhotoSlot hint={l.photoHint} src={urls[0]} alt={`${pick(l.crop, locale)}, ${l.farmer.name}`} className="aspect-[4/3] w-full border-b-[12px] border-ink" />
+          <PhotoSlot hint={l.photoHint} src={urls[0]} illustrative={!!l.photoCredit} alt={`${pick(l.crop, locale)}, ${l.farmer.name}`} className="aspect-[4/3] w-full border-b-[12px] border-ink" />
+          {l.photoCredit && urls.length ? <p className="mt-2 text-base text-ink-soft">{c("illustrativeLong", { credit: l.photoCredit })}</p> : null}
           {photos > 1 ? (
             <ul className="mt-2 grid grid-cols-3 gap-2" aria-label={pick(l.crop, locale)}>
               {Array.from({ length: photos - 1 }).map((_, i) => (
                 <li key={i}>
-                  <PhotoSlot hint={`${l.photoHint} (${t("photoOf", { n: i + 2, total: photos })})`} src={urls[i + 1]} alt={t("photoOf", { n: i + 2, total: photos })} className="aspect-square w-full" hideLabel />
+                  <PhotoSlot hint={`${l.photoHint} (${t("photoOf", { n: i + 2, total: photos })})`} src={urls[i + 1]} illustrative={!!l.photoCredit} compact alt={t("photoOf", { n: i + 2, total: photos })} className="aspect-square w-full" hideLabel />
                 </li>
               ))}
             </ul>
@@ -111,7 +114,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
           <div className="lg:col-span-5">
             <p className="text-lg">{t("grownBy")}</p>
             <h2 id="grower" className="sign mt-1 text-4xl text-turmeric">{l.farmer.name}</h2>
-            <p className="mt-2 text-lg">{l.farmer.village}, {l.farmer.district}, {l.farmer.state}</p>
+            <p className="mt-2 text-lg">{[l.farmer.village, l.farmer.mandal, l.farmer.district, l.farmer.state].filter(Boolean).join(", ")}</p>
             {l.farmer.verified ? <Verified filled className="mt-3" /> : null}
           </div>
           <blockquote className="measure text-xl lg:col-span-5">“{pick(l.farmer.story, locale)}”</blockquote>

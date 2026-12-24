@@ -1,7 +1,9 @@
-import { getLocale } from "next-intl/server";
-import { redirect } from "@/i18n/navigation";
+import { getPublicSettings } from "@/lib/api";
+import { Overview } from "./Overview";
+
+export const metadata = { title: "Overview" };
 
 export default async function AdminIndex() {
-  const locale = await getLocale();
-  redirect({ href: "/admin/farmers", locale });
+  const settings = await getPublicSettings();
+  return <Overview commissionPercent={settings.commissionPercent} />;
 }

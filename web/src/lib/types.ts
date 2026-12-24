@@ -24,9 +24,22 @@ export interface Farmer {
   acres: number;
   /** Seeded demo record: the UI labels it "Sample data". */
   sample: boolean;
+  /** Mandal, taluk or tehsil, when known. */
+  mandal?: string | null;
   /** Rough village location (about 1 km), for "farmers near you". Missing until it has been looked up. */
   lat?: number | null;
   lng?: number | null;
+}
+
+/** A member as staff see them (GET /admin/farmers). */
+export interface FarmerAdmin extends Farmer {
+  phone?: string | null;
+  pincode?: string | null;
+  language: Locale;
+  /** Where the location came from: the farm's GPS, or a lookup by village, pincode or district. */
+  locatedBy?: "device" | "village" | "pincode" | "district" | null;
+  /** Masked payout details. */
+  payTo?: string | null;
 }
 
 export type ListingStatus = "live" | "pending" | "paused" | "sold_out" | "rejected";
@@ -52,6 +65,8 @@ export interface Listing {
   photos: number;
   /** Uploaded photos; the first is the cover. Empty for sample lots. */
   photoIds?: string[];
+  /** Set when the photos are stock pictures, not this lot: shown as "Illustrative photo" with this credit. */
+  photoCredit?: string | null;
   status: ListingStatus;
   natural?: boolean;
   /** Seeded demo record: the UI labels it "Sample data". */
@@ -135,8 +150,12 @@ export interface Application {
   name: string;
   phone: string;
   village: string;
+  mandal?: string | null;
   district: string;
   state: string;
+  pincode?: string | null;
+  /** The farmer shared the farm's GPS location. */
+  located?: boolean;
   language: Locale;
   crops: string[];
   submittedAt: string;

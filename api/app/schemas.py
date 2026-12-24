@@ -34,6 +34,11 @@ def _phone(v: str) -> str:
 
 Phone = Annotated[str, AfterValidator(_phone)]
 Text = Annotated[str, Field(min_length=1, max_length=200), AfterValidator(str.strip)]
+Pincode = Annotated[str, Field(pattern=r"^[1-9]\d{5}$")]
+OptionalText = Annotated[str, Field(max_length=200), AfterValidator(str.strip)] | None
+# A point in or near India. Rounded to about 1 km before it is stored.
+Lat = Annotated[float, Field(ge=6, le=38)]
+Lng = Annotated[float, Field(ge=68, le=98)]
 
 
 class Model(BaseModel):
@@ -70,8 +75,19 @@ class FarmerOut(Model):
     crops: list[str]
     acres: float
     sample: bool
+    mandal: str | None = None
     lat: float | None = None
     lng: float | None = None
+
+
+class FarmerAdminOut(FarmerOut):
+    """A member as staff see it: contact, pincode, where the location came from, masked payout details."""
+
+    phone: str | None = None
+    pincode: str | None = None
+    language: Locale = "en"
+    located_by: str | None = None
+    pay_to: str | None = None
 
 
 class PlaceOut(Model):
@@ -103,6 +119,7 @@ class ListingOut(Model):
     photo_hint: str
     photos: int
     photo_ids: list[str] = []
+    photo_credit: str | None = None
     status: ListingStatus
     natural: bool
     sample: bool
@@ -120,7 +137,14 @@ def farmer_out(f: models.Farmer) -> FarmerOut:
     return FarmerOut(
         id=f.id, name=f.name, village=f.village, district=f.district, state=f.state,
         verified=f.verified, member_since=f.member_since, story=f.story or {}, crops=f.crops,
-        acres=f.acres, sample=f.sample, lat=f.lat, lng=f.lng,
+        acres=f.acres, sample=f.sample, mandal=f.mandal, lat=f.lat, lng=f.lng,
+    )
+
+
+def farmer_admin_out(f: models.Farmer) -> FarmerAdminOut:
+    return FarmerAdminOut(
+        **farmer_out(f).model_dump(), phone=f.phone, pincode=f.pincode, language=f.language,
+        located_by=f.located_by, pay_to=mask_pay_to(f.upi, f.bank_account, f.ifsc),
     )
 
 
@@ -129,7 +153,8 @@ def listing_out(l: models.Listing) -> ListingOut:  # noqa: E741
         id=l.id, crop=Localized(**l.crop.name), crop_key=l.crop_key, variety=l.variety,
         category=l.crop.category, farmer_id=l.farmer_id, quantity=l.quantity, unit=l.unit,
         price=l.price, min_order=l.min_order, harvested_on=l.harvested_on, photo_hint=l.photo_hint,
-        photos=l.photos, photo_ids=l.photo_ids or [], status=l.status, natural=l.natural, sample=l.sample,
+        photos=l.photos, photo_ids=l.photo_ids or [], photo_credit=l.photo_credit,
+        status=l.status, natural=l.natural, sample=l.sample,
         farmer=farmer_out(l.farmer),
     )
 
@@ -349,8 +374,13 @@ class DocsIn(Model):
 class RegistrationIn(Model):
     name: Text
     village: Text
+    mandal: OptionalText = None
     district: Text
     state: Text
+    pincode: Pincode
+    # The farm's GPS, if the farmer shared it. Stored rounded to about 1 km.
+    lat: Lat | None = None
+    lng: Lng | None = None
     language: Locale = "en"
     crops: Annotated[list[str], Field(min_length=1, max_length=30)]
     upi: Annotated[str, Field(pattern=r"^[A-Za-z0-9._-]{2,64}@[A-Za-z]{2,64}$")] | None = None
@@ -364,8 +394,11 @@ class ApplicationOut(Model):
     name: str
     phone: str
     village: str
+    mandal: str | None = None
     district: str
     state: str
+    pincode: str | None = None
+    located: bool = False  # the farmer shared the farm's GPS
     language: Locale
     crops: list[str]
     submitted_at: datetime
@@ -389,7 +422,8 @@ def mask_pay_to(upi: str | None, account: str | None, ifsc: str | None) -> str |
 
 def application_out(a: models.Application) -> ApplicationOut:
     return ApplicationOut(
-        id=a.id, name=a.name, phone=a.phone, village=a.village, district=a.district, state=a.state,
+        id=a.id, name=a.name, phone=a.phone, village=a.village, mandal=a.mandal, district=a.district, state=a.state,
+        pincode=a.pincode, located=a.lat is not None,
         language=a.language, crops=a.crops, submitted_at=a.submitted_at, docs=a.docs, doc_files=a.doc_files or {},
         pay_to=mask_pay_to(a.upi, a.bank_account, a.ifsc), status=a.status, note=a.note,
         farmer_id=a.farmer_id, sample=a.sample,
@@ -399,6 +433,78 @@ def application_out(a: models.Application) -> ApplicationOut:
 class ApplicationDecisionIn(Model):
     status: Literal["approved", "rejected", "needs_info"]
     note: Annotated[str, Field(max_length=1000)] | None = None
+
+
+class StaffFarmerIn(Model):
+    """A member added by staff directly, for farmers who don't use the app themselves."""
+
+    name: Text
+    phone: Phone | None = None
+    village: Text
+    mandal: OptionalText = None
+    district: Text
+    state: Text
+    pincode: Pincode | None = None
+    lat: Lat | None = None
+    lng: Lng | None = None
+    language: Locale = "en"
+    crops: Annotated[list[str], Field(max_length=30)] = []
+    acres: Annotated[float, Field(ge=0, le=100_000)] = 0
+    story: Annotated[str, Field(max_length=1000)] = ""
+    upi: Annotated[str, Field(pattern=r"^[A-Za-z0-9._-]{2,64}@[A-Za-z]{2,64}$")] | None = None
+    bank_account: Annotated[str, Field(pattern=r"^\d{9,18}$")] | None = None
+    ifsc: Annotated[str, Field(pattern=r"^[A-Z]{4}0[A-Z0-9]{6}$")] | None = None
+    verified: bool = True
+
+
+class StaffFarmerPatch(Model):
+    """Only the fields sent are changed. A changed place looks the location up again (unless lat/lng are sent)."""
+
+    name: Text | None = None
+    phone: Phone | None = None
+    village: Text | None = None
+    mandal: OptionalText = None
+    district: Text | None = None
+    state: Text | None = None
+    pincode: Pincode | None = None
+    lat: Lat | None = None
+    lng: Lng | None = None
+    language: Locale | None = None
+    crops: Annotated[list[str], Field(max_length=30)] | None = None
+    acres: Annotated[float, Field(ge=0, le=100_000)] | None = None
+    story: Annotated[str, Field(max_length=1000)] | None = None
+    verified: bool | None = None
+
+
+class StaffListingIn(Model):
+    """A lot added by staff for a farmer. Price and quantity may be 0 for a draft; it can't be approved until set."""
+
+    farmer_id: str
+    crop_key: str
+    variety: Annotated[str, Field(max_length=120)] | None = None
+    quantity: Annotated[float, Field(ge=0, le=1_000_000)] = 0
+    unit: Unit
+    price: Annotated[int, Field(ge=0, le=10_000_000)] = 0
+    min_order: Annotated[float, Field(gt=0)] = 1
+    harvested_on: date
+    natural: bool = False
+    photo_ids: Annotated[list[str], Field(max_length=5)] = []
+    photo_credit: Annotated[str, Field(max_length=300)] | None = None
+
+
+class StaffListingPatch(Model):
+    """Only the fields sent are changed. Send photoCredit "" to clear it once real photos are up."""
+
+    variety: Annotated[str, Field(max_length=120)] | None = None
+    quantity: Annotated[float, Field(ge=0, le=1_000_000)] | None = None
+    unit: Unit | None = None
+    price: Annotated[int, Field(ge=0, le=10_000_000)] | None = None
+    min_order: Annotated[float, Field(gt=0)] | None = None
+    harvested_on: date | None = None
+    natural: bool | None = None
+    photo_ids: Annotated[list[str], Field(max_length=5)] | None = None
+    photo_credit: Annotated[str, Field(max_length=300)] | None = None
+    status: Literal["live", "paused", "sold_out"] | None = None
 
 
 class ListingDecisionIn(Model):

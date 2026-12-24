@@ -9,6 +9,7 @@ export function PhotoSlot({
   compact = false,
   hideLabelOnMobile = false,
   hideLabel = false,
+  illustrative = false,
 }: {
   hint: string;
   /** An uploaded photo. */
@@ -19,8 +20,21 @@ export function PhotoSlot({
   compact?: boolean;
   hideLabelOnMobile?: boolean;
   hideLabel?: boolean;
+  /** A stock picture, not this lot: labelled "Illustrative photo" on the image. */
+  illustrative?: boolean;
 }) {
   const t = useTranslations("common");
+  if (src && illustrative) {
+    return (
+      <div className={`relative ${className}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt={alt ?? ""} loading="lazy" className="block h-full w-full object-cover" />
+        <span className={`absolute bottom-0 left-0 m-2 bg-limewash/90 px-1.5 py-0.5 leading-tight text-ink ${compact ? "text-cap" : "text-cap sm:text-base"}`}>
+          {t("illustrative")}
+        </span>
+      </div>
+    );
+  }
   if (src) {
     // Farmers' photos are served by the API at their own size, so a plain img is right here.
     // eslint-disable-next-line @next/next/no-img-element

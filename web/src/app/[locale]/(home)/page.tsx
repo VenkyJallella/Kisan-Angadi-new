@@ -10,6 +10,7 @@ import { TodayDate } from "@/components/TodayDate";
 import { RateBoard } from "@/components/RateBoard";
 import { NavLinks } from "@/components/site/NavLinks";
 import { CartLink } from "@/components/cart/CartLink";
+import { EmptyState } from "@/components/states";
 
 type Step = { title: string; body: string };
 
@@ -66,11 +67,23 @@ export default async function Home() {
               </Link>
             </div>
           </div>
-          <div className="space-y-10">
-            {shelves.map((row, i) => (
-              <Shelf key={i} items={row} />
-            ))}
-          </div>
+          {items.length ? (
+            <div className="space-y-10">
+              {shelves.map((row, i) => (
+                <Shelf key={i} items={row} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title={t("emptyTitle")}
+              body={t("emptyBody")}
+              action={
+                <Link href="/farmers" className="inline-grid h-14 place-items-center bg-enamel px-6 text-lg font-bold text-limewash">
+                  {t("emptyCta")}
+                </Link>
+              }
+            />
+          )}
         </section>
 
         {/* Two doors: buying and selling */}
@@ -113,7 +126,7 @@ export default async function Home() {
 
         {/* Rate board + bulk */}
         <section className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] gap-10 px-4 py-16 sm:px-8 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          {items.length ? <div className="lg:col-span-7">
             <RateBoard
               id="rates"
               title={t("rateTitle")}
@@ -125,8 +138,8 @@ export default async function Home() {
                 </Link>
               }
             />
-          </div>
-          <div className="lg:col-span-5 lg:pt-4">
+          </div> : null}
+          <div className={items.length ? "lg:col-span-5 lg:pt-4" : "lg:col-span-7"}>
             <h2 className="sign text-3xl sm:text-4xl">{t("bulkTitle")}</h2>
             <p className="measure mt-4 text-lg">{t("bulkBody")}</p>
             <Link href="/bulk" className="mt-6 inline-grid h-14 place-items-center border-2 border-ink px-6 text-lg font-bold hover:bg-ink hover:text-limewash">

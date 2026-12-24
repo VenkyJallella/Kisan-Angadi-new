@@ -13,7 +13,10 @@ Marketplace for **Kisan Angadi Farmer Producer Company Limited**: member farmers
   - `(home)`: homepage with the shutter. `(site)`: marketing and marketplace pages (sell, bulk, season, about,
     help, browse, produce/[id], farmers/[id], cart, checkout, orders/track).
   - `farmer/`: farmer app. `(app)` has the bottom tab bar; `register` and `produce/new` are full-screen wizards.
-  - `admin/`: staff console (farmers, listings, orders). English only on purpose.
+  - `admin/`: staff console (overview, farmer applications, members, listings, orders). English only on purpose.
+    Staff add members and lots directly (`/admin/farmers`, `/admin/listings` in the API); a staff lot may be a
+    draft with price 0 and can't be approved until price and quantity are set. Stock pictures carry `photoCredit`,
+    shown to buyers as "Illustrative photo".
 - `web/src/lib/api/`: the **only** data entry point for UI; it talks to the FastAPI backend.
   - `index.ts`: server reads for public pages (`"use cache"` + `cacheLife("minutes")`, so pages refresh within
     about a minute). `client.ts`: browser calls (auth, farmer app, checkout, tracking, forms, staff console).
@@ -21,8 +24,11 @@ Marketplace for **Kisan Angadi Farmer Producer Company Limited**: member farmers
     (`useResource` cache; writes call `invalidate`), `filter.ts`, `format.ts` (pure helpers), `useHydrated.ts`.
   - `NEXT_PUBLIC_API_URL` (browser) and `API_URL` (server) default to `http://localhost:8000/v1`; see `web/.env.example`.
   - **The API must be running for `npm run build`**, because public pages prerender from it.
-- Sample data lives in `api/app/seed/sample.json` and is seeded on API start. Records carry `sample: true`, and the
-  UI shows the "Sample data" tag only for those.
+- Sample data lives in `api/app/seed/sample.json` and is seeded on API start when `KA_SEED_SAMPLE_DATA` is true
+  (local dev). Records carry `sample: true` and the UI tags them "Sample data". On the VPS it is false, and
+  `purge_sample` deletes any sample rows at start, so the live site shows real members only.
+- Farmer location: registration asks for pincode (and mandal) and may share the farm's GPS, rounded to ~1 km.
+  Otherwise `api/app/geo.py` looks it up (village, then pincode, then district) via OpenStreetMap; `located_by` says which.
 - `api/`: FastAPI backend (see [api/README.md](api/README.md)). SQLAlchemy + SQLite in dev, camelCase JSON matching
   `web/src/lib/types.ts`. Run `uv run pytest` and `uv run ruff check app tests` in `api/` before calling work done.
 - `deploy/`: Docker Compose + Caddy for the VPS at kisanangadi.in (password-protected preview). See deploy/README.md.
