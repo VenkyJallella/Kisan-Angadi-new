@@ -58,7 +58,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
         <div className="lg:col-span-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h1 className="sign text-[clamp(2.2rem,4.5vw,4rem)]">{pick(l.crop, locale)}</h1>
+              <h1 className="sign text-[clamp(1.875rem,3.6vw,3rem)]">{pick(l.crop, locale)}</h1>
               {otherNames.length ? (
                 <p className="mt-2 text-lg text-ink-soft">
                   {otherNames.map((x, i) => (

@@ -61,8 +61,8 @@ The width axis is the brand voice:
 | Stencil | `.stencil` | width 112, weight 700, caps, +0.06em | Crate and sack markings only |
 | Body | default | width 100, weight 400–600 | Everything else |
 
-**Scale** (major third, 1.25, 16 px base): 14, 16, 18, 20, 25, 31, 39, 49, 61, 76, 95 px.
-Hero headlines use `clamp()` between 42 and 120 px.
+**Scale** (about 1.2, 16 px base): 14, 16, 18, 19, 22, 26, 32, 40, 48, 60, 72 px.
+Page headlines use `clamp()` between about 30 and 76 px (tightened Dec 2026: the owner found the larger scale too big).
 
 - Body text at least **16 px**. Farmer screens at least **18 px** (`text-farm`).
 - 14 px is allowed only for the "Sample data" tag and legal lines.

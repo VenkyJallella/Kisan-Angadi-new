@@ -31,12 +31,12 @@ export default async function AboutPage() {
     <>
       <div className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] gap-10 px-4 py-12 sm:px-8 lg:grid-cols-12 lg:py-16">
         <div className="lg:col-span-7">
-          <h1 className="sign text-[clamp(2.4rem,5.4vw,5rem)]">{t("title")}</h1>
+          <h1 className="sign text-[clamp(2rem,4.2vw,3.5rem)]">{t("title")}</h1>
           <p className="measure mt-6 text-lg sm:text-xl">{t("lede")}</p>
         </div>
         <div className="flex items-end lg:col-span-5" aria-hidden="true">
           <div className="w-full bg-enamel p-6 text-limewash">
-            <p className="rate text-[clamp(6rem,14vw,11rem)] leading-[0.8] text-turmeric">1 = 1</p>
+            <p className="rate text-[clamp(4rem,10vw,7rem)] leading-[0.8] text-turmeric">1 = 1</p>
             <p className="sign-light mt-3 text-xl">{t("oneVote")}</p>
           </div>
         </div>

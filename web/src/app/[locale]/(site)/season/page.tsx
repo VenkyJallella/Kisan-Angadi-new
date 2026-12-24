@@ -16,7 +16,7 @@ export default async function SeasonPage() {
 
   return (
     <div className="mx-auto max-w-[90rem] px-4 py-12 sm:px-8">
-      <h1 className="sign text-[clamp(2.4rem,6vw,5.5rem)]">{t("title")}</h1>
+      <h1 className="sign text-[clamp(2rem,4.5vw,3.75rem)]">{t("title")}</h1>
       <p className="measure mt-6 text-lg sm:text-xl">{t("lede")}</p>
       <SeasonCalendar crops={crops} counts={counts} startMonth={startMonth} />
       <p className="measure mt-8 text-base text-ink-soft">{t("note")}</p>

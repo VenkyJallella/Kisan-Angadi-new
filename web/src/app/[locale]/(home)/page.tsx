@@ -43,7 +43,7 @@ export default async function Home() {
           </div>
 
           <div className="grid grid-cols-[minmax(0,1fr)] gap-8 pt-10 pb-12 sm:pt-14 lg:grid-cols-12 lg:items-end lg:pb-16">
-            <h1 className="sign text-[clamp(2.4rem,7.4vw,7rem)] lg:col-span-12">{t("title")}</h1>
+            <h1 className="sign text-[clamp(2.25rem,5.5vw,4.75rem)] lg:col-span-12">{t("title")}</h1>
             <p className="measure text-lg sm:text-xl lg:col-span-6">{t("lede")}</p>
             <SearchBox id="search-home" className="lg:col-span-5 lg:col-start-8" />
           </div>

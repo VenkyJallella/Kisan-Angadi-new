@@ -34,7 +34,7 @@ export default async function PolicyPage({ params }: PageProps<"/[locale]/polici
   return (
     <div className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] gap-10 px-4 py-12 sm:px-8 lg:grid-cols-12">
       <article lang="en" className="lg:col-span-8">
-        <h1 className="sign text-[clamp(2.2rem,5vw,4.5rem)]">{p.title}</h1>
+        <h1 className="sign text-[clamp(1.875rem,4vw,3.25rem)]">{p.title}</h1>
         <p className="measure mt-5 text-lg sm:text-xl">{p.summary}</p>
         <p className="measure mt-5 border-l-4 border-turmeric pl-3 text-base">
           Draft. Highlighted values like <mark className="bg-turmeric px-1 text-ink">[DELIVERY DAYS]</mark> are still being

@@ -43,7 +43,7 @@ export default async function FarmerShopPage({ params }: PageProps<"/[locale]/fa
             <p className="sign-light text-lg text-turmeric">{[f.village, f.mandal, f.district].filter(Boolean).join(", ")}</p>
             {f.sample ? <SampleTag /> : null}
           </div>
-          <h1 className="sign mt-3 text-[clamp(2.8rem,9vw,8rem)] text-turmeric">{f.name}</h1>
+          <h1 className="sign mt-3 text-[clamp(2.25rem,6vw,5rem)] text-turmeric">{f.name}</h1>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t-[3px] border-turmeric pt-4 text-lg">
             <span>{f.state}</span>
             <span>{t("since", { year: f.memberSince })}</span>
