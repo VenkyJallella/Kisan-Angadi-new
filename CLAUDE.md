@@ -41,7 +41,7 @@ Marketplace for **Kisan Angadi Farmer Producer Company Limited**: member farmers
   paid orders, declines and cancels refund automatically. Uploads are stored under `KA_UPLOAD_DIR`; photos are public,
   documents staff/owner only. New DB columns need a server_default (`add_missing_columns` in `api/app/db.py`).
 - Company facts not yet known are visible placeholders such as `[PHONE]`. Never invent them.
-  Known: CIN U01611AP2026PTC127231, phone +91 99635 59936, email kisanangadi8@gmail.com. The registered address is deliberately not shown.
+  Known: CIN U01611AP2026PTC127231, phone +91 99635 59936, WhatsApp +91 99599 56335, email kisanangadi8@gmail.com. The registered address is deliberately not shown.
 - Farmer screens: at least 18 px text, at least 48 px targets, work at 360 px.
 - `new Date()` during render breaks prerendering: use `SAMPLE_TODAY` from `lib/api/format.ts`, or `await io()` in Suspense.
 - Add `?shutter=off` to a URL to skip the homepage shutter (handy for screenshots).

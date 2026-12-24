@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     session_days: int = 30
 
     # Business rules the company has not fixed yet. Shown as [PLACEHOLDERS] in the UI.
-    commission_percent: float = 0.0  # [COMMISSION %]
+    commission_percent: float = 5.0  # platform commission on each sale, in percent
     payout_days: int = 3  # [PAYOUT DAYS]
 
     # Load the frontend's sample data on first start. Off in production.
