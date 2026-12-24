@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kisan Angadi | Buy directly from the farmers who grew it</title>
+<meta name="description" content="Kisan Angadi Farmer Producer Company Limited is a farmer-owned marketplace. Buy ragi, chilli, vegetables and fruit directly from member farmers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=Noto+Sans+Devanagari:wght@600;800&family=Noto+Sans+Kannada:wght@600;800&family=Noto+Sans+Telugu:wght@600;800&family=Noto+Sans+Tamil:wght@600;800&family=Noto+Sans+Bengali:wght@600;800&family=Hanken+Grotesk:wght@400;500;600;700&family=Stardos+Stencil:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --neel:#1E2761;
+    --neel-deep:#151C48;
+    --arishina:#E8A317;
+    --gunny:#CDB283;
+    --gunny-dark:#A88B57;
+    --hola:#2E6B3F;
+    --menasu:#B3261E;
+    --field:#F3F5EF;
+    --ink:#18213F;
+    --ink-soft:#4A5272;
+    --display:"Anybody", system-ui, sans-serif;
+    --body:"Hanken Grotesk", system-ui, sans-serif;
+    --stencil:"Stardos Stencil", "Anybody", sans-serif;
+    --script:"Noto Sans Devanagari","Noto Sans Kannada","Noto Sans Telugu","Noto Sans Tamil","Noto Sans Bengali", sans-serif;
+    --wrap:min(1200px, 100% - 2.5rem);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--field);color:var(--ink);font:400 1.0625rem/1.6 var(--body);-webkit-font-smoothing:antialiased}
+  img,svg{display:block;max-width:100%}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--arishina);outline-offset:3px;border-radius:4px}
+  .wrap{width:var(--wrap);margin-inline:auto}
+  .skip{position:absolute;left:-999px;top:0;background:var(--arishina);color:var(--ink);padding:.6rem 1rem;z-index:50}
+  .skip:focus{left:1rem}
+
+  /* ---------- Buttons ---------- */
+  .btn{display:inline-flex;align-items:center;gap:.6rem;font:700 1rem/1 var(--body);text-decoration:none;padding:1rem 1.4rem;border-radius:999px;border:2px solid transparent;cursor:pointer;transition:transform .15s ease, background-color .15s ease}
+  .btn:active{transform:translateY(1px)}
+  .btn-turmeric{background:var(--arishina);color:var(--ink)}
+  .btn-turmeric:hover{background:#F2B431}
+  .btn-line{border-color:currentColor;background:transparent}
+  .btn-line:hover{background:rgba(255,255,255,.08)}
+
+  /* ---------- Header ---------- */
+  .top{background:var(--neel);color:#fff}
+  .top-inner{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding:1.1rem 0}
+  .brand{display:flex;align-items:center;gap:.75rem;text-decoration:none}
+  .brand-mark{width:44px;height:44px;flex:none}
+  .brand-name{display:flex;flex-direction:column;line-height:1.05}
+  .brand-name b{white-space:nowrap;font:800 1.2rem/1 var(--display);font-stretch:118%;letter-spacing:.01em}
+  .brand-name span{white-space:nowrap;font:600 .8rem/1.3 var(--body);color:var(--arishina)}
+  .nav{display:flex;align-items:center;gap:1.75rem}
+  .nav a{text-decoration:none;font-weight:500;opacity:.88}
+  .nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:5px}
+  .lang{font:600 .95rem/1 var(--body);background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:.55rem .9rem;cursor:pointer}
+  .lang option{color:var(--ink)}
+  .top .btn{padding:.75rem 1.1rem;font-size:.95rem}
+  @media (max-width:900px){.nav .hide-sm{display:none}}
+  @media (max-width:560px){.top .btn{display:none}}
+
+  /* ---------- Hero ---------- */
+  .hero{background:var(--neel);color:#fff;position:relative;overflow:hidden;padding:4rem 0 6.5rem}
+  .hero::after{ /* painted board edge */
+    content:"";position:absolute;left:0;right:0;bottom:-1px;height:44px;background:var(--field);
+    clip-path:polygon(0 60%,6% 45%,13% 62%,21% 40%,30% 58%,38% 44%,47% 63%,55% 41%,63% 57%,72% 43%,80% 60%,88% 46%,95% 59%,100% 48%,100% 100%,0 100%);
+  }
+  .hero-grid{display:grid;grid-template-columns:1.25fr .9fr;gap:3rem;align-items:center}
+  .hero h1{font-family:var(--display);font-weight:850;font-stretch:72%;font-size:clamp(3.2rem, 8.2vw, 7.4rem);line-height:.88;letter-spacing:-.01em;margin:0 0 1.6rem;text-wrap:balance}
+  .hero h1 .wide{display:block;font-stretch:145%;font-weight:300;font-size:.5em;line-height:1.05;color:var(--arishina);letter-spacing:.005em;margin-bottom:.15em}
+  .hero p.lede{font-size:1.2rem;max-width:34ch;color:#D8DCF0;margin:0 0 2.2rem}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:.9rem}
+  .hero-note{margin-top:2.5rem;font-size:.95rem;color:#AEB5DA;max-width:44ch}
+  .hero-note b{color:#fff;font-weight:600}
+
+  /* Sack tag */
+  .sack-stage{position:relative;justify-self:center;width:min(380px,100%);margin-bottom:3rem}
+  .sack{
+    position:relative;aspect-ratio:4/5;border-radius:26px 26px 34px 34px / 22px 22px 40px 40px;
+    background-color:var(--gunny);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(90,66,30,.16) 0 2px, transparent 2px 6px),
+      repeating-linear-gradient(90deg, rgba(90,66,30,.14) 0 2px, transparent 2px 6px),
+      radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.18), transparent 60%);
+    box-shadow: inset 0 -30px 50px rgba(80,55,20,.25), 0 30px 60px -20px rgba(0,0,0,.45);
+    color:#2A3474;padding:2.3rem 1.8rem;display:flex;flex-direction:column;justify-content:space-between;
+    transform:rotate(-3deg);
+  }
+  .sack::before{ /* stitched top */
+    content:"";position:absolute;left:12%;right:12%;top:14px;height:0;border-top:3px dashed rgba(70,50,20,.55)
+  }
+  .stamp{font-family:var(--stencil);font-weight:700;text-transform:uppercase;line-height:.95;mix-blend-mode:multiply;opacity:.92}
+  .stamp-crop{font-size:clamp(3.4rem,7vw,4.6rem);letter-spacing:.04em}
+  .stamp-kn{font:800 2rem/1.1 var(--script);color:#2A3474;mix-blend-mode:multiply;opacity:.85;margin-top:.3rem}
+  .stamp-row{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;border-top:3px solid rgba(42,52,116,.75);padding-top:.9rem}
+  .stamp-weight{font-size:2.6rem;white-space:nowrap}
+  .stamp-origin{font-size:1rem;text-align:right;letter-spacing:.08em}
+  .stamp-ring{position:absolute;right:-18px;top:38%;width:118px;height:118px;border-radius:50%;border:4px solid var(--menasu);color:var(--menasu);display:grid;place-items:center;text-align:center;font:700 .78rem/1.15 var(--stencil);text-transform:uppercase;letter-spacing:.06em;transform:rotate(14deg);mix-blend-mode:multiply;padding:.6rem}
+  .tag{position:absolute;left:-28px;bottom:-84px;background:#fff;color:var(--ink);border-radius:14px;padding:.9rem 1.1rem;box-shadow:0 18px 40px -16px rgba(0,0,0,.5);transform:rotate(2deg);min-width:230px}
+  .tag small{display:block;color:var(--ink-soft);font-size:.82rem}
+  .tag strong{display:block;font-size:1.05rem}
+  .tag .price{font:800 1.6rem/1.1 var(--display);font-stretch:90%;color:var(--neel);margin-top:.25rem}
+  .tag .price span{font:500 .9rem var(--body);color:var(--ink-soft)}
+
+  @media (prefers-reduced-motion:no-preference){
+    .sack .stamp, .sack .stamp-kn{animation:press .55s cubic-bezier(.2,.9,.3,1.2) both}
+    .sack .stamp-crop{animation-delay:.35s}
+    .sack .stamp-kn{animation-delay:.55s}
+    .sack .stamp-row .stamp{animation-delay:.75s}
+    .stamp-ring{animation:press-ring .5s cubic-bezier(.2,.9,.3,1.3) 1.05s both}
+    .tag{animation:drop .6s cubic-bezier(.2,.8,.2,1) 1.35s both}
+  }
+  @keyframes press{0%{opacity:0;transform:scale(1.25)}60%{opacity:.95}100%{opacity:.92;transform:scale(1)}}
+  @keyframes press-ring{0%{opacity:0;transform:rotate(30deg) scale(1.5)}100%{opacity:1;transform:rotate(14deg) scale(1)}}
+  @keyframes drop{0%{opacity:0;transform:translateY(-14px) rotate(-2deg)}100%{opacity:1;transform:translateY(0) rotate(2deg)}}
+
+  @media (max-width:880px){
+    .hero{padding:2.5rem 0 6rem}
+    .hero-grid{grid-template-columns:1fr;gap:4rem}
+    .sack-stage{width:min(320px,82%);margin-bottom:2rem}
+    .tag{left:-14px}
+    .stamp-weight{font-size:2rem}
+  }
+
+  /* ---------- Section basics ---------- */
+  section{padding:6rem 0}
+  .h2{font-family:var(--display);font-weight:800;font-stretch:80%;font-size:clamp(2.2rem,4.6vw,3.6rem);line-height:1;letter-spacing:-.005em;margin:0 0 1rem;text-wrap:balance}
+  .intro{font-size:1.15rem;color:var(--ink-soft);max-width:56ch;margin:0}
+
+  /* ---------- Where your ₹100 goes ---------- */
+  .split-head{display:grid;grid-template-columns:1fr 1fr;gap:2rem 4rem;align-items:end;margin-bottom:3rem}
+  .chain{display:grid;grid-template-columns:minmax(0,1fr);gap:2.2rem}
+  .chain-row h3{font:700 1.1rem/1.3 var(--body);margin:0 0 .7rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem 1rem}
+  .chain-row h3 span{font-weight:500;color:var(--ink-soft)}
+  .bar{display:flex;height:64px;border-radius:12px;overflow:hidden;background:#E2E5DA}
+  .seg{display:flex;align-items:center;padding:0 .9rem;font:700 .95rem/1.1 var(--body);white-space:nowrap;overflow:hidden;min-width:0}
+  .seg-farmer{background:var(--hola);color:#fff}
+  .seg-mid{background:var(--gunny);color:var(--ink)}
+  .seg-mid:nth-child(odd){background:#DCC69C}
+  .seg-fpo{background:var(--neel);color:#fff}
+  .chain-note{font-size:.9rem;color:var(--ink-soft);margin-top:1.5rem}
+  @media (max-width:760px){.split-head{grid-template-columns:1fr}.seg{font-size:.8rem;padding:0 .5rem}}
+
+  /* ---------- Mandi board ---------- */
+  .board-section{background:var(--neel-deep);color:#fff;position:relative}
+  .board-section .intro{color:#B9C0E4}
+  .board-head{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap;margin-bottom:2.2rem}
+  .chips{display:flex;flex-wrap:wrap;gap:.5rem}
+  .chip{font:600 .95rem/1 var(--body);padding:.7rem 1.1rem;border-radius:999px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.3);cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--arishina);border-color:var(--arishina);color:var(--ink)}
+  .chip:hover:not([aria-pressed="true"]){border-color:#fff}
+  .board{background:var(--neel);border-radius:20px;padding:.5rem 1.5rem;border:6px solid #2A3577;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+  .board table{width:100%;border-collapse:collapse}
+  .board th{text-align:left;font:500 .9rem var(--body);color:#9AA3D6;padding:1rem .75rem;border-bottom:1.5px solid rgba(255,255,255,.14)}
+  .board td{padding:1.15rem .75rem;border-bottom:1px dashed rgba(255,255,255,.14);vertical-align:middle}
+  .board tr:last-child td{border-bottom:0}
+  .board tbody tr{transition:background-color .15s}
+  .board tbody tr:hover{background:rgba(255,255,255,.04)}
+  .crop{display:flex;align-items:center;gap:.9rem}
+  .crop-dot{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:1.35rem;background:rgba(255,255,255,.08)}
+  .crop b{display:block;font:700 1.15rem/1.15 var(--display);font-stretch:95%}
+  .crop small{font:600 .95rem/1.4 var(--script);color:var(--arishina)}
+  .who b{display:block;font-weight:600}
+  .who small{color:#9AA3D6}
+  .qty{font-weight:600}
+  .qty.low{color:#FF9C8F}
+  .rate{font:800 1.6rem/1 var(--display);font-stretch:85%;color:var(--arishina);white-space:nowrap}
+  .rate span{font:500 .85rem var(--body);color:#9AA3D6}
+  .badge{display:inline-block;font:600 .78rem/1 var(--body);padding:.35rem .55rem;border-radius:6px;background:rgba(46,107,63,.35);color:#BFE5C9;margin-top:.35rem}
+  .order{font:700 .9rem/1 var(--body);background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:.65rem 1rem;cursor:pointer;white-space:nowrap}
+  .order:hover{background:#fff;color:var(--neel)}
+  .order[data-added="true"]{background:var(--hola);border-color:var(--hola)}
+  .board-foot{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.5rem;color:#B9C0E4}
+  .board-foot a{color:var(--arishina);font-weight:600}
+  .empty{padding:2.5rem .75rem;text-align:center;color:#B9C0E4}
+
+  @media (max-width:820px){
+    .board{padding:.25rem .9rem}
+    .board thead{display:none}
+    .board tr{display:grid;grid-template-columns:1fr auto;gap:.4rem 1rem;padding:1.1rem 0;border-bottom:1px dashed rgba(255,255,255,.16)}
+    .board td{padding:0;border:0}
+    .board td:first-child{grid-column:1;grid-row:1}
+    .board td.c-who{grid-column:1;grid-row:2}
+    .board td.c-qty{grid-column:1;grid-row:3;font-size:.95rem}
+    .board td.c-rate{grid-row:1;grid-column:2;text-align:right}
+    .board td.c-act{grid-row:2 / span 2;grid-column:2;align-self:end;text-align:right}
+  }
+
+  /* ---------- Farmers ---------- */
+  .farm-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:4rem;align-items:center}
+  .steps{list-style:none;padding:0;margin:2.5rem 0 2.5rem;counter-reset:s;display:grid;gap:1.6rem}
+  .steps li{counter-increment:s;display:grid;grid-template-columns:3.4rem 1fr;gap:1.1rem;align-items:start}
+  .steps li::before{content:counter(s);font:800 2.6rem/1 var(--display);font-stretch:70%;color:var(--hola);text-align:right;padding-top:.1rem}
+  .steps h3{margin:0 0 .2rem;font:700 1.2rem/1.3 var(--body)}
+  .steps p{margin:0;color:var(--ink-soft);max-width:46ch}
+  .farm-cta{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+  .farm-cta .btn-line{color:var(--neel)}
+  .farm-cta .btn-line:hover{background:rgba(30,39,97,.06)}
+
+  /* Phone mock */
+  .phone{width:min(320px,100%);margin-inline:auto;background:var(--ink);border-radius:42px;padding:12px;box-shadow:0 40px 70px -30px rgba(24,33,63,.55)}
+  .screen{background:#fff;border-radius:32px;overflow:hidden;min-height:560px;display:flex;flex-direction:column}
+  .screen-top{background:var(--hola);color:#fff;padding:1.6rem 1.2rem 1.1rem}
+  .screen-top small{font:600 .95rem var(--script);opacity:.85}
+  .screen-top b{display:block;font:800 1.45rem/1.1 var(--display);font-stretch:90%}
+  .screen-body{padding:1.1rem;display:grid;gap:1rem;flex:1}
+  .label{font-weight:600;font-size:.9rem;margin-bottom:.45rem;color:var(--ink)}
+  .crop-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+  .crop-pick button{border:2px solid #E3E6DC;background:#fff;border-radius:14px;padding:.6rem .2rem;font:600 .8rem/1.2 var(--body);display:grid;gap:.2rem;justify-items:center;cursor:pointer;color:var(--ink)}
+  .crop-pick button span{font-size:1.5rem}
+  .crop-pick button[aria-pressed="true"]{border-color:var(--hola);background:#EAF3EC}
+  .stepper{display:flex;align-items:center;border:2px solid #E3E6DC;border-radius:14px;overflow:hidden}
+  .stepper button{width:52px;height:52px;border:0;background:#F0F2EA;font:700 1.4rem var(--body);cursor:pointer;color:var(--ink)}
+  .stepper output{flex:1;text-align:center;font:800 1.3rem var(--display);font-stretch:90%}
+  .photo{border:2px dashed #C9CEBE;border-radius:14px;padding:.9rem;text-align:center;color:var(--ink-soft);font-size:.9rem}
+  .screen .btn{justify-content:center;width:100%;margin-top:auto}
+
+  @media (max-width:880px){.farm-grid{grid-template-columns:1fr;gap:3rem}}
+
+  /* ---------- Company ---------- */
+  .company{background:var(--gunny);background-image:repeating-linear-gradient(0deg, rgba(90,66,30,.08) 0 2px, transparent 2px 6px),repeating-linear-gradient(90deg, rgba(90,66,30,.07) 0 2px, transparent 2px 6px)}
+  .company-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:4rem;align-items:start}
+  .company .intro{color:#4B3E22}
+  .company p{max-width:58ch}
+  .facts{background:var(--field);border-radius:18px;padding:1.8rem;display:grid;gap:1.2rem;box-shadow:0 20px 40px -24px rgba(60,40,10,.45)}
+  .fact dt{font-size:.88rem;color:var(--ink-soft)}
+  .fact dd{margin:.1rem 0 0;font-weight:600;font-size:1.05rem}
+  .facts .stamp-line{font-family:var(--stencil);font-size:1.25rem;color:var(--neel);text-transform:uppercase;letter-spacing:.04em;line-height:1.2}
+  @media (max-width:880px){.company-grid{grid-template-columns:1fr;gap:2.5rem}}
+
+  /* ---------- Join ---------- */
+  .join{background:var(--hola);color:#fff;text-align:left}
+  .join-inner{display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center}
+  .join .h2{margin:0}
+  .join p{margin:.6rem 0 0;color:#CFE6D5;font-size:1.1rem}
+  .otp{display:flex;gap:.6rem;background:#fff;border-radius:999px;padding:.4rem;min-width:min(420px,100%)}
+  .otp label{position:absolute;left:-9999px}
+  .otp .cc{display:grid;place-items:center;padding:0 .4rem 0 1rem;color:var(--ink-soft);font-weight:600}
+  .otp input{flex:1;border:0;font:600 1.1rem var(--body);color:var(--ink);min-width:0;background:transparent}
+  .otp input:focus{outline:none}
+  .otp:focus-within{outline:3px solid var(--arishina);outline-offset:3px}
+  .form-msg{font-size:.95rem;margin-top:.7rem;min-height:1.4em;color:#fff}
+  @media (max-width:880px){.join-inner{grid-template-columns:1fr}}
+
+  /* ---------- Footer ---------- */
+  footer{background:var(--neel);color:#C5CAE8;padding:3.5rem 0 2.5rem;font-size:.95rem}
+  .foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:2rem}
+  footer h4{color:#fff;font:700 1rem var(--body);margin:0 0 .8rem}
+  footer ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+  footer a{text-decoration:none}
+  footer a:hover{color:#fff;text-decoration:underline}
+  .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:2.5rem;padding-top:1.5rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.88rem}
+  @media (max-width:760px){.foot-grid{grid-template-columns:1fr 1fr}.foot-grid > div:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="#" aria-label="Kisan Angadi home">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M10 14c0-3 2-5 5-5h18c3 0 5 2 5 5l2 24c0 3-2 5-5 5H13c-3 0-5-2-5-5z" fill="#CDB283"/>
+        <path d="M14 9c2 3 6 4 10 4s8-1 10-4" stroke="#1E2761" stroke-width="2.4" fill="none" stroke-dasharray="3 2.4"/>
+        <path d="M24 37V20m0 0c-4 0-7 3-7 7 4 0 7-3 7-7zm0 4c4 0 7 3 7 7-4 0-7-3-7-7z" stroke="#2E6B3F" stroke-width="2.6" fill="#2E6B3F" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name"><b>Kisan Angadi</b><span>Farmer Producer Company</span></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="hide-sm" href="#board">Today's produce</a>
+      <a class="hide-sm" href="#farmers">For farmers</a>
+      <a class="hide-sm" href="#company">Our company</a>
+      <select class="lang" aria-label="Language"><option>English</option><option lang="hi">हिन्दी</option><option lang="mr">मराठी</option><option lang="pa">ਪੰਜਾਬੀ</option><option lang="gu">ગુજરાતી</option><option lang="bn">বাংলা</option><option lang="te">తెలుగు</option><option lang="ta">தமிழ்</option><option lang="kn">ಕನ್ನಡ</option><option lang="ml">മലയാളം</option><option lang="or">ଓଡ଼ିଆ</option></select>
+      <a class="btn btn-turmeric" href="#join">Register as a farmer</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <h1 id="hero-title"><span class="wide">Straight from the field.</span>Buy from the farmer who grew it.</h1>
+        <p class="lede">Kisan Angadi is a marketplace owned by farmers. Our members list what they harvest, you order from them directly, and no middleman takes a cut.</p>
+        <div class="hero-actions">
+          <a class="btn btn-turmeric" href="#board">See today's produce</a>
+          <a class="btn btn-line" href="#join">Sell your harvest</a>
+        </div>
+        <p class="hero-note">Every listing shows the farmer's name and village. <b>The farmer gets paid to their bank account within 48 hours of delivery.</b></p>
+      </div>
+
+      <div class="sack-stage" aria-label="Example listing: 50 kilograms of basmati rice from Karnal, Haryana, grown by Rajbir Singh, 96 rupees per kilogram">
+        <div class="sack" aria-hidden="true">
+          <div>
+            <div class="stamp stamp-crop">Basmati</div>
+            <div class="stamp-kn" lang="hi">बासमती</div>
+          </div>
+          <div class="stamp-row">
+            <div class="stamp stamp-weight">50 KG</div>
+            <div class="stamp stamp-origin">Karnal<br>Haryana</div>
+          </div>
+          <div class="stamp-ring">Farmer<br>direct</div>
+        </div>
+        <div class="tag" aria-hidden="true">
+          <small>Grown by</small>
+          <strong>Rajbir Singh, Karnal</strong>
+          <div class="price">₹96 <span>per kg</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="split-title">
+    <div class="wrap">
+      <div class="split-head">
+        <h2 class="h2" id="split-title">Where your ₹100 goes</h2>
+        <p class="intro">At a typical market, produce passes through four or five hands before it reaches you. Here it passes through one: the farmers' own company.</p>
+      </div>
+      <div class="chain">
+        <div class="chain-row">
+          <h3>Through the usual mandi chain <span>Farmer keeps about ₹30</span></h3>
+          <div class="bar" role="img" aria-label="Farmer 30 rupees, commission agent 15, trader 20, transport 10, retailer 25">
+            <div class="seg seg-farmer" style="flex:30">Farmer ₹30</div>
+            <div class="seg seg-mid" style="flex:15">Agent ₹15</div>
+            <div class="seg seg-mid" style="flex:20">Trader ₹20</div>
+            <div class="seg seg-mid" style="flex:10">Transport</div>
+            <div class="seg seg-mid" style="flex:25">Retailer ₹25</div>
+          </div>
+        </div>
+        <div class="chain-row">
+          <h3>Through Kisan Angadi <span>Farmer keeps about ₹75</span></h3>
+          <div class="bar" role="img" aria-label="Farmer 75 rupees, delivery 15, Kisan Angadi FPO 10">
+            <div class="seg seg-farmer" style="flex:75">Farmer ₹75</div>
+            <div class="seg seg-mid" style="flex:15">Delivery ₹15</div>
+            <div class="seg seg-fpo" style="flex:10">FPO ₹10</div>
+          </div>
+        </div>
+      </div>
+      <p class="chain-note">Example figures for vegetables. Shares vary by crop and season.</p>
+    </div>
+  </section>
+
+  <section class="board-section" id="board" aria-labelledby="board-title">
+    <div class="wrap">
+      <div class="board-head">
+        <div>
+          <h2 class="h2" id="board-title">Today's produce</h2>
+          <p class="intro">Listed this week by our member farmers. Prices are set by the farmer.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Filter by category">
+          <button class="chip" type="button" data-f="all" aria-pressed="true">Everything</button>
+          <button class="chip" type="button" data-f="grain" aria-pressed="false">Grains &amp; pulses</button>
+          <button class="chip" type="button" data-f="veg" aria-pressed="false">Vegetables</button>
+          <button class="chip" type="button" data-f="fruit" aria-pressed="false">Fruit</button>
+          <button class="chip" type="button" data-f="spice" aria-pressed="false">Spices</button>
+        </div>
+      </div>
+
+      <div class="board">
+        <table>
+          <thead>
+            <tr><th scope="col">Produce</th><th scope="col">Grown by</th><th scope="col">Available</th><th scope="col">Price</th><th scope="col"><span class="skip-label" style="position:absolute;left:-9999px">Order</span></th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="board-foot">
+        <span id="count"></span>
+        <a href="#">Browse all 340 listings</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="farmers" aria-labelledby="farm-title">
+    <div class="wrap farm-grid">
+      <div>
+        <h2 class="h2" id="farm-title">Selling here takes four taps, not four middlemen</h2>
+        <p class="intro">Works on any Android phone, in Hindi, English and 10 other Indian languages. If you'd rather not use the app, your village coordinator can list your produce for you.</p>
+        <ol class="steps">
+          <li><div><h3>Register with your phone number</h3><p>We send you a one-time code. No password to remember. Our team verifies your membership within a day.</p></div></li>
+          <li><div><h3>Add what you harvested</h3><p>Tap the crop, enter the quantity and your price, and take one photo.</p></div></li>
+          <li><div><h3>Accept an order</h3><p>You get the order on WhatsApp. Bring the produce to your nearest collection centre or wait for pickup.</p></div></li>
+          <li><div><h3>Get paid to your bank</h3><p>Money reaches your account or UPI within 48 hours of delivery, with an SMS receipt.</p></div></li>
+        </ol>
+        <div class="farm-cta">
+          <a class="btn btn-turmeric" href="#join">Register as a farmer</a>
+          <a class="btn btn-line" href="tel:+910000000000">Call our helpline</a>
+        </div>
+      </div>
+
+      <div class="phone" role="img" aria-label="Preview of the farmer app: choosing a crop, quantity and adding a photo">
+        <div class="screen">
+          <div class="screen-top">
+            <small lang="hi">नई फसल जोड़ें</small>
+            <b>Add your harvest</b>
+          </div>
+          <div class="screen-body">
+            <div>
+              <div class="label">Which crop?</div>
+              <div class="crop-pick" id="pick">
+                <button type="button" aria-pressed="false" tabindex="-1"><span>🌾</span>Ragi</button>
+                <button type="button" aria-pressed="true" tabindex="-1"><span>🍅</span>Tomato</button>
+                <button type="button" aria-pressed="false" tabindex="-1"><span>🌶️</span>Chilli</button>
+                <button type="button" aria-pressed="false" tabindex="-1"><span>🥥</span>Coconut</button>
+                <button type="button" aria-pressed="false" tabindex="-1"><span>🍌</span>Banana</button>
+                <button type="button" aria-pressed="false" tabindex="-1"><span>🥭</span>Mango</button>
+              </div>
+            </div>
+            <div>
+              <div class="label">How many kg?</div>
+              <div class="stepper"><button type="button" tabindex="-1" data-d="-10">−</button><output id="kg">120 kg</output><button type="button" tabindex="-1" data-d="10">+</button></div>
+            </div>
+            <div>
+              <div class="label">Your price per kg</div>
+              <div class="stepper"><button type="button" tabindex="-1" data-p="-1">−</button><output id="pr">₹22</output><button type="button" tabindex="-1" data-p="1">+</button></div>
+            </div>
+            <div class="photo">📷 Tap to take a photo</div>
+            <span class="btn btn-turmeric">List my tomatoes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="company" id="company" aria-labelledby="co-title">
+    <div class="wrap company-grid">
+      <div>
+        <h2 class="h2" id="co-title">Owned by the farmers who supply it</h2>
+        <p class="intro">Kisan Angadi is a registered Farmer Producer Company. Every farmer who sells here is a shareholder, and profits go back to the members, not to outside investors.</p>
+        <p>The company buys seed and inputs in bulk for its members, runs collection centres in every district where it has members, and checks the quality of every order before it leaves. Buyers get produce with a name and a village behind it. Farmers get a fair price and a say in how their company is run.</p>
+      </div>
+      <dl class="facts">
+        <div class="fact"><dt>Registered name</dt><dd class="stamp-line">Kisan Angadi Farmer Producer Company Limited</dd></div>
+        <div class="fact"><dt>Member farmers</dt><dd>[number] shareholders across [n] states</dd></div>
+        <div class="fact"><dt>Corporate identity number</dt><dd>[CIN]</dd></div>
+        <div class="fact"><dt>Registered office</dt><dd>[Address, District, State, PIN]</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="join" id="join" aria-labelledby="join-title">
+    <div class="wrap join-inner">
+      <div>
+        <h2 class="h2" id="join-title">Grow something? Sell it here.</h2>
+        <p>Enter your mobile number and we'll send a code to start your registration.</p>
+      </div>
+      <form id="otp-form" novalidate>
+        <div class="otp">
+          <label for="phone">Mobile number</label>
+          <span class="cc">+91</span>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile number">
+          <button class="btn btn-turmeric" type="submit">Send code</button>
+        </div>
+        <p class="form-msg" id="form-msg" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>Kisan Angadi Farmer Producer Company Limited</h4>
+        <p style="max-width:40ch;margin:0">A marketplace owned by farmers, selling produce directly to homes, shops and restaurants.</p>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <ul><li><a href="#board">Today's produce</a></li><li><a href="#">Bulk orders</a></li><li><a href="#">Track an order</a></li></ul>
+      </div>
+      <div>
+        <h4>Farmers</h4>
+        <ul><li><a href="#join">Register</a></li><li><a href="#farmers">How selling works</a></li><li><a href="#company">Become a shareholder</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Kisan Angadi Farmer Producer Company Limited</span>
+      <span><a href="#">Privacy</a> &nbsp; <a href="#">Terms</a> &nbsp; <a href="#">Refunds</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const items = [
+    {c:'grain', icon:'🌾', en:'Basmati rice, aged', local:'बासमती चावल', l:'hi', who:'Rajbir Singh', place:'Karnal, Haryana', qty:'800 kg', price:96},
+    {c:'veg',   icon:'🧅', en:'Onion, red', local:'कांदा', l:'mr', who:'Sunita Pawar', place:'Lasalgaon, Nashik, Maharashtra', qty:'2,000 kg', price:31},
+    {c:'spice', icon:'🌶️', en:'Guntur chilli, dry', local:'గుంటూరు మిర్చి', l:'te', who:'Venkata Rao K.', place:'Guntur, Andhra Pradesh', qty:'35 kg left', low:true, price:230},
+    {c:'spice', icon:'🟡', en:'Turmeric, whole', local:'மஞ்சள்', l:'ta', who:'Senthil Kumar', place:'Erode, Tamil Nadu', qty:'150 kg', price:118, organic:true},
+    {c:'grain', icon:'🍚', en:'Gobindobhog rice', local:'গোবিন্দভোগ চাল', l:'bn', who:'Mitali Ghosh', place:'Bardhaman, West Bengal', qty:'400 kg', price:110, organic:true},
+    {c:'fruit', icon:'🍎', en:'Apple, Royal Delicious', local:'सेब', l:'hi', who:'Anil Chauhan', place:'Kotgarh, Shimla, Himachal Pradesh', qty:'600 kg', price:140},
+    {c:'grain', icon:'🌾', en:'Ragi (finger millet)', local:'ರಾಗಿ', l:'kn', who:'Lakshmamma', place:'Tumakuru, Karnataka', qty:'480 kg', price:38, organic:true},
+    {c:'fruit', icon:'🥭', en:'Alphonso mango', local:'हापूस आंबा', l:'mr', who:'Vinayak Sawant', place:'Ratnagiri, Maharashtra', qty:'60 kg left', low:true, price:220},
+  ];
+  const rows = document.getElementById('rows');
+  const count = document.getElementById('count');
+  function render(f){
+    const list = items.filter(i => f === 'all' || i.c === f);
+    rows.innerHTML = list.length ? list.map(i => `
+      <tr>
+        <td><div class="crop"><span class="crop-dot" aria-hidden="true">${i.icon}</span><div><b>${i.en}</b><small lang="${i.l}">${i.local}</small>${i.organic ? '<br><span class="badge">Natural farming</span>' : ''}</div></div></td>
+        <td class="c-who who"><b>${i.who}</b><small>${i.place}</small></td>
+        <td class="c-qty"><span class="qty${i.low ? ' low' : ''}">${i.qty}</span></td>
+        <td class="c-rate"><span class="rate">₹${i.price} <span>/kg</span></span></td>
+        <td class="c-act"><button class="order" type="button" aria-label="Add ${i.en} to cart">Add to cart</button></td>
+      </tr>`).join('') : `<tr><td colspan="5" class="empty">Nothing listed in this category today. Check back tomorrow morning.</td></tr>`;
+    count.textContent = `Showing ${list.length} of ${items.length} listings`;
+  }
+  render('all');
+  document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+    render(b.dataset.f);
+  }));
+  rows.addEventListener('click', e => {
+    const b = e.target.closest('.order'); if(!b) return;
+    const added = b.dataset.added === 'true';
+    b.dataset.added = !added;
+    b.textContent = added ? 'Add to cart' : 'Added';
+  });
+
+  // Phone mock interactions
+  let kg = 120, pr = 22;
+  const pick = document.getElementById('pick');
+  const listBtn = document.querySelector('.screen .btn');
+  pick.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    pick.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const name = b.textContent.trim().replace(/^\S+\s*/, '');
+    listBtn.textContent = `List my ${name.toLowerCase()}`;
+  });
+  document.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => {
+    kg = Math.max(10, kg + +b.dataset.d); document.getElementById('kg').textContent = kg + ' kg';
+  }));
+  document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+    pr = Math.max(1, pr + +b.dataset.p); document.getElementById('pr').textContent = '₹' + pr;
+  }));
+
+  // OTP form (prototype only)
+  document.getElementById('otp-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = document.getElementById('phone').value.replace(/\D/g,'');
+    const msg = document.getElementById('form-msg');
+    msg.textContent = /^[6-9]\d{9}$/.test(v)
+      ? `Code sent to +91 ${v.slice(0,5)} ${v.slice(5)}. It arrives by SMS within a minute.`
+      : 'Enter a 10-digit mobile number that starts with 6, 7, 8 or 9.';
+  });
+</script>
+</body>
+</html>

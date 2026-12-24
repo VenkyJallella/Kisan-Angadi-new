@@ -1,0 +1,1122 @@
+{
+  "crops": [
+    {
+      "key": "ragi",
+      "name": {
+        "en": "Ragi",
+        "kn": "ರಾಗಿ",
+        "hi": "रागी",
+        "te": "రాగి"
+      },
+      "category": "grains",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        11,
+        12,
+        1
+      ]
+    },
+    {
+      "key": "rice",
+      "name": {
+        "en": "Rice",
+        "kn": "ಅಕ್ಕಿ",
+        "hi": "चावल",
+        "te": "బియ్యం"
+      },
+      "category": "grains",
+      "defaultUnit": "quintal",
+      "harvestMonths": [
+        10,
+        11,
+        12,
+        3,
+        4
+      ]
+    },
+    {
+      "key": "wheat",
+      "name": {
+        "en": "Wheat",
+        "kn": "ಗೋಧಿ",
+        "hi": "गेहूं",
+        "te": "గోధుమ"
+      },
+      "category": "grains",
+      "defaultUnit": "quintal",
+      "harvestMonths": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "key": "jowar",
+      "name": {
+        "en": "Jowar",
+        "kn": "ಜೋಳ",
+        "hi": "ज्वार",
+        "te": "జొన్న"
+      },
+      "category": "grains",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        2,
+        3,
+        10,
+        11
+      ]
+    },
+    {
+      "key": "toor",
+      "name": {
+        "en": "Toor dal",
+        "kn": "ತೊಗರಿ ಬೇಳೆ",
+        "hi": "अरहर दाल",
+        "te": "కంది పప్పు"
+      },
+      "category": "grains",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        12,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "groundnut",
+      "name": {
+        "en": "Groundnut",
+        "kn": "ಕಡಲೆಕಾಯಿ",
+        "hi": "मूंगफली",
+        "te": "వేరుశెనగ"
+      },
+      "category": "grains",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        9,
+        10,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "tomato",
+      "name": {
+        "en": "Tomato",
+        "kn": "ಟೊಮೆಟೊ",
+        "hi": "टमाटर",
+        "te": "టమాటా"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "onion",
+      "name": {
+        "en": "Onion",
+        "kn": "ಈರುಳ್ಳಿ",
+        "hi": "प्याज",
+        "te": "ఉల్లిపాయ"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "potato",
+      "name": {
+        "en": "Potato",
+        "kn": "ಆಲೂಗಡ್ಡೆ",
+        "hi": "आलू",
+        "te": "బంగాళాదుంప"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "beans",
+      "name": {
+        "en": "Beans",
+        "kn": "ಹುರುಳಿಕಾಯಿ",
+        "hi": "फलियाँ",
+        "te": "బీన్స్"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        6,
+        7,
+        8,
+        11,
+        12,
+        1
+      ]
+    },
+    {
+      "key": "banana",
+      "name": {
+        "en": "Banana",
+        "kn": "ಬಾಳೆಹಣ್ಣು",
+        "hi": "केला",
+        "te": "అరటిపండు"
+      },
+      "category": "fruit",
+      "defaultUnit": "dozen",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "mango",
+      "name": {
+        "en": "Mango",
+        "kn": "ಮಾವು",
+        "hi": "आम",
+        "te": "మామిడి"
+      },
+      "category": "fruit",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "key": "coconut",
+      "name": {
+        "en": "Coconut",
+        "kn": "ತೆಂಗಿನಕಾಯಿ",
+        "hi": "नारियल",
+        "te": "కొబ్బరికాయ"
+      },
+      "category": "fruit",
+      "defaultUnit": "piece",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "pomegranate",
+      "name": {
+        "en": "Pomegranate",
+        "kn": "ದಾಳಿಂಬೆ",
+        "hi": "अनार",
+        "te": "దానిమ్మ"
+      },
+      "category": "fruit",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "chilli",
+      "name": {
+        "en": "Dry chilli",
+        "kn": "ಒಣ ಮೆಣಸಿನಕಾಯಿ",
+        "hi": "सूखी मिर्च",
+        "te": "ఎండు మిరపకాయ"
+      },
+      "category": "spices",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "key": "turmeric",
+      "name": {
+        "en": "Turmeric",
+        "kn": "ಅರಿಶಿನ",
+        "hi": "हल्दी",
+        "te": "పసుపు"
+      },
+      "category": "spices",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "pepper",
+      "name": {
+        "en": "Black pepper",
+        "kn": "ಕಾಳುಮೆಣಸು",
+        "hi": "काली मिर्च",
+        "te": "మిరియాలు"
+      },
+      "category": "spices",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        12,
+        1,
+        2
+      ]
+    }
+  ],
+  "farmers": [
+    {
+      "id": "lakshmamma",
+      "name": "Lakshmamma",
+      "village": "Gubbi",
+      "district": "Tumakuru",
+      "state": "Karnataka",
+      "verified": true,
+      "memberSince": 2023,
+      "acres": 3,
+      "crops": [
+        "ragi",
+        "groundnut",
+        "coconut"
+      ],
+      "story": {
+        "en": "I grow ragi the way my mother did, without chemical fertiliser. We clean it twice before it goes in the sack.",
+        "kn": "ನನ್ನ ತಾಯಿ ಬೆಳೆದಂತೆಯೇ ರಾಸಾಯನಿಕ ಗೊಬ್ಬರವಿಲ್ಲದೆ ರಾಗಿ ಬೆಳೆಯುತ್ತೇನೆ. ಚೀಲಕ್ಕೆ ತುಂಬುವ ಮೊದಲು ಎರಡು ಬಾರಿ ಸ್ವಚ್ಛಗೊಳಿಸುತ್ತೇವೆ.",
+        "hi": "मैं रागी वैसे ही उगाती हूँ जैसे मेरी माँ उगाती थीं, बिना रासायनिक खाद के। बोरी में भरने से पहले हम इसे दो बार साफ़ करते हैं।"
+      }
+    },
+    {
+      "id": "manjunath",
+      "name": "Manjunath R.",
+      "village": "Srinivaspur",
+      "district": "Kolar",
+      "state": "Karnataka",
+      "verified": true,
+      "memberSince": 2022,
+      "acres": 5,
+      "crops": [
+        "tomato",
+        "mango",
+        "beans"
+      ],
+      "story": {
+        "en": "Tomatoes are picked at first light and reach the collection centre the same morning.",
+        "kn": "ಟೊಮೆಟೊವನ್ನು ಬೆಳಗಿನ ಜಾವ ಕೊಯ್ದು ಅದೇ ಬೆಳಿಗ್ಗೆ ಸಂಗ್ರಹ ಕೇಂದ್ರಕ್ಕೆ ತಲುಪಿಸುತ್ತೇವೆ.",
+        "hi": "टमाटर सुबह-सुबह तोड़े जाते हैं और उसी सुबह संग्रह केंद्र पहुँच जाते हैं।"
+      }
+    },
+    {
+      "id": "basavaraj",
+      "name": "Basavaraj H.",
+      "village": "Byadagi",
+      "district": "Haveri",
+      "state": "Karnataka",
+      "verified": true,
+      "memberSince": 2024,
+      "acres": 4,
+      "crops": [
+        "chilli",
+        "jowar"
+      ],
+      "story": {
+        "en": "Byadagi chilli is sun-dried on our own threshing floor for about two weeks before we remove the stems.",
+        "kn": "ಬ್ಯಾಡಗಿ ಮೆಣಸಿನಕಾಯಿಯನ್ನು ನಮ್ಮ ಕಣದಲ್ಲೇ ಸುಮಾರು ಎರಡು ವಾರ ಬಿಸಿಲಿನಲ್ಲಿ ಒಣಗಿಸಿ ನಂತರ ತೊಟ್ಟು ತೆಗೆಯುತ್ತೇವೆ.",
+        "hi": "ब्याडगी मिर्च को हम अपने खलिहान में लगभग दो हफ़्ते धूप में सुखाते हैं, फिर डंठल निकालते हैं।"
+      }
+    },
+    {
+      "id": "shobha",
+      "name": "Shobha K.",
+      "village": "Channapatna",
+      "district": "Ramanagara",
+      "state": "Karnataka",
+      "verified": false,
+      "memberSince": 2026,
+      "acres": 2,
+      "crops": [
+        "banana",
+        "coconut"
+      ],
+      "story": {
+        "en": "Yelakki bananas from a two-acre garden, cut when they start to turn yellow."
+      }
+    },
+    {
+      "id": "shivappa",
+      "name": "Shivappa M.",
+      "village": "Aland",
+      "district": "Kalaburagi",
+      "state": "Karnataka",
+      "verified": true,
+      "memberSince": 2022,
+      "acres": 8,
+      "crops": [
+        "toor",
+        "jowar"
+      ],
+      "story": {
+        "en": "Our toor dal is milled in the village and not polished, so it keeps its natural colour.",
+        "kn": "ನಮ್ಮ ತೊಗರಿ ಬೇಳೆಯನ್ನು ಹಳ್ಳಿಯಲ್ಲೇ ಒಡೆಸಲಾಗುತ್ತದೆ, ಪಾಲಿಷ್ ಮಾಡುವುದಿಲ್ಲ.",
+        "hi": "हमारी अरहर दाल गाँव में ही दली जाती है और पॉलिश नहीं की जाती।"
+      }
+    },
+    {
+      "id": "rajbir",
+      "name": "Rajbir Singh",
+      "village": "Gharaunda",
+      "district": "Karnal",
+      "state": "Haryana",
+      "verified": true,
+      "memberSince": 2025,
+      "acres": 12,
+      "crops": [
+        "rice",
+        "wheat"
+      ],
+      "story": {
+        "en": "Basmati from the 2025 harvest, aged a year in our own store before milling.",
+        "hi": "2025 की फ़सल का बासमती, कुटाई से पहले हमारे अपने गोदाम में एक साल पुराना किया गया।"
+      }
+    },
+    {
+      "id": "sunita",
+      "name": "Sunita Pawar",
+      "village": "Lasalgaon",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "verified": true,
+      "memberSince": 2025,
+      "acres": 6,
+      "crops": [
+        "onion",
+        "pomegranate"
+      ],
+      "story": {
+        "en": "Red onions, field-cured for ten days so they store well.",
+        "hi": "लाल प्याज़, दस दिन खेत में सुखाए गए ताकि लंबे समय तक टिकें।"
+      }
+    },
+    {
+      "id": "ramesh",
+      "name": "Ramesh Patel",
+      "village": "Ashta",
+      "district": "Sehore",
+      "state": "Madhya Pradesh",
+      "verified": true,
+      "memberSince": 2025,
+      "acres": 15,
+      "crops": [
+        "wheat"
+      ],
+      "story": {
+        "en": "Sharbati wheat grown on black soil, cleaned and graded before sale.",
+        "hi": "काली मिट्टी में उगाया शरबती गेहूं, बिक्री से पहले साफ़ और छांटा हुआ।"
+      }
+    },
+    {
+      "id": "savitha",
+      "name": "Savitha P.",
+      "village": "Tiptur",
+      "district": "Tumakuru",
+      "state": "Karnataka",
+      "verified": true,
+      "memberSince": 2023,
+      "acres": 4,
+      "crops": [
+        "coconut",
+        "pepper"
+      ],
+      "story": {
+        "en": "Tiptur coconuts, dehusked on the farm. We sell in lots of twenty or more.",
+        "kn": "ತಿಪಟೂರು ತೆಂಗಿನಕಾಯಿ, ತೋಟದಲ್ಲೇ ಸಿಪ್ಪೆ ತೆಗೆದದ್ದು. ಇಪ್ಪತ್ತು ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೆಚ್ಚು ಕಾಯಿ ಮಾರುತ್ತೇವೆ."
+      }
+    }
+  ],
+  "listings": [
+    {
+      "photos": 3,
+      "status": "live",
+      "id": "ragi-gubbi",
+      "cropKey": "ragi",
+      "crop": {
+        "en": "Ragi",
+        "kn": "ರಾಗಿ",
+        "hi": "रागी",
+        "te": "రాగి"
+      },
+      "variety": "Finger millet, cleaned",
+      "category": "grains",
+      "farmerId": "lakshmamma",
+      "quantity": 480,
+      "unit": "kg",
+      "price": 38,
+      "minOrder": 5,
+      "harvestedOn": "2026-12-09",
+      "photoHint": "cleaned ragi grain in an open sack",
+      "natural": true,
+      "sample": true
+    },
+    {
+      "photos": 3,
+      "status": "live",
+      "id": "tomato-srinivaspur",
+      "cropKey": "tomato",
+      "crop": {
+        "en": "Tomato",
+        "kn": "ಟೊಮೆಟೊ",
+        "hi": "टमाटर",
+        "te": "టమాటా"
+      },
+      "variety": "Hybrid, firm",
+      "category": "vegetables",
+      "farmerId": "manjunath",
+      "quantity": 1200,
+      "unit": "kg",
+      "price": 22,
+      "minOrder": 10,
+      "harvestedOn": "2026-12-23",
+      "photoHint": "red tomatoes in a plastic crate",
+      "sample": true
+    },
+    {
+      "photos": 3,
+      "status": "live",
+      "id": "chilli-byadagi",
+      "cropKey": "chilli",
+      "crop": {
+        "en": "Byadagi chilli",
+        "kn": "ಬ್ಯಾಡಗಿ ಮೆಣಸಿನಕಾಯಿ",
+        "hi": "ब्याडगी मिर्च",
+        "te": "బ్యాడగి మిరపకాయ"
+      },
+      "variety": "Dry, stemless",
+      "category": "spices",
+      "farmerId": "basavaraj",
+      "quantity": 35,
+      "unit": "kg",
+      "price": 260,
+      "minOrder": 1,
+      "harvestedOn": "2026-11-28",
+      "photoHint": "dry red Byadagi chillies, heaped",
+      "sample": true
+    },
+    {
+      "photos": 3,
+      "status": "live",
+      "id": "banana-channapatna",
+      "cropKey": "banana",
+      "crop": {
+        "en": "Yelakki banana",
+        "kn": "ಏಲಕ್ಕಿ ಬಾಳೆ",
+        "hi": "इलायची केला",
+        "te": "ఏలక్కి అరటిపండు"
+      },
+      "category": "fruit",
+      "farmerId": "shobha",
+      "quantity": 90,
+      "unit": "dozen",
+      "price": 64,
+      "minOrder": 2,
+      "harvestedOn": "2026-12-22",
+      "photoHint": "small yellow Yelakki bananas on the bunch",
+      "sample": true
+    },
+    {
+      "photos": 3,
+      "status": "live",
+      "id": "toor-aland",
+      "cropKey": "toor",
+      "crop": {
+        "en": "Toor dal",
+        "kn": "ತೊಗರಿ ಬೇಳೆ",
+        "hi": "अरहर दाल",
+        "te": "కంది పప్పు"
+      },
+      "variety": "Unpolished",
+      "category": "grains",
+      "farmerId": "shivappa",
+      "quantity": 900,
+      "unit": "kg",
+      "price": 142,
+      "minOrder": 5,
+      "harvestedOn": "2026-11-15",
+      "photoHint": "yellow unpolished toor dal in a steel measure",
+      "sample": true
+    },
+    {
+      "photos": 3,
+      "status": "live",
+      "id": "basmati-karnal",
+      "cropKey": "rice",
+      "crop": {
+        "en": "Basmati rice",
+        "kn": "ಬಾಸ್ಮತಿ ಅಕ್ಕಿ",
+        "hi": "बासमती चावल",
+        "te": "బాస్మతి బియ్యం"
+      },
+      "variety": "Aged one year",
+      "category": "grains",
+      "farmerId": "rajbir",
+      "quantity": 25,
+      "unit": "quintal",
+      "price": 9200,
+      "minOrder": 1,
+      "harvestedOn": "2025-11-20",
+      "photoHint": "long-grain basmati rice, close up",
+      "sample": true
+    },
+    {
+      "photos": 3,
+      "status": "live",
+      "id": "onion-lasalgaon",
+      "cropKey": "onion",
+      "crop": {
+        "en": "Onion",
+        "kn": "ಈರುಳ್ಳಿ",
+        "hi": "प्याज",
+        "te": "ఉల్లిపాయ"
+      },
+      "variety": "Red, medium",
+      "category": "vegetables",
+      "farmerId": "sunita",
+      "quantity": 2000,
+      "unit": "kg",
+      "price": 31,
+      "minOrder": 25,
+      "harvestedOn": "2026-12-18",
+      "photoHint": "red onions in a mesh sack",
+      "sample": true
+    },
+    {
+      "photos": 3,
+      "status": "live",
+      "id": "wheat-ashta",
+      "cropKey": "wheat",
+      "crop": {
+        "en": "Sharbati wheat",
+        "kn": "ಶರಬತಿ ಗೋಧಿ",
+        "hi": "शरबती गेहूं",
+        "te": "షర్బతి గోధుమ"
+      },
+      "category": "grains",
+      "farmerId": "ramesh",
+      "quantity": 40,
+      "unit": "quintal",
+      "price": 3600,
+      "minOrder": 1,
+      "harvestedOn": "2026-04-10",
+      "photoHint": "golden sharbati wheat grain in cupped hands",
+      "sample": true
+    },
+    {
+      "photos": 3,
+      "status": "live",
+      "id": "coconut-tiptur",
+      "cropKey": "coconut",
+      "crop": {
+        "en": "Coconut",
+        "kn": "ತೆಂಗಿನಕಾಯಿ",
+        "hi": "नारियल",
+        "te": "కొబ్బరికాయ"
+      },
+      "variety": "Dehusked",
+      "category": "fruit",
+      "farmerId": "savitha",
+      "quantity": 1500,
+      "unit": "piece",
+      "price": 28,
+      "minOrder": 20,
+      "harvestedOn": "2026-12-16",
+      "photoHint": "dehusked Tiptur coconuts stacked",
+      "sample": true
+    },
+    {
+      "photos": 3,
+      "status": "live",
+      "id": "groundnut-gubbi",
+      "cropKey": "groundnut",
+      "crop": {
+        "en": "Groundnut",
+        "kn": "ಕಡಲೆಕಾಯಿ",
+        "hi": "मूंगफली",
+        "te": "వేరుశెనగ"
+      },
+      "variety": "In shell",
+      "category": "grains",
+      "farmerId": "lakshmamma",
+      "quantity": 300,
+      "unit": "kg",
+      "price": 72,
+      "minOrder": 5,
+      "harvestedOn": "2026-10-30",
+      "photoHint": "groundnuts in shell, sun-dried",
+      "natural": true,
+      "sample": true
+    },
+    {
+      "photos": 3,
+      "status": "live",
+      "id": "beans-srinivaspur",
+      "cropKey": "beans",
+      "crop": {
+        "en": "French beans",
+        "kn": "ಹುರುಳಿಕಾಯಿ",
+        "hi": "फ्रेंच बीन्स",
+        "te": "ఫ్రెంచ్ బీన్స్"
+      },
+      "category": "vegetables",
+      "farmerId": "manjunath",
+      "quantity": 150,
+      "unit": "kg",
+      "price": 48,
+      "minOrder": 5,
+      "harvestedOn": "2026-12-22",
+      "photoHint": "fresh green French beans in a basket",
+      "sample": true
+    },
+    {
+      "photos": 3,
+      "status": "live",
+      "id": "pepper-tiptur",
+      "cropKey": "pepper",
+      "crop": {
+        "en": "Black pepper",
+        "kn": "ಕಾಳುಮೆಣಸು",
+        "hi": "काली मिर्च",
+        "te": "మిరియాలు"
+      },
+      "category": "spices",
+      "farmerId": "savitha",
+      "quantity": 60,
+      "unit": "kg",
+      "price": 640,
+      "minOrder": 1,
+      "harvestedOn": "2026-01-20",
+      "photoHint": "whole black peppercorns, dried",
+      "sample": true
+    },
+    {
+      "photos": 3,
+      "status": "live",
+      "id": "jowar-byadagi",
+      "cropKey": "jowar",
+      "crop": {
+        "en": "Jowar",
+        "kn": "ಜೋಳ",
+        "hi": "ज्वार",
+        "te": "జొన్న"
+      },
+      "variety": "White",
+      "category": "grains",
+      "farmerId": "basavaraj",
+      "quantity": 700,
+      "unit": "kg",
+      "price": 46,
+      "minOrder": 10,
+      "harvestedOn": "2026-11-05",
+      "photoHint": "white jowar grain in a winnowing basket",
+      "sample": true
+    },
+    {
+      "photos": 3,
+      "status": "sold_out",
+      "id": "pomegranate-lasalgaon",
+      "cropKey": "pomegranate",
+      "crop": {
+        "en": "Pomegranate",
+        "kn": "ದಾಳಿಂಬೆ",
+        "hi": "अनार",
+        "te": "దానిమ్మ"
+      },
+      "variety": "Bhagwa",
+      "category": "fruit",
+      "farmerId": "sunita",
+      "quantity": 0,
+      "unit": "kg",
+      "price": 120,
+      "minOrder": 5,
+      "harvestedOn": "2026-11-25",
+      "photoHint": "deep red Bhagwa pomegranates",
+      "sample": true
+    },
+    {
+      "photos": 1,
+      "status": "pending",
+      "id": "mango-srinivaspur",
+      "cropKey": "mango",
+      "crop": {
+        "en": "Mango",
+        "kn": "ಮಾವು",
+        "hi": "आम",
+        "te": "మామిడి"
+      },
+      "variety": "Totapuri, pulp grade",
+      "category": "fruit",
+      "farmerId": "manjunath",
+      "quantity": 800,
+      "unit": "kg",
+      "price": 30,
+      "minOrder": 50,
+      "harvestedOn": "2026-12-20",
+      "photoHint": "green Totapuri mangoes in crates",
+      "sample": true
+    },
+    {
+      "photos": 2,
+      "status": "pending",
+      "id": "turmeric-tiptur",
+      "cropKey": "turmeric",
+      "crop": {
+        "en": "Turmeric",
+        "kn": "ಅರಿಶಿನ",
+        "hi": "हल्दी",
+        "te": "పసుపు"
+      },
+      "variety": "Whole, polished",
+      "category": "spices",
+      "farmerId": "savitha",
+      "quantity": 120,
+      "unit": "kg",
+      "price": 118,
+      "minOrder": 2,
+      "harvestedOn": "2026-12-10",
+      "photoHint": "whole dried turmeric fingers",
+      "sample": true
+    }
+  ],
+  "orders": [
+    {
+      "id": "KA-24017",
+      "placedAt": "2026-12-23T09:12:00+05:30",
+      "buyerName": "Annapoorna Mess",
+      "buyerPhone": "98xxxxxx10",
+      "deliverTo": "Jayanagar 4th Block, Bengaluru",
+      "delivery": "doorstep",
+      "payment": "upi",
+      "status": "out_for_delivery",
+      "lines": [
+        {
+          "listingId": "ragi-gubbi",
+          "cropName": "Ragi",
+          "farmerId": "lakshmamma",
+          "farmerName": "Lakshmamma",
+          "qty": 25,
+          "unit": "kg",
+          "price": 38
+        },
+        {
+          "listingId": "toor-aland",
+          "cropName": "Toor dal",
+          "farmerId": "shivappa",
+          "farmerName": "Shivappa M.",
+          "qty": 10,
+          "unit": "kg",
+          "price": 142
+        }
+      ],
+      "history": [
+        {
+          "status": "placed",
+          "at": "2026-12-23T09:12:00+05:30"
+        },
+        {
+          "status": "accepted",
+          "at": "2026-12-23T10:40:00+05:30"
+        },
+        {
+          "status": "packed",
+          "at": "2026-12-23T17:05:00+05:30"
+        },
+        {
+          "status": "out_for_delivery",
+          "at": "2026-12-24T08:30:00+05:30"
+        }
+      ],
+      "sample": true
+    },
+    {
+      "id": "KA-24018",
+      "placedAt": "2026-12-24T07:48:00+05:30",
+      "buyerName": "R. Kavya",
+      "buyerPhone": "97xxxxxx44",
+      "deliverTo": "Kolar collection centre (pickup)",
+      "delivery": "pickup",
+      "payment": "cod",
+      "status": "placed",
+      "lines": [
+        {
+          "listingId": "tomato-srinivaspur",
+          "cropName": "Tomato",
+          "farmerId": "manjunath",
+          "farmerName": "Manjunath R.",
+          "qty": 20,
+          "unit": "kg",
+          "price": 22
+        }
+      ],
+      "history": [
+        {
+          "status": "placed",
+          "at": "2026-12-24T07:48:00+05:30"
+        }
+      ],
+      "sample": true
+    },
+    {
+      "id": "KA-24012",
+      "placedAt": "2026-12-20T15:02:00+05:30",
+      "buyerName": "Hotel Sagar",
+      "buyerPhone": "99xxxxxx21",
+      "deliverTo": "Tumakuru town",
+      "delivery": "doorstep",
+      "payment": "card",
+      "status": "delivered",
+      "lines": [
+        {
+          "listingId": "coconut-tiptur",
+          "cropName": "Coconut",
+          "farmerId": "savitha",
+          "farmerName": "Savitha P.",
+          "qty": 200,
+          "unit": "piece",
+          "price": 28
+        },
+        {
+          "listingId": "ragi-gubbi",
+          "cropName": "Ragi",
+          "farmerId": "lakshmamma",
+          "farmerName": "Lakshmamma",
+          "qty": 50,
+          "unit": "kg",
+          "price": 38
+        }
+      ],
+      "history": [
+        {
+          "status": "placed",
+          "at": "2026-12-20T15:02:00+05:30"
+        },
+        {
+          "status": "accepted",
+          "at": "2026-12-20T16:10:00+05:30"
+        },
+        {
+          "status": "packed",
+          "at": "2026-12-21T09:00:00+05:30"
+        },
+        {
+          "status": "out_for_delivery",
+          "at": "2026-12-21T11:30:00+05:30"
+        },
+        {
+          "status": "delivered",
+          "at": "2026-12-21T14:15:00+05:30"
+        }
+      ],
+      "sample": true
+    },
+    {
+      "id": "KA-24019",
+      "placedAt": "2026-12-24T08:20:00+05:30",
+      "buyerName": "Green Basket Stores",
+      "buyerPhone": "96xxxxxx08",
+      "deliverTo": "Rajajinagar, Bengaluru",
+      "delivery": "doorstep",
+      "payment": "upi",
+      "status": "placed",
+      "lines": [
+        {
+          "listingId": "ragi-gubbi",
+          "cropName": "Ragi",
+          "farmerId": "lakshmamma",
+          "farmerName": "Lakshmamma",
+          "qty": 40,
+          "unit": "kg",
+          "price": 38
+        }
+      ],
+      "history": [
+        {
+          "status": "placed",
+          "at": "2026-12-24T08:20:00+05:30"
+        }
+      ],
+      "sample": true
+    }
+  ],
+  "payouts": [
+    {
+      "id": "P-901",
+      "farmerId": "lakshmamma",
+      "orderId": "KA-24012",
+      "amount": 1900,
+      "status": "paid",
+      "dueOn": "2026-12-23",
+      "paidOn": "2026-12-23"
+    },
+    {
+      "id": "P-902",
+      "farmerId": "savitha",
+      "orderId": "KA-24012",
+      "amount": 5600,
+      "status": "paid",
+      "dueOn": "2026-12-23",
+      "paidOn": "2026-12-23"
+    },
+    {
+      "id": "P-903",
+      "farmerId": "lakshmamma",
+      "orderId": "KA-24017",
+      "amount": 950,
+      "status": "due",
+      "dueOn": "2026-12-26"
+    },
+    {
+      "id": "P-904",
+      "farmerId": "shivappa",
+      "orderId": "KA-24017",
+      "amount": 1420,
+      "status": "due",
+      "dueOn": "2026-12-26"
+    },
+    {
+      "id": "P-905",
+      "farmerId": "manjunath",
+      "orderId": "KA-24009",
+      "amount": 3300,
+      "status": "processing",
+      "dueOn": "2026-12-24"
+    }
+  ],
+  "applications": [
+    {
+      "id": "A-311",
+      "name": "Nagaraj B.",
+      "phone": "94xxxxxx31",
+      "village": "Challakere",
+      "district": "Chitradurga",
+      "state": "Karnataka",
+      "language": "kn",
+      "crops": [
+        "groundnut",
+        "onion"
+      ],
+      "submittedAt": "2026-12-23T18:20:00+05:30",
+      "docs": {
+        "id": "uploaded",
+        "land": "uploaded",
+        "bank": "uploaded"
+      },
+      "status": "waiting"
+    },
+    {
+      "id": "A-312",
+      "name": "Geeta Devi",
+      "phone": "93xxxxxx72",
+      "village": "Ashta",
+      "district": "Sehore",
+      "state": "Madhya Pradesh",
+      "language": "hi",
+      "crops": [
+        "wheat"
+      ],
+      "submittedAt": "2026-12-24T06:55:00+05:30",
+      "docs": {
+        "id": "uploaded",
+        "land": "unclear",
+        "bank": "uploaded"
+      },
+      "status": "waiting"
+    },
+    {
+      "id": "A-313",
+      "name": "Shobha K.",
+      "phone": "90xxxxxx15",
+      "village": "Channapatna",
+      "district": "Ramanagara",
+      "state": "Karnataka",
+      "language": "kn",
+      "crops": [
+        "banana",
+        "coconut"
+      ],
+      "submittedAt": "2026-12-21T11:02:00+05:30",
+      "docs": {
+        "id": "uploaded",
+        "land": "uploaded",
+        "bank": "missing"
+      },
+      "status": "needs_info",
+      "note": "Bank passbook photo missing"
+    },
+    {
+      "id": "A-314",
+      "name": "Mohammed Irfan",
+      "phone": "91xxxxxx66",
+      "village": "Byadagi",
+      "district": "Haveri",
+      "state": "Karnataka",
+      "language": "kn",
+      "crops": [
+        "chilli"
+      ],
+      "submittedAt": "2026-12-24T09:14:00+05:30",
+      "docs": {
+        "id": "uploaded",
+        "land": "uploaded",
+        "bank": "uploaded"
+      },
+      "status": "waiting"
+    }
+  ]
+}

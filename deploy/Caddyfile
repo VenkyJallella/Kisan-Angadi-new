@@ -1,0 +1,29 @@
+# HTTPS certificates are issued and renewed automatically by Caddy.
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Preview: the whole site sits behind one password while sign-in and payments are mocked.
+	# Delete this import (and the file) to go public.
+	import /etc/caddy/site-password.caddy
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		# Keep the preview out of search engines.
+		X-Robots-Tag "noindex, nofollow"
+	}
+
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

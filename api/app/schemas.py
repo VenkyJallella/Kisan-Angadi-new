@@ -1,0 +1,389 @@
+"""Request and response shapes. JSON is camelCase to match web/src/lib/types.ts."""
+
+import re
+from datetime import date, datetime
+from typing import Annotated, Literal
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
+
+from . import models
+
+Category = Literal["grains", "vegetables", "fruit", "spices"]
+Unit = Literal["kg", "quintal", "dozen", "piece"]
+Locale = Literal["en", "kn", "hi", "te"]
+ListingStatus = Literal["live", "pending", "paused", "sold_out", "rejected"]
+OrderStatus = Literal["placed", "accepted", "packed", "out_for_delivery", "delivered", "cancelled"]
+PayoutStatus = Literal["due", "processing", "paid"]
+DocStatus = Literal["uploaded", "missing", "unclear"]
+ApplicationStatus = Literal["waiting", "approved", "rejected", "needs_info"]
+
+PHONE_RE = re.compile(r"^[6-9]\d{9}$")
+
+
+def _phone(v: str) -> str:
+    v = re.sub(r"[\s-]", "", v)
+    if v.startswith("+91"):
+        v = v[3:]
+    if not PHONE_RE.match(v):
+        raise ValueError("Enter a 10-digit mobile number that starts with 6, 7, 8 or 9.")
+    return v
+
+
+Phone = Annotated[str, AfterValidator(_phone)]
+Text = Annotated[str, Field(min_length=1, max_length=200), AfterValidator(str.strip)]
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+
+class Localized(Model):
+    en: str
+    kn: str | None = None
+    hi: str | None = None
+    te: str | None = None
+
+
+# ---------- Catalogue ----------
+
+
+class CropOut(Model):
+    key: str
+    name: Localized
+    category: Category
+    default_unit: Unit
+    harvest_months: list[int]
+
+
+class FarmerOut(Model):
+    id: str
+    name: str
+    village: str
+    district: str
+    state: str
+    verified: bool
+    member_since: int
+    story: Localized | dict
+    crops: list[str]
+    acres: float
+    sample: bool
+
+
+class ListingOut(Model):
+    id: str
+    crop: Localized
+    crop_key: str
+    variety: str | None = None
+    category: Category
+    farmer_id: str
+    quantity: float
+    unit: Unit
+    price: int
+    min_order: float
+    harvested_on: date
+    photo_hint: str
+    photos: int
+    status: ListingStatus
+    natural: bool
+    sample: bool
+    farmer: FarmerOut
+
+
+def crop_out(c: models.Crop) -> CropOut:
+    return CropOut(
+        key=c.key, name=Localized(**c.name), category=c.category,
+        default_unit=c.default_unit, harvest_months=c.harvest_months,
+    )
+
+
+def farmer_out(f: models.Farmer) -> FarmerOut:
+    return FarmerOut(
+        id=f.id, name=f.name, village=f.village, district=f.district, state=f.state,
+        verified=f.verified, member_since=f.member_since, story=f.story or {}, crops=f.crops,
+        acres=f.acres, sample=f.sample,
+    )
+
+
+def listing_out(l: models.Listing) -> ListingOut:  # noqa: E741
+    return ListingOut(
+        id=l.id, crop=Localized(**l.crop.name), crop_key=l.crop_key, variety=l.variety,
+        category=l.crop.category, farmer_id=l.farmer_id, quantity=l.quantity, unit=l.unit,
+        price=l.price, min_order=l.min_order, harvested_on=l.harvested_on, photo_hint=l.photo_hint,
+        photos=l.photos, status=l.status, natural=l.natural, sample=l.sample, farmer=farmer_out(l.farmer),
+    )
+
+
+class NewListingIn(Model):
+    crop_key: str
+    variety: Annotated[str, Field(max_length=120)] | None = None
+    quantity: Annotated[float, Field(gt=0, le=1_000_000)]
+    unit: Unit
+    price: Annotated[int, Field(gt=0, le=10_000_000)]
+    min_order: Annotated[float, Field(gt=0)] = 1
+    harvested_on: date
+    natural: bool = False
+    photo_name: Annotated[str, Field(max_length=200)] | None = None
+
+
+class ListingPatch(Model):
+    price: Annotated[int, Field(gt=0, le=10_000_000)] | None = None
+    quantity: Annotated[float, Field(ge=0, le=1_000_000)] | None = None
+    # A farmer may pause, resume or mark sold out. "live" from "paused" only.
+    status: Literal["live", "paused", "sold_out"] | None = None
+
+
+# ---------- Orders ----------
+
+
+class OrderLineOut(Model):
+    listing_id: str
+    crop_name: str
+    crop: Localized
+    farmer_id: str
+    farmer_name: str
+    qty: float
+    unit: Unit
+    price: int
+    state: Literal["pending", "accepted", "declined"]
+
+
+class OrderEventOut(Model):
+    status: OrderStatus
+    at: datetime
+
+
+class OrderOut(Model):
+    id: str
+    placed_at: datetime
+    buyer_name: str
+    buyer_phone: str
+    deliver_to: str
+    delivery: Literal["doorstep", "pickup"]
+    payment: Literal["upi", "card", "cod"]
+    lines: list[OrderLineOut]
+    status: OrderStatus
+    history: list[OrderEventOut]
+    total: int
+    sample: bool
+
+
+class OrderTrackOut(Model):
+    """What anyone with the order number sees. Buyer details only with the matching phone."""
+
+    id: str
+    placed_at: datetime
+    delivery: Literal["doorstep", "pickup"]
+    status: OrderStatus
+    history: list[OrderEventOut]
+    lines: list[OrderLineOut]
+    total: int
+    deliver_to: str | None = None
+    sample: bool
+
+
+def order_total(o: models.Order) -> int:
+    return round(sum(l.qty * l.price for l in o.lines if l.state != "declined"))  # noqa: E741
+
+
+def _lines(o: models.Order) -> list[OrderLineOut]:
+    return [
+        OrderLineOut(
+            listing_id=l.listing_id, crop_name=l.crop_name, crop=Localized(**l.listing.crop.name),
+            farmer_id=l.farmer_id, farmer_name=l.farmer_name,
+            qty=l.qty, unit=l.unit, price=l.price, state=l.state,
+        )
+        for l in o.lines  # noqa: E741
+    ]
+
+
+def _history(o: models.Order) -> list[OrderEventOut]:
+    return [OrderEventOut(status=e.status, at=e.at) for e in o.history]
+
+
+def order_out(o: models.Order) -> OrderOut:
+    return OrderOut(
+        id=o.id, placed_at=o.placed_at, buyer_name=o.buyer_name, buyer_phone=o.buyer_phone,
+        deliver_to=o.deliver_to, delivery=o.delivery, payment=o.payment, lines=_lines(o), status=o.status,
+        history=_history(o), total=order_total(o), sample=o.sample,
+    )
+
+
+def order_track_out(o: models.Order, show_address: bool) -> OrderTrackOut:
+    return OrderTrackOut(
+        id=o.id, placed_at=o.placed_at, delivery=o.delivery, status=o.status, history=_history(o),
+        lines=_lines(o), total=order_total(o), deliver_to=o.deliver_to if show_address else None,
+        sample=o.sample,
+    )
+
+
+class CartLineIn(Model):
+    listing_id: str
+    qty: Annotated[float, Field(gt=0)]
+
+
+class CheckoutIn(Model):
+    lines: Annotated[list[CartLineIn], Field(min_length=1, max_length=50)]
+    name: Text
+    phone: Phone
+    delivery: Literal["doorstep", "pickup"]
+    address: Annotated[str, Field(min_length=1, max_length=500)]
+    payment: Literal["upi", "card", "cod"]
+
+
+class OrderStatusIn(Model):
+    status: OrderStatus
+
+
+# ---------- Money ----------
+
+
+class PayoutOut(Model):
+    id: str
+    farmer_id: str
+    farmer_name: str
+    order_id: str
+    amount: int
+    status: PayoutStatus
+    due_on: date
+    paid_on: date | None = None
+
+
+class PayoutStatusIn(Model):
+    status: PayoutStatus
+
+
+def payout_out(p: models.Payout) -> PayoutOut:
+    return PayoutOut(
+        id=p.id, farmer_id=p.farmer_id, farmer_name=p.farmer.name, order_id=p.order_id, amount=p.amount,
+        status=p.status, due_on=p.due_on, paid_on=p.paid_on,
+    )
+
+
+# ---------- Auth ----------
+
+
+class OtpIn(Model):
+    phone: Phone
+
+
+class OtpSentOut(Model):
+    sent: Literal[True] = True
+    expires_in_seconds: int
+
+
+class VerifyIn(Model):
+    phone: Phone
+    code: Annotated[str, Field(pattern=r"^\d{6}$")]
+
+
+class SessionOut(Model):
+    token: str
+    role: Literal["farmer", "staff", "applicant"]
+    farmer_id: str | None = None
+    expires_at: datetime
+
+
+class MeOut(Model):
+    phone: str
+    role: Literal["farmer", "staff", "applicant"]
+    farmer: FarmerOut | None = None
+    application_id: str | None = None
+    application_status: ApplicationStatus | None = None
+
+
+# ---------- Registration and staff review ----------
+
+
+class DocsIn(Model):
+    """File names only for now. MOCKED: no file is uploaded or stored yet."""
+
+    id: str | None = None
+    land: str | None = None
+    bank: str | None = None
+
+
+class RegistrationIn(Model):
+    name: Text
+    village: Text
+    district: Text
+    state: Text
+    language: Locale = "en"
+    crops: Annotated[list[str], Field(min_length=1, max_length=30)]
+    upi: Annotated[str, Field(pattern=r"^[A-Za-z0-9._-]{2,64}@[A-Za-z]{2,64}$")] | None = None
+    bank_account: Annotated[str, Field(pattern=r"^\d{9,18}$")] | None = None
+    ifsc: Annotated[str, Field(pattern=r"^[A-Z]{4}0[A-Z0-9]{6}$")] | None = None
+    docs: DocsIn = DocsIn()
+
+
+class ApplicationOut(Model):
+    id: str
+    name: str
+    phone: str
+    village: str
+    district: str
+    state: str
+    language: Locale
+    crops: list[str]
+    submitted_at: datetime
+    docs: dict[str, DocStatus]
+    pay_to: str | None = None  # masked: "UPI ra…@okaxis" or "A/c ••••1234, SBIN0001234"
+    status: ApplicationStatus
+    note: str | None = None
+    farmer_id: str | None = None
+    sample: bool
+
+
+def mask_pay_to(upi: str | None, account: str | None, ifsc: str | None) -> str | None:
+    if upi:
+        user, _, bank = upi.partition("@")
+        return f"UPI {user[:2]}…@{bank}"
+    if account:
+        return f"A/c ••••{account[-4:]}, {ifsc or ''}".rstrip(", ")
+    return None
+
+
+def application_out(a: models.Application) -> ApplicationOut:
+    return ApplicationOut(
+        id=a.id, name=a.name, phone=a.phone, village=a.village, district=a.district, state=a.state,
+        language=a.language, crops=a.crops, submitted_at=a.submitted_at, docs=a.docs,
+        pay_to=mask_pay_to(a.upi, a.bank_account, a.ifsc), status=a.status, note=a.note,
+        farmer_id=a.farmer_id, sample=a.sample,
+    )
+
+
+class ApplicationDecisionIn(Model):
+    status: Literal["approved", "rejected", "needs_info"]
+    note: Annotated[str, Field(max_length=1000)] | None = None
+
+
+class ListingDecisionIn(Model):
+    status: Literal["live", "rejected"]
+    note: Annotated[str, Field(max_length=1000)] | None = None
+
+
+# ---------- Forms ----------
+
+
+class BulkEnquiryIn(Model):
+    business: Text
+    contact: Text
+    phone: Phone
+    type: Literal["retail", "hotel", "wholesale", "processor", "other"]
+    crop: Text
+    quantity: Annotated[float, Field(gt=0)]
+    unit: Literal["kg", "quintal", "tonne"]
+    frequency: Literal["once", "weekly", "monthly"]
+    town: Text
+    notes: Annotated[str, Field(max_length=2000)] = ""
+
+
+class ContactIn(Model):
+    name: Text
+    phone: Phone
+    topic: Literal["order", "selling", "bulk", "other"]
+    message: Annotated[str, Field(min_length=1, max_length=2000)]
+
+
+class RefOut(Model):
+    ref: str

@@ -1,0 +1,160 @@
+export type Locale = "en" | "kn" | "hi" | "te";
+
+export type Category = "grains" | "vegetables" | "fruit" | "spices";
+export const categories: Category[] = ["grains", "vegetables", "fruit", "spices"];
+
+export type Unit = "kg" | "quintal" | "dozen" | "piece";
+
+/** A string in every launch language. Kannada and Hindi may be missing for farmer-entered text. */
+export type Localized = { en: string; kn?: string; hi?: string; te?: string };
+
+export interface Farmer {
+  id: string;
+  name: string;
+  village: string;
+  district: string;
+  state: string;
+  /** Membership verified by company staff (KYC + share certificate). */
+  verified: boolean;
+  /** Year they joined the company. Sample data. */
+  memberSince: number;
+  /** In the farmer's own words. Sample data. */
+  story: Localized;
+  crops: string[];
+  acres: number;
+  /** Seeded demo record: the UI labels it "Sample data". */
+  sample: boolean;
+}
+
+export type ListingStatus = "live" | "pending" | "paused" | "sold_out" | "rejected";
+
+export interface Listing {
+  id: string;
+  crop: Localized;
+  /** Key into the crop master list (GET /crops). */
+  cropKey: string;
+  variety?: string | null;
+  category: Category;
+  farmerId: string;
+  /** Quantity currently available, in `unit`. */
+  quantity: number;
+  unit: Unit;
+  /** Price per `unit`, in whole rupees. */
+  price: number;
+  minOrder: number;
+  /** ISO date (yyyy-mm-dd). */
+  harvestedOn: string;
+  /** What the photo slot should show until a real photo exists. */
+  photoHint: string;
+  photos: number;
+  status: ListingStatus;
+  natural?: boolean;
+  /** Seeded demo record: the UI labels it "Sample data". */
+  sample: boolean;
+}
+
+export type ListingWithFarmer = Listing & { farmer: Farmer };
+
+export interface Crop {
+  key: string;
+  name: Localized;
+  category: Category;
+  defaultUnit: Unit;
+  /** Typical harvest months, 1–12. General guide, varies by district and year. */
+  harvestMonths: number[];
+}
+
+export type OrderStatus = "placed" | "accepted" | "packed" | "out_for_delivery" | "delivered" | "cancelled";
+export const orderSteps: OrderStatus[] = ["placed", "accepted", "packed", "out_for_delivery", "delivered"];
+
+export type LineState = "pending" | "accepted" | "declined";
+
+export interface OrderLine {
+  listingId: string;
+  cropName: string;
+  /** Crop name in every language. */
+  crop: Localized;
+  farmerId: string;
+  farmerName: string;
+  qty: number;
+  unit: Unit;
+  price: number;
+  /** The farmer's answer for this line. */
+  state: LineState;
+}
+
+export interface Order {
+  id: string;
+  placedAt: string; // ISO datetime
+  buyerName: string;
+  buyerPhone: string;
+  deliverTo: string;
+  delivery: "doorstep" | "pickup";
+  payment: "upi" | "card" | "cod";
+  lines: OrderLine[];
+  status: OrderStatus;
+  history: { status: OrderStatus; at: string }[];
+  /** Sum of the lines not declined, in rupees. */
+  total: number;
+  sample: boolean;
+}
+
+/** What tracking shows. The address only comes back with the buyer's phone number. */
+export type OrderTrack = Pick<Order, "id" | "placedAt" | "delivery" | "status" | "history" | "lines" | "total" | "sample"> & {
+  deliverTo: string | null;
+};
+
+export type PayoutStatus = "due" | "processing" | "paid";
+export interface Payout {
+  id: string;
+  farmerId: string;
+  farmerName: string;
+  orderId: string;
+  amount: number;
+  status: PayoutStatus;
+  dueOn: string;
+  paidOn?: string | null;
+}
+
+export type DocStatus = "uploaded" | "missing" | "unclear";
+export interface Application {
+  id: string;
+  name: string;
+  phone: string;
+  village: string;
+  district: string;
+  state: string;
+  language: Locale;
+  crops: string[];
+  submittedAt: string;
+  docs: { id: DocStatus; land: DocStatus; bank: DocStatus };
+  status: "waiting" | "approved" | "rejected" | "needs_info";
+  note?: string | null;
+  /** Masked payout details, e.g. "UPI ra…@okaxis". */
+  payTo?: string | null;
+  farmerId?: string | null;
+  sample: boolean;
+}
+
+export type Role = "farmer" | "staff" | "applicant";
+
+export interface Session {
+  token: string;
+  role: Role;
+  phone: string;
+  farmerId?: string | null;
+  expiresAt: string;
+}
+
+export interface Me {
+  phone: string;
+  role: Role;
+  farmer: Farmer | null;
+  applicationId: string | null;
+  applicationStatus: Application["status"] | null;
+}
+
+export interface CartLine {
+  listingId: string;
+  qty: number;
+}

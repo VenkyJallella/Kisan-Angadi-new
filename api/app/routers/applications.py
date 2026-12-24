@@ -1,0 +1,41 @@
+"""Membership applications from farmers who have verified their phone."""
+
+from fastapi import APIRouter
+from sqlalchemy import select
+
+from .. import models
+from ..errors import ApiError
+from ..schemas import ApplicationOut, RegistrationIn, application_out
+from ..security import CallerDep, DbDep, now
+from ..services import new_id
+
+router = APIRouter(prefix="/applications", tags=["registration"])
+
+
+@router.post("", response_model=ApplicationOut, status_code=201)
+def apply(body: RegistrationIn, caller: CallerDep, db: DbDep):
+    """Sends a registration for staff verification, for the phone that signed in.
+    Re-sending while one is open updates it. MOCKED: documents are not uploaded;
+    a file name only marks the document as provided."""
+    if caller.role != "applicant":
+        raise ApiError(409, "already_member", "This phone already belongs to a member or staff.")
+    if not (body.upi or (body.bank_account and body.ifsc)):
+        raise ApiError(422, "pay_missing", "Enter a UPI ID, or an account number and IFSC code.")
+    known = set(db.scalars(select(models.Crop.key)))
+    if unknown := [c for c in body.crops if c not in known]:
+        raise ApiError(422, "unknown_crop", f"Unknown crops: {', '.join(unknown)}")
+
+    app = db.scalar(
+        select(models.Application).where(
+            models.Application.phone == caller.phone,
+            models.Application.status.in_(["waiting", "needs_info"]),
+        )
+    ) or models.Application(id=new_id(db, models.Application, "A-", 5), phone=caller.phone)
+    app.name, app.village, app.district, app.state = body.name, body.village, body.district, body.state
+    app.language, app.crops = body.language, body.crops
+    app.upi, app.bank_account, app.ifsc = body.upi, body.bank_account, body.ifsc
+    app.docs = {k: "uploaded" if getattr(body.docs, k) else "missing" for k in ("id", "land", "bank")}
+    app.submitted_at, app.status = now(), "waiting"
+    db.add(app)
+    db.commit()
+    return application_out(app)

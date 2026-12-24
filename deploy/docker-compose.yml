@@ -1,0 +1,52 @@
+# Kisan Angadi on one VPS: Caddy (HTTPS + site password) -> web (Next.js) and api (FastAPI + SQLite).
+name: kisan-angadi
+
+services:
+  api:
+    build: ../api
+    restart: unless-stopped
+    env_file: api.env
+    environment:
+      KA_DATABASE_URL: sqlite:////data/kisan_angadi.db
+    volumes:
+      - api-data:/data
+    # Only on the server's loopback: the web build reaches it here. The public reaches it through Caddy.
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  web:
+    build:
+      context: ../web
+      network: host
+      args:
+        NEXT_PUBLIC_API_URL: https://${DOMAIN}/api/v1
+        API_URL: http://127.0.0.1:8000/v1
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: https://${DOMAIN}/api/v1
+      API_URL: http://api:8000/v1
+    depends_on:
+      - api
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site-password.caddy:/etc/caddy/site-password.caddy:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+      - api
+
+volumes:
+  api-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,46 @@
+"""Settings, read from environment variables or api/.env. See .env.example."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_prefix="KA_", extra="ignore")
+
+    # preview: a password-protected deployment that still uses the mocked OTP.
+    env: Literal["dev", "test", "preview", "prod"] = "dev"
+    database_url: str = "sqlite:///./kisan_angadi.db"
+
+    # Browser origins allowed to call the API (the Next.js app).
+    cors_origins: list[str] = ["http://localhost:3000", "http://localhost:3100"]
+
+    # OTP. "console" logs the code instead of sending an SMS and accepts `dev_otp`;
+    # it is refused when env=prod. Plug a real SMS gateway in app/sms.py.
+    otp_provider: Literal["console", "sms"] = "console"
+    dev_otp: str = "123456"
+    otp_ttl_minutes: int = 10
+    otp_max_attempts: int = 5
+    otp_max_sends_per_hour: int = 5
+    session_days: int = 30
+
+    # Business rules the company has not fixed yet. Shown as [PLACEHOLDERS] in the UI.
+    commission_percent: float = 0.0  # [COMMISSION %]
+    payout_days: int = 3  # [PAYOUT DAYS]
+
+    # Load the frontend's sample data on first start. Off in production.
+    seed_sample_data: bool = True
+    # Phones that may sign in after seeding, so the farmer app and staff console can be tried.
+    seed_farmer_phone: str | None = None  # signs in as the sample farmer Lakshmamma
+    seed_staff_phone: str | None = None
+
+    timezone: str = "Asia/Kolkata"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    s = Settings()
+    if s.env == "prod" and s.otp_provider == "console":
+        raise RuntimeError("KA_OTP_PROVIDER=console is not allowed in production")
+    return s

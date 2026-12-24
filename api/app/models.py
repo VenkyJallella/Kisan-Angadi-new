@@ -1,0 +1,176 @@
+"""Database tables. Field names follow the frontend types in web/src/lib/types.ts."""
+
+from datetime import date, datetime
+
+from sqlalchemy import JSON, Boolean, Date, Float, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from .db import Base, UTCDateTime
+
+
+class Crop(Base):
+    __tablename__ = "crops"
+    key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    name: Mapped[dict] = mapped_column(JSON)  # {"en", "kn", "hi"}
+    category: Mapped[str] = mapped_column(String(20))
+    default_unit: Mapped[str] = mapped_column(String(10))
+    harvest_months: Mapped[list] = mapped_column(JSON)
+
+
+class Farmer(Base):
+    __tablename__ = "farmers"
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    phone: Mapped[str | None] = mapped_column(String(15), unique=True)
+    village: Mapped[str] = mapped_column(String(120))
+    district: Mapped[str] = mapped_column(String(120), index=True)
+    state: Mapped[str] = mapped_column(String(80))
+    verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    member_since: Mapped[int] = mapped_column(Integer)
+    story: Mapped[dict] = mapped_column(JSON, default=dict)
+    crops: Mapped[list] = mapped_column(JSON, default=list)
+    acres: Mapped[float] = mapped_column(Float, default=0)
+    language: Mapped[str] = mapped_column(String(2), default="en")
+    # Payout details. Never returned in full by the API.
+    upi: Mapped[str | None] = mapped_column(String(80))
+    bank_account: Mapped[str | None] = mapped_column(String(30))
+    ifsc: Mapped[str | None] = mapped_column(String(11))
+    sample: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Listing(Base):
+    __tablename__ = "listings"
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    crop_key: Mapped[str] = mapped_column(ForeignKey("crops.key"), index=True)
+    farmer_id: Mapped[str] = mapped_column(ForeignKey("farmers.id"), index=True)
+    variety: Mapped[str | None] = mapped_column(String(120))
+    quantity: Mapped[float] = mapped_column(Float)
+    unit: Mapped[str] = mapped_column(String(10))
+    price: Mapped[int] = mapped_column(Integer)  # whole rupees per unit
+    min_order: Mapped[float] = mapped_column(Float, default=1)
+    harvested_on: Mapped[date] = mapped_column(Date)
+    photo_hint: Mapped[str] = mapped_column(String(200), default="")
+    photos: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(10), index=True, default="pending")
+    natural: Mapped[bool] = mapped_column(Boolean, default=False)
+    review_note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    sample: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    crop: Mapped[Crop] = relationship(lazy="joined")
+    farmer: Mapped[Farmer] = relationship(lazy="joined")
+
+
+class Order(Base):
+    __tablename__ = "orders"
+    id: Mapped[str] = mapped_column(String(12), primary_key=True)
+    placed_at: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)
+    buyer_name: Mapped[str] = mapped_column(String(120))
+    buyer_phone: Mapped[str] = mapped_column(String(15))
+    deliver_to: Mapped[str] = mapped_column(Text)
+    delivery: Mapped[str] = mapped_column(String(10))
+    payment: Mapped[str] = mapped_column(String(10))
+    status: Mapped[str] = mapped_column(String(20), index=True)
+    sample: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    lines: Mapped[list["OrderLine"]] = relationship(
+        back_populates="order", cascade="all, delete-orphan", lazy="selectin", order_by="OrderLine.id"
+    )
+    history: Mapped[list["OrderEvent"]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin", order_by="OrderEvent.id"
+    )
+
+
+class OrderLine(Base):
+    __tablename__ = "order_lines"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"), index=True)
+    listing_id: Mapped[str] = mapped_column(ForeignKey("listings.id"))
+    crop_name: Mapped[str] = mapped_column(String(120))
+    farmer_id: Mapped[str] = mapped_column(ForeignKey("farmers.id"), index=True)
+    farmer_name: Mapped[str] = mapped_column(String(120))
+    qty: Mapped[float] = mapped_column(Float)
+    unit: Mapped[str] = mapped_column(String(10))
+    price: Mapped[int] = mapped_column(Integer)  # price per unit when ordered
+    # The farmer's answer for their part of the order.
+    state: Mapped[str] = mapped_column(String(10), default="pending")  # pending | accepted | declined
+
+    order: Mapped[Order] = relationship(back_populates="lines")
+    listing: Mapped[Listing] = relationship(lazy="joined")
+
+
+class OrderEvent(Base):
+    __tablename__ = "order_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"), index=True)
+    status: Mapped[str] = mapped_column(String(20))
+    at: Mapped[datetime] = mapped_column(UTCDateTime())
+
+
+class Payout(Base):
+    __tablename__ = "payouts"
+    id: Mapped[str] = mapped_column(String(12), primary_key=True)
+    farmer_id: Mapped[str] = mapped_column(ForeignKey("farmers.id"), index=True)
+    order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"))
+    amount: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(12), default="due")
+    due_on: Mapped[date] = mapped_column(Date)
+    paid_on: Mapped[date | None] = mapped_column(Date)
+
+    farmer: Mapped[Farmer] = relationship(lazy="joined")
+
+
+class Application(Base):
+    """A farmer's request to become a member, checked by staff."""
+
+    __tablename__ = "applications"
+    id: Mapped[str] = mapped_column(String(12), primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    phone: Mapped[str] = mapped_column(String(15), index=True)
+    village: Mapped[str] = mapped_column(String(120))
+    district: Mapped[str] = mapped_column(String(120))
+    state: Mapped[str] = mapped_column(String(80))
+    language: Mapped[str] = mapped_column(String(2), default="en")
+    crops: Mapped[list] = mapped_column(JSON, default=list)
+    submitted_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    docs: Mapped[dict] = mapped_column(JSON)  # {"id","land","bank"}: uploaded | missing | unclear
+    upi: Mapped[str | None] = mapped_column(String(80))
+    bank_account: Mapped[str | None] = mapped_column(String(30))
+    ifsc: Mapped[str | None] = mapped_column(String(11))
+    status: Mapped[str] = mapped_column(String(12), default="waiting")
+    note: Mapped[str | None] = mapped_column(Text)
+    farmer_id: Mapped[str | None] = mapped_column(ForeignKey("farmers.id"))
+    sample: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Staff(Base):
+    __tablename__ = "staff"
+    phone: Mapped[str] = mapped_column(String(15), primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+
+
+class OtpChallenge(Base):
+    __tablename__ = "otp_challenges"
+    phone: Mapped[str] = mapped_column(String(15), primary_key=True)
+    code_hash: Mapped[str] = mapped_column(String(128))
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    window_start: Mapped[datetime] = mapped_column(UTCDateTime())
+    sends_in_window: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class AuthSession(Base):
+    __tablename__ = "sessions"
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    phone: Mapped[str] = mapped_column(String(15), index=True)
+    role: Mapped[str] = mapped_column(String(10))  # farmer | staff | applicant
+    farmer_id: Mapped[str | None] = mapped_column(ForeignKey("farmers.id"))
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
+
+
+class Enquiry(Base):
+    __tablename__ = "enquiries"
+    ref: Mapped[str] = mapped_column(String(12), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(10))  # bulk | contact
+    data: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime())

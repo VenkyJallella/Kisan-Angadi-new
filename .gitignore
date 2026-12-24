@@ -1,0 +1,7 @@
+# Server-side secrets created by deploy/deploy.sh
+deploy/.env
+deploy/api.env
+deploy/site-password.caddy
+deploy/site-password.txt
+*.db
+.DS_Store

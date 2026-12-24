@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Kisan Angadi tokens. Source of truth: /DESIGN.md
+   ------------------------------------------------------------------ */
+@theme {
+  --color-enamel: #1f3fa8;
+  --color-enamel-deep: #18338a; /* shutter slat lines only */
+  --color-turmeric: #f5b700;
+  --color-leaf: #1e6b3a;
+  --color-chilli: #c8281e;
+  --color-limewash: #f5f7f6;
+  --color-ink: #16202b;
+  --color-ink-soft: #46515c; /* 7.9:1 on limewash */
+  --color-rule: #c9d1cd;
+  --color-slot: #e4e9e6;
+
+  --font-sans: var(--font-anek-latin), var(--font-anek-kannada), var(--font-anek-devanagari), var(--font-anek-telugu), system-ui, sans-serif;
+
+  --radius-none: 0;
+  --radius-xs: 2px;
+
+  /* Major-third scale (1.25), 16px base */
+  --text-cap: 0.875rem; /* 14: sample-data tags, legal only */
+  --text-base: 1rem; /* 16 */
+  --text-farm: 1.125rem; /* 18: farmer screens minimum */
+  --text-lg: 1.25rem; /* 20 */
+  --text-xl: 1.5625rem; /* 25 */
+  --text-2xl: 1.953rem; /* 31 */
+  --text-3xl: 2.441rem; /* 39 */
+  --text-4xl: 3.052rem; /* 49 */
+  --text-5xl: 3.815rem; /* 61 */
+  --text-6xl: 4.768rem; /* 76 */
+  --text-7xl: 5.96rem; /* 95 */
+}
+
+html {
+  background: var(--color-limewash);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-stretch: 100%;
+}
+:focus-visible {
+  outline: 3px solid var(--color-turmeric);
+  outline-offset: 2px;
+}
+.on-turmeric :focus-visible,
+.bg-turmeric:focus-visible {
+  outline-color: var(--color-ink);
+}
+
+/* ------------------------------------------------------------------
+   Type voices (width axis = brand voice)
+   ------------------------------------------------------------------ */
+@utility sign {
+  /* Painted signboard: widest, heaviest */
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+@utility sign-light {
+  font-stretch: 125%;
+  font-weight: 500;
+  line-height: 1;
+}
+@utility rate {
+  /* Rate-board numerals: condensed, lining, tabular */
+  font-stretch: 75%;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+}
+@utility stencil {
+  /* Sack and crate markings. Caps are allowed here only: real stencils are caps. */
+  font-stretch: 112%;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+@utility measure {
+  max-width: 62ch;
+}
+
+/* ------------------------------------------------------------------
+   Photo slot: stands in for a real photo of a named crop
+   ------------------------------------------------------------------ */
+@utility photo-slot {
+  background-color: var(--color-slot);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 12L12 0' stroke='%2316202b' stroke-opacity='.09' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------------
+   Shutter: plays once per browser, never with reduced motion.
+   html[data-shutter] is set by an inline script before first paint.
+   ------------------------------------------------------------------ */
+.shutter {
+  display: none;
+}
+html[data-shutter="play"] .shutter {
+  display: flex;
+  animation: shutter-up 1.15s cubic-bezier(0.7, 0, 0.3, 1) both;
+}
+@keyframes shutter-up {
+  0%,
+  22% {
+    transform: translateY(0);
+  }
+  99% {
+    transform: translateY(-101%);
+    visibility: visible;
+  }
+  100% {
+    transform: translateY(-101%);
+    visibility: hidden;
+  }
+}
+.slats {
+  background-color: var(--color-enamel);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='30'%3E%3Crect y='0' width='8' height='2' fill='%2318338a'/%3E%3Crect y='15' width='8' height='1' fill='%23274bbb'/%3E%3C/svg%3E");
+}
+/* Crate face: horizontal slat rules every 20px */
+.crate-slats {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='20'%3E%3Crect y='18' width='8' height='2' fill='%2316202b' fill-opacity='.16'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion: reduce) {
+  .shutter {
+    display: none !important;
+  }
+}
+
+/* Indic scripts stack vowel signs above and below the letter; tight Latin leading makes lines collide. */
+.sign:not(:lang(en)),
+.sign-light:not(:lang(en)) {
+  line-height: 1.18;
+}

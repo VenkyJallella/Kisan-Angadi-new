@@ -1,0 +1,663 @@
+{
+  "common": {
+    "brand": "Kisan Angadi",
+    "company": "Kisan Angadi Farmer Producer Company Limited",
+    "skip": "Skip to content",
+    "sampleData": "Sample data",
+    "verified": "Verified member",
+    "notVerified": "Verification pending",
+    "natural": "Natural farming",
+    "search": "Search",
+    "searchLabel": "Search produce",
+    "searchPlaceholder": "Ragi, tomato, onion…",
+    "signIn": "Sign in",
+    "cart": "Cart",
+    "cartCount": "{count, plural, =0 {Cart, empty} one {Cart, # item} other {Cart, # items}}",
+    "language": "Language",
+    "back": "Back",
+    "next": "Next",
+    "continue": "Continue",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "close": "Close",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "working": "Working…",
+    "mocked": "Mocked for this preview",
+    "per": {
+      "kg": "per kg",
+      "quintal": "per quintal",
+      "dozen": "per dozen",
+      "piece": "per piece"
+    },
+    "qty": {
+      "kg": "{count} kg",
+      "quintal": "{count, plural, one {# quintal} other {# quintals}}",
+      "dozen": "{count, plural, one {# dozen} other {# dozens}}",
+      "piece": "{count, plural, one {# piece} other {# pieces}}"
+    },
+    "unitName": {
+      "kg": "kg",
+      "quintal": "quintal",
+      "dozen": "dozen",
+      "piece": "piece"
+    },
+    "from": "{qty} from {place}",
+    "harvested": "Harvested {date}",
+    "harvestedAgo": "{days, plural, =0 {Picked today} one {Picked yesterday} other {Picked # days ago}}",
+    "minOrder": "Minimum order {qty}",
+    "category": {
+      "all": "Everything",
+      "grains": "Grains and pulses",
+      "vegetables": "Vegetables",
+      "fruit": "Fruit",
+      "spices": "Spices"
+    },
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "monthsShort": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "offline": "You're offline. You can keep reading; anything you send will wait until you reconnect.",
+    "offlineAction": "You're offline. Connect to the internet and try again.",
+    "photoTo": "Photo: {hint}",
+    "status": {
+      "placed": "Order placed",
+      "accepted": "Farmer accepted",
+      "packed": "Packed at collection centre",
+      "out_for_delivery": "Out for delivery",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "apiDown": "The service isn't responding. Try again in a minute."
+  },
+  "nav": {
+    "main": "Main",
+    "browse": "Browse produce",
+    "sell": "Sell with us",
+    "bulk": "Buy in bulk",
+    "season": "In season",
+    "about": "About",
+    "help": "Help",
+    "farmerApp": "Farmer app",
+    "track": "Track an order"
+  },
+  "footer": {
+    "shop": "Shop",
+    "farmers": "Farmers",
+    "company": "Company",
+    "register": "Register as a farmer",
+    "howSelling": "How selling works",
+    "membership": "Become a member",
+    "contact": "Contact and help",
+    "cin": "CIN U01611AP2026PTC127231",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "refunds": "Refunds",
+    "preview": "This is a preview build. Farmers, prices and orders shown are sample data."
+  },
+  "shutter": {
+    "label": "Kisan Angadi"
+  },
+  "home": {
+    "title": "Buy straight from the farm.",
+    "lede": "Farmers in our company put their own harvest on these shelves at their own price. Every lot shows who grew it, where, and the day it was picked.",
+    "onShelves": "On the shelves, <date></date>",
+    "today": "today",
+    "browseAll": "Browse all produce",
+    "buyTitle": "How buying works",
+    "buySteps": [
+      {
+        "title": "Find what you need",
+        "body": "Search or browse the shelves. Each lot shows the farmer, the village and the harvest date."
+      },
+      {
+        "title": "Order from the farmer",
+        "body": "Add lots from one farmer or several. The price is the farmer's own, per kg or per piece."
+      },
+      {
+        "title": "Collect or get delivery",
+        "body": "Pick up at a collection centre or have it delivered. Track every step."
+      }
+    ],
+    "sellTitle": "How selling works",
+    "sellSteps": [
+      {
+        "title": "Register with your phone",
+        "body": "A one-time code, no password. Staff verify your membership."
+      },
+      {
+        "title": "Put your harvest on the shelf",
+        "body": "Photo, crop, quantity and your price. It takes under a minute."
+      },
+      {
+        "title": "Accept orders",
+        "body": "You get each order on your phone and bring it to the collection centre."
+      },
+      {
+        "title": "Get paid to your bank",
+        "body": "Money goes to your account or UPI within [PAYOUT DAYS] days of delivery."
+      }
+    ],
+    "sellCta": "Register as a farmer",
+    "buyCta": "Start browsing",
+    "rateTitle": "Rate board",
+    "rateNote": "Prices set by each farmer.",
+    "rateAll": "See all {count} listings",
+    "bulkTitle": "Buying for a shop, hotel or wholesale?",
+    "bulkBody": "The company pools stock from several members and sends one quote in quintals or tonnes.",
+    "bulkCta": "Ask for a bulk quote",
+    "stripTitle": "Grow something? Put it on the shelf.",
+    "stripBody": "Register with your phone number. Listing a crop takes four steps, in English, ಕನ್ನಡ, हिन्दी or తెలుగు."
+  },
+  "sell": {
+    "title": "From your field to your bank account",
+    "lede": "Here is what happens to a sack of your harvest, step by step, and what you do at each point.",
+    "journey": [
+      {
+        "when": "Harvest day",
+        "title": "Harvest and sort",
+        "body": "Sort out damaged produce. Buyers see your photo, so a clean lot sells faster.",
+        "you": "Take one clear photo in daylight."
+      },
+      {
+        "when": "Same day",
+        "title": "List it on your phone",
+        "body": "Open the farmer app, tap the crop, enter how much you have and your price per kg.",
+        "you": "Set your own price. Nobody bargains it down."
+      },
+      {
+        "when": "Within a day",
+        "title": "Staff check the listing",
+        "body": "Company staff check the photo and details, then put it on the shelf.",
+        "you": "Answer your phone if they call with a question."
+      },
+      {
+        "when": "When it sells",
+        "title": "Accept the order",
+        "body": "You get the order on your phone with the quantity and pickup time.",
+        "you": "Accept or decline. Declining is fine if stock has run out."
+      },
+      {
+        "when": "Pickup day",
+        "title": "Bring it to the collection centre",
+        "body": "Staff weigh the produce with you present and give you a slip.",
+        "you": "Keep the slip. It has your order number."
+      },
+      {
+        "when": "Within [PAYOUT DAYS] days of delivery",
+        "title": "Get paid",
+        "body": "The money goes to your bank account or UPI, with an SMS for each payment.",
+        "you": "Check the Payments tab in the app any time."
+      }
+    ],
+    "youDo": "What you do",
+    "needTitle": "What you need to register",
+    "need": [
+      "A mobile phone number",
+      "Aadhaar or another photo ID",
+      "A land record or lease (RTC / 7/12 / khasra)",
+      "A bank passbook page or UPI ID"
+    ],
+    "costTitle": "What it costs",
+    "cost": "Membership needs one share in the company, at [SHARE VALUE]. The company keeps [COMMISSION %] of each sale to run collection centres and delivery. There are no other fees.",
+    "helpTitle": "Can't use a smartphone?",
+    "help": "Your village coordinator can register you and list your produce for you. Call [PHONE] and ask for the coordinator near you.",
+    "cta": "Register as a farmer",
+    "ctaApp": "Open the farmer app"
+  },
+  "bulk": {
+    "title": "One quote for a truckload",
+    "lede": "For shops, hotels, caterers, processors and wholesalers. Tell us what you need, and the company pools stock from several member farmers and sends one quote.",
+    "formTitle": "Bulk enquiry",
+    "business": "Business name",
+    "contact": "Your name",
+    "phone": "Mobile number",
+    "type": "Type of business",
+    "types": {
+      "retail": "Shop or supermarket",
+      "hotel": "Hotel, restaurant or caterer",
+      "wholesale": "Wholesaler or trader",
+      "processor": "Processor or exporter",
+      "other": "Something else"
+    },
+    "crop": "Crop",
+    "cropHint": "For example: toor dal, unpolished",
+    "quantity": "Quantity",
+    "quantityUnit": "Unit",
+    "frequency": "How often",
+    "frequencies": {
+      "once": "Once",
+      "weekly": "Every week",
+      "monthly": "Every month"
+    },
+    "town": "Delivery town",
+    "notes": "Grade, packing or anything else",
+    "submit": "Send enquiry",
+    "sending": "Sending…",
+    "sent": "Enquiry sent. Your reference is {ref}. The company will call you on {phone}.",
+    "another": "Send another enquiry",
+    "required": "Fill in this field.",
+    "phoneInvalid": "Enter a 10-digit mobile number that starts with 6, 7, 8 or 9.",
+    "qtyInvalid": "Enter a quantity greater than zero.",
+    "why": [
+      {
+        "title": "Pooled from several farms",
+        "body": "One farmer may not have 10 tonnes. The company combines lots of the same grade."
+      },
+      {
+        "title": "Graded and weighed",
+        "body": "Staff grade and weigh at the collection centre before dispatch."
+      },
+      {
+        "title": "One invoice",
+        "body": "You pay the company once. It pays each farmer their share."
+      }
+    ],
+    "sampleTitle": "What a quote looks like",
+    "sampleRows": [
+      {
+        "item": "Toor dal, unpolished",
+        "qty": "10 quintals",
+        "rate": "₹14,000 per quintal"
+      },
+      {
+        "item": "Freight to Bengaluru",
+        "qty": "1 truck",
+        "rate": "₹[FREIGHT]"
+      }
+    ],
+    "tonne": "tonne"
+  },
+  "season": {
+    "title": "What's in season",
+    "lede": "When each crop is usually harvested. Pick a month to see what's coming off the fields.",
+    "pick": "Pick a month",
+    "now": "Harvested in {month}",
+    "none": "Nothing in this category is harvested in {month}. Try another month.",
+    "available": "{count, plural, =0 {Not on the shelves right now} one {# lot on the shelves} other {# lots on the shelves}}",
+    "see": "See {crop} on the shelves",
+    "note": "A general guide for South and Central India. Harvest time varies by district, variety and rainfall.",
+    "crop": "Crop",
+    "harvestMonths": "Harvest months"
+  },
+  "about": {
+    "title": "A company owned by the farmers who sell here",
+    "lede": "Kisan Angadi Farmer Producer Company Limited is registered under the Companies Act as a producer company. Its shareholders are farmers, and only farmers.",
+    "whatTitle": "What a farmer producer company is",
+    "what": [
+      "A producer company is a company whose members are primary producers, here farmers. Each member holds shares, and each member has one vote however many shares they hold.",
+      "The company can buy inputs in bulk for members, collect and grade produce, and sell it on their behalf. Profit is shared among members or put back into the company.",
+      "Kisan Angadi is the company's marketplace: the shop where members sell directly, instead of through commission agents."
+    ],
+    "factsTitle": "Company details",
+    "facts": {
+      "name": "Registered name",
+      "cin": "Corporate identity number",
+      "incorporated": "Date of incorporation",
+      "directors": "Board of directors",
+      "members": "Shareholder members"
+    },
+    "joinTitle": "Becoming a member",
+    "join": [
+      {
+        "q": "Who can join?",
+        "a": "Any farmer who grows crops in the area the company works in, on their own land or leased land."
+      },
+      {
+        "q": "What does it cost?",
+        "a": "One share at [SHARE VALUE]. You can hold more shares, but every member still has one vote."
+      },
+      {
+        "q": "What do I get?",
+        "a": "The right to sell on Kisan Angadi, bulk-priced seed and inputs, a vote at the annual general meeting, and a share of profit."
+      },
+      {
+        "q": "Can I leave?",
+        "a": "Yes. Your shares are transferred back as set out in the company's articles of association."
+      }
+    ],
+    "joinCta": "Register as a farmer",
+    "oneVote": "member = vote"
+  },
+  "help": {
+    "title": "Contact and help",
+    "lede": "Call, message on WhatsApp, or write to us. Staff answer in English, ಕನ್ನಡ, हिन्दी and తెలుగు.",
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "hours": "Monday to Saturday, [OFFICE HOURS]",
+    "faqTitle": "Common questions",
+    "faq": [
+      {
+        "q": "Where does my order come from?",
+        "a": "Every product page shows the farmer, their village and the harvest date. Your order is packed at the collection centre nearest that farmer."
+      },
+      {
+        "q": "Can I return produce?",
+        "a": "If produce arrives damaged or isn't what the listing showed, report it within 24 hours with a photo. See the refunds policy for details."
+      },
+      {
+        "q": "Why is there a minimum order?",
+        "a": "Farmers set a minimum so a trip to the collection centre is worth their time."
+      },
+      {
+        "q": "How do farmers get paid?",
+        "a": "The company pays each farmer to their bank account or UPI within [PAYOUT DAYS] days of delivery."
+      },
+      {
+        "q": "I'm a farmer without a smartphone. Can I still sell?",
+        "a": "Yes. A village coordinator can register you and list your produce. Call us and we'll put you in touch."
+      }
+    ],
+    "formTitle": "Send us a message",
+    "name": "Your name",
+    "phone": "Mobile number",
+    "topic": "Topic",
+    "topics": {
+      "order": "An order",
+      "selling": "Selling as a farmer",
+      "bulk": "Bulk buying",
+      "other": "Something else"
+    },
+    "message": "Message",
+    "send": "Send message",
+    "sent": "Message sent. We'll reply on the number you gave.",
+    "trackTitle": "Track an order",
+    "trackBody": "Have an order number? Check where it is.",
+    "trackCta": "Track an order"
+  },
+  "browse": {
+    "title": "All produce",
+    "filters": "Filters",
+    "showFilters": "Show filters",
+    "hideFilters": "Hide filters",
+    "category": "Category",
+    "district": "District",
+    "anyDistrict": "Any district",
+    "quantity": "Available quantity",
+    "anyQty": "Any amount",
+    "atLeast": "At least {qty}",
+    "price": "Price up to",
+    "anyPrice": "Any price",
+    "fresh": "Harvested within",
+    "anyTime": "Any time",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "clear": "Clear filters",
+    "results": "{count, plural, =0 {No lots match} one {# lot} other {# lots}}",
+    "emptyTitle": "Nothing on the shelves matches that.",
+    "emptyBody": "Try fewer filters, or a different spelling. You can also ask the company to source it for you.",
+    "emptyCta": "Ask for a bulk quote",
+    "view": "View",
+    "viewShelves": "Shelves",
+    "viewBoard": "Rate board",
+    "sort": "Sort by",
+    "sorts": {
+      "fresh": "Most recently picked",
+      "priceLow": "Price, low to high",
+      "qty": "Most available"
+    }
+  },
+  "product": {
+    "grownBy": "Grown by",
+    "visitShop": "Visit {name}'s shop",
+    "available": "Available",
+    "harvestedOn": "Harvested on",
+    "minOrder": "Minimum order",
+    "variety": "Variety",
+    "quantity": "Quantity",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "total": "Total",
+    "add": "Add to cart",
+    "added": "Added to cart",
+    "goCart": "Go to cart",
+    "soldOut": "Sold out. {name} may list more after the next harvest.",
+    "belowMin": "The minimum order is {qty}.",
+    "aboveStock": "Only {qty} available.",
+    "more": "More from {name}",
+    "pickup": "Packed at the {district} collection centre",
+    "notFound": "This lot isn't on the shelves any more.",
+    "notFoundBody": "It may have sold out or been taken down by the farmer.",
+    "photoOf": "Photo {n} of {total}"
+  },
+  "farmerShop": {
+    "since": "Member since {year}",
+    "acres": "{acres} acres",
+    "grows": "Grows",
+    "onShelf": "On the shelf now",
+    "nothing": "{name} has nothing on the shelves right now. Check back after the next harvest.",
+    "story": "In their words"
+  },
+  "cart": {
+    "title": "Your cart",
+    "fromFarmer": "From {name}, {district}",
+    "remove": "Remove",
+    "subtotal": "Produce",
+    "delivery": "Delivery",
+    "deliveryAtCheckout": "Worked out at checkout",
+    "total": "Total",
+    "checkout": "Go to checkout",
+    "emptyTitle": "Your cart is empty.",
+    "emptyBody": "The shelves are full. Find something picked this week.",
+    "emptyCta": "Browse produce",
+    "separate": "Each farmer packs their part of the order separately.",
+    "unavailable": "This lot is no longer available. Remove it to continue."
+  },
+  "checkout": {
+    "title": "Checkout",
+    "contact": "Your details",
+    "name": "Full name",
+    "phone": "Mobile number",
+    "deliveryTitle": "How you'll receive it",
+    "doorstep": "Deliver to my address",
+    "doorstepFee": "₹[DELIVERY FEE]",
+    "pickup": "I'll collect from a collection centre",
+    "pickupFee": "Free",
+    "address": "Delivery address",
+    "centre": "Collection centre",
+    "paymentTitle": "Payment",
+    "upi": "UPI",
+    "card": "Debit or credit card",
+    "cod": "Cash on delivery",
+    "mockPayment": "Payments are mocked in this preview. No money moves.",
+    "place": "Place order for ₹{total}",
+    "placing": "Placing order…",
+    "summary": "Order summary",
+    "successTitle": "Order placed",
+    "successBody": "Your order number is {id}. We've sent the farmers your order; you'll get an SMS when it's accepted.",
+    "track": "Track this order",
+    "keepShopping": "Keep shopping",
+    "required": "Fill in this field.",
+    "phoneInvalid": "Enter a 10-digit mobile number that starts with 6, 7, 8 or 9.",
+    "failed": "The order didn't go through. Nothing was charged. Try again.",
+    "fixCart": "Some items in your cart need a change before you can check out.",
+    "backToCart": "Back to cart",
+    "changed": "Stock or prices changed while you were shopping. Check your cart and try again."
+  },
+  "track": {
+    "title": "Track an order",
+    "label": "Order number",
+    "placeholder": "KA-24017",
+    "find": "Find order",
+    "notFound": "No order {id}. Check the number on your SMS; it starts with KA-.",
+    "order": "Order {id}",
+    "placedOn": "Placed {date}",
+    "deliverTo": "Going to",
+    "items": "What's in it",
+    "lineFrom": "from {name}",
+    "contact": "Questions about this order? Call [PHONE] and give the order number."
+  },
+  "farmer": {
+    "appName": "Farmer app",
+    "signedInAs": "Signed in as {name}",
+    "nav": {
+      "home": "Home",
+      "produce": "My produce",
+      "add": "Add produce",
+      "orders": "Orders and money"
+    },
+    "home": {
+      "greeting": "Namaskara, {name}",
+      "todo": "Needs your answer today",
+      "todoNone": "Nothing waiting. New orders will show here.",
+      "accept": "Accept",
+      "decline": "Decline",
+      "accepted": "Accepted. Bring it to the collection centre.",
+      "declined": "Declined. The buyer has been told.",
+      "orderLine": "{qty} {crop} for {buyer}",
+      "moneyDue": "Money on its way",
+      "paidMonth": "Paid this month",
+      "onShelf": "On the shelf",
+      "lots": "{count, plural, one {# lot} other {# lots}}",
+      "addCta": "Add produce"
+    },
+    "register": {
+      "title": "Register as a farmer",
+      "progress": "Step {step} of {total}",
+      "saved": "Your answers are saved on this phone.",
+      "phoneQ": "What is your mobile number?",
+      "phoneHelp": "We'll send a 6-digit code by SMS.",
+      "sendCode": "Send code",
+      "otpQ": "Enter the code we sent to {phone}",
+      "otpHelp": "Mocked: use 123456.",
+      "verify": "Verify",
+      "resend": "Send the code again",
+      "otpWrong": "That code isn't right. Check the SMS and try again.",
+      "langQ": "Which language do you want to use?",
+      "nameQ": "What is your name?",
+      "nameHelp": "As written on your Aadhaar card.",
+      "placeQ": "Where is your farm?",
+      "village": "Village",
+      "district": "District",
+      "state": "State",
+      "cropsQ": "What do you grow?",
+      "cropsHelp": "Pick all that apply. You can change this later.",
+      "bankQ": "Where should we send your money?",
+      "upi": "UPI ID",
+      "orBank": "Or a bank account",
+      "account": "Account number",
+      "ifsc": "IFSC code",
+      "docsQ": "Add photos of your documents",
+      "docsHelp": "Mocked: files stay on this phone and are not uploaded.",
+      "docId": "Aadhaar or photo ID",
+      "docLand": "Land record or lease",
+      "docBank": "Bank passbook page",
+      "addPhoto": "Take or choose a photo",
+      "replace": "Replace",
+      "reviewQ": "Check your details",
+      "submit": "Send for verification",
+      "submitting": "Sending…",
+      "doneTitle": "Sent for verification",
+      "doneBody": "Company staff will check your documents and call you within [VERIFY DAYS] days. Your application number is {id}.",
+      "doneCta": "Go to the farmer app",
+      "startOver": "Start again",
+      "required": "Answer this to continue.",
+      "phoneInvalid": "Enter a 10-digit mobile number that starts with 6, 7, 8 or 9.",
+      "payInvalid": "Enter a UPI ID, or an account number and IFSC code.",
+      "alreadyMember": "This number already belongs to a member. Use the farmer app to sell.",
+      "otpLimit": "Too many tries. Wait a while, then ask for a new code.",
+      "signInAgain": "Please verify your number again to send your application."
+    },
+    "add": {
+      "title": "Add produce",
+      "photoQ": "Take a photo of your harvest",
+      "photoHelp": "In daylight, close enough to see the produce clearly.",
+      "photoMock": "Mocked: the photo stays on this phone.",
+      "skipPhoto": "Add a photo later",
+      "cropQ": "Which crop?",
+      "qtyQ": "How much do you have?",
+      "unit": "Unit",
+      "priceQ": "Your price per {unit}",
+      "priceHelp": "You decide the price. Buyers see it as it is.",
+      "dateQ": "When did you harvest it?",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "otherDay": "Another day",
+      "previewQ": "This is how buyers will see it",
+      "publish": "Publish",
+      "publishing": "Publishing…",
+      "doneTitle": "Sent for checking",
+      "doneBody": "Staff will check your listing and put it on the shelf, usually within a day.",
+      "addAnother": "Add another crop",
+      "seeProduce": "See my produce",
+      "qtyInvalid": "Enter how much you have.",
+      "priceInvalid": "Enter your price.",
+      "cropInvalid": "Pick the crop you are selling.",
+      "progress": "Step {step} of {total}"
+    },
+    "produce": {
+      "title": "My produce",
+      "status": {
+        "live": "On the shelf",
+        "pending": "Being checked",
+        "paused": "Paused",
+        "sold_out": "Sold out",
+        "rejected": "Not approved"
+      },
+      "price": "Price",
+      "left": "Left",
+      "pause": "Pause",
+      "resume": "Put back on shelf",
+      "soldOut": "Mark sold out",
+      "saveChanges": "Save changes",
+      "saved": "Saved",
+      "empty": "Nothing listed yet. Add your first crop and it will show here.",
+      "emptyCta": "Add produce"
+    },
+    "orders": {
+      "title": "Orders and money",
+      "tabOrders": "Orders",
+      "tabMoney": "Payments",
+      "empty": "No orders yet. When a buyer orders your produce, it shows here.",
+      "due": "On its way",
+      "processing": "Being sent",
+      "paid": "Paid on {date}",
+      "dueOn": "Expected {date}",
+      "forOrder": "For order {id}",
+      "noPayments": "No payments yet."
+    },
+    "signIn": {
+      "title": "Sign in to the farmer app",
+      "help": "Use the mobile number you registered with.",
+      "notMemberTitle": "This number isn't a member yet",
+      "notMemberBody": "Register as a farmer first. Company staff check your documents before you can sell.",
+      "pendingTitle": "Your application is being checked",
+      "pendingBody": "Application {id}. Staff will call you on this number.",
+      "register": "Register as a farmer",
+      "otherNumber": "Use another number",
+      "signOut": "Sign out"
+    }
+  },
+  "errors": {
+    "title": "Something went wrong on this page.",
+    "body": "Your cart and saved answers are safe. Try loading the page again.",
+    "notFoundTitle": "This page isn't here.",
+    "notFoundBody": "The link may be old, or the lot may have sold. Try the shelves instead.",
+    "home": "Go to the shelves"
+  }
+}
