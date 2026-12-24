@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { getFarmers } from "@/lib/api";
 import { Link } from "@/i18n/navigation";
 
 type QA = { q: string; a: string };
@@ -17,12 +18,13 @@ export default async function AboutPage() {
   const c = await getTranslations("common");
   const what = t.raw("what") as string[];
   const join = t.raw("join") as QA[];
+  // Members are counted from the register, leaving out sample farmers; the row appears once there are any.
+  const members = (await getFarmers()).filter((f) => !f.sample).length;
   const facts: [string, string][] = [
     [t("facts.name"), c("company")],
     [t("facts.cin"), "U01611AP2026PTC127231"],
-    [t("facts.incorporated"), "[DATE OF INCORPORATION]"],
-    [t("facts.directors"), "[DIRECTOR NAMES]"],
-    [t("facts.members"), "[MEMBER COUNT]"],
+    [t("facts.directors"), "GopalaKrishna Marikanti"],
+    ...(members ? [[t("facts.members"), String(members)] as [string, string]] : []),
   ];
 
   return (

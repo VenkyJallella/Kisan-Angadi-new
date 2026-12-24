@@ -7,13 +7,23 @@ import { PhotoSlot } from "./PhotoSlot";
 import { Rate } from "./Rate";
 import { Verified } from "./Verified";
 import { useQtyLabel } from "./Qty";
+import { Distance } from "./NearMe";
 
 /**
  * One continuous shelf. Produce stands on a single ink plank; each lot's width
  * follows how much the farmer has (√kg), so 2 tonnes of onion takes more shelf
  * than 35 kg of chilli. Price tags hang below the plank, like shelf-edge labels.
  */
-export function Shelf({ items, headingLevel = 3 }: { items: ListingWithFarmer[]; headingLevel?: 2 | 3 }) {
+export function Shelf({
+  items,
+  headingLevel = 3,
+  distances,
+}: {
+  items: ListingWithFarmer[];
+  headingLevel?: 2 | 3;
+  /** km from the buyer, by farmer id, when the buyer has shared where they are. */
+  distances?: Record<string, number>;
+}) {
   const t = useTranslations("common");
   const locale = useLocale();
   const qty = useQtyLabel();
@@ -50,6 +60,7 @@ export function Shelf({ items, headingLevel = 3 }: { items: ListingWithFarmer[];
               <p className="text-base text-ink-soft">
                 {t("from", { qty: qty(l.quantity, l.unit), place: l.farmer.district })}
               </p>
+              <Distance km={distances?.[l.farmer.id]} className="block text-base font-semibold text-enamel" />
               <Rate price={l.price} unit={l.unit} size="sm" className="mt-1" />
               {l.farmer.verified ? (
                 <span className="mt-1 block">

@@ -97,6 +97,7 @@
   "nav": {
     "main": "Main",
     "browse": "Browse produce",
+    "farmers": "Farmers near you",
     "sell": "Sell with us",
     "bulk": "Buy in bulk",
     "season": "In season",
@@ -160,7 +161,7 @@
       },
       {
         "title": "Get paid to your bank",
-        "body": "Money goes to your account or UPI within [PAYOUT DAYS] days of delivery."
+        "body": "Money goes to your account or UPI within {payoutDays} days of delivery."
       }
     ],
     "sellCta": "Register as a farmer",
@@ -209,7 +210,7 @@
         "you": "Keep the slip. It has your order number."
       },
       {
-        "when": "Within [PAYOUT DAYS] days of delivery",
+        "when": "Within {payoutDays} days of delivery",
         "title": "Get paid",
         "body": "The money goes to your bank account or UPI. Each payment shows under Orders and money in the app.",
         "you": "Check the Payments tab in the app any time."
@@ -224,7 +225,7 @@
       "A bank passbook page or UPI ID"
     ],
     "costTitle": "What it costs",
-    "cost": "Membership needs one share in the company, at [SHARE VALUE]. The company keeps [COMMISSION %] of each sale to run collection centres and delivery. There are no other fees.",
+    "cost": "Membership needs one share in the company, at [SHARE VALUE]. The company keeps {commission}% of each sale to run collection centres and delivery. There are no other fees.",
     "helpTitle": "Can't use a smartphone?",
     "help": "Your village coordinator can register you and list your produce for you. Call +91 99635 59936 and ask for the coordinator near you.",
     "cta": "Register as a farmer",
@@ -318,8 +319,7 @@
     "facts": {
       "name": "Registered name",
       "cin": "Corporate identity number",
-      "incorporated": "Date of incorporation",
-      "directors": "Board of directors",
+      "directors": "Director",
       "members": "Shareholder members"
     },
     "joinTitle": "Becoming a member",
@@ -367,7 +367,7 @@
       },
       {
         "q": "How do farmers get paid?",
-        "a": "The company pays each farmer to their bank account or UPI within [PAYOUT DAYS] days of delivery."
+        "a": "The company pays each farmer to their bank account or UPI within {payoutDays} days of delivery."
       },
       {
         "q": "I'm a farmer without a smartphone. Can I still sell?",
@@ -421,7 +421,8 @@
     "sorts": {
       "fresh": "Most recently picked",
       "priceLow": "Price, low to high",
-      "qty": "Most available"
+      "qty": "Most available",
+      "near": "Nearest first"
     }
   },
   "product": {
@@ -679,5 +680,36 @@
   "policies": {
     "others": "Policies",
     "englishOnly": "These policies are in English."
+  },
+  "near": {
+    "ask": "See produce from farmers close to you.",
+    "useLocation": "Use my location",
+    "locating": "Finding you…",
+    "or": "or type a pincode, town or village",
+    "searchLabel": "Pincode, town or village",
+    "placeholder": "e.g. 515001 or Anantapur",
+    "find": "Find",
+    "finding": "Looking…",
+    "cancel": "Cancel",
+    "from": "Distances from {place}",
+    "fromDevice": "Distances from your location",
+    "change": "Change",
+    "clear": "Clear",
+    "denied": "Location is blocked in your browser. Type a pincode or town instead.",
+    "unavailable": "We couldn't get your location. Type a pincode or town instead.",
+    "tooShort": "Type at least 3 letters or a full pincode.",
+    "notFound": "We couldn't find “{q}”. Try a pincode or the district name.",
+    "privacy": "Your location stays on this device. We only use it to work out distances.",
+    "kmAway": "{km} km away",
+    "under1": "Under 1 km away",
+    "title": "Farmers near you",
+    "lede": "Every member farmer of Kisan Angadi. Tell us where you are and the nearest come first. Distances are in a straight line from each farmer's village.",
+    "listNear": "{count, plural, =1 {1 farmer, nearest first} other {# farmers, nearest first}}",
+    "listAll": "{count, plural, =1 {1 farmer} other {# farmers}}",
+    "none": "No member farmers are listed yet.",
+    "unknown": "Village not on the map yet",
+    "lots": "{count, plural, =1 {1 lot on the shelf} other {# lots on the shelf}}",
+    "noLots": "Nothing on the shelf right now",
+    "visit": "See farmer"
   }
 }

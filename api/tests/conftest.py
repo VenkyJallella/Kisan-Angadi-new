@@ -107,3 +107,11 @@ def rzp(monkeypatch):
     fake = FakeRazorpay()
     monkeypatch.setattr(payments, "_call", fake.call)
     return fake
+
+
+@pytest.fixture(autouse=True)
+def no_network_geocoding(monkeypatch):
+    """Tests never call OpenStreetMap; test_geo swaps in its own fake."""
+    from app import geo
+
+    monkeypatch.setattr(geo, "_fetch", lambda query: None)

@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { getPublicSettings, withTerms } from "@/lib/api";
 import { Link } from "@/i18n/navigation";
 import { Tick } from "@/components/Verified";
 
@@ -15,7 +16,8 @@ export async function generateMetadata() {
  */
 export default async function SellPage() {
   const t = await getTranslations("sell");
-  const journey = t.raw("journey") as Stage[];
+  const terms = await getPublicSettings();
+  const journey = withTerms(t.raw("journey") as Stage[], terms);
   const need = t.raw("need") as string[];
 
   return (
@@ -64,7 +66,7 @@ export default async function SellPage() {
             </section>
             <section aria-labelledby="cost">
               <h2 id="cost" className="text-2xl font-bold [font-stretch:110%]">{t("costTitle")}</h2>
-              <p className="mt-2 text-lg">{t("cost")}</p>
+              <p className="mt-2 text-lg">{t("cost", { commission: terms.commissionPercent })}</p>
             </section>
             <section aria-labelledby="nophone" className="border-t-4 border-enamel pt-5">
               <h2 id="nophone" className="text-2xl font-bold [font-stretch:110%]">{t("helpTitle")}</h2>

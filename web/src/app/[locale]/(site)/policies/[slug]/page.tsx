@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getPolicy, policies, policySlugs } from "@/lib/policies";
+import { getPublicSettings, withTerms } from "@/lib/api";
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) => policySlugs.map((slug) => ({ locale, slug })));
@@ -25,8 +26,9 @@ function Text({ children }: { children: string }) {
  */
 export default async function PolicyPage({ params }: PageProps<"/[locale]/policies/[slug]">) {
   const { slug } = await params;
-  const p = getPolicy(slug);
-  if (!p) notFound();
+  const found = getPolicy(slug);
+  if (!found) notFound();
+  const p = withTerms(found, await getPublicSettings());
   const t = await getTranslations("policies");
 
   return (

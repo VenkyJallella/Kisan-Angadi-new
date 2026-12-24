@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { getListings } from "@/lib/api";
+import { getListings, getPublicSettings, withTerms } from "@/lib/api";
 import { Shutter } from "@/components/Shutter";
 import { Shelf, chunk } from "@/components/Shelf";
 import { SearchBox } from "@/components/SearchBox";
@@ -20,7 +20,7 @@ export default async function Home() {
   const items = await getListings();
   const shelves = chunk(items.slice(0, 8), 4);
   const buySteps = t.raw("buySteps") as Step[];
-  const sellSteps = t.raw("sellSteps") as Step[];
+  const sellSteps = withTerms(t.raw("sellSteps") as Step[], await getPublicSettings());
 
   return (
     <>

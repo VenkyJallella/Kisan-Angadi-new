@@ -48,14 +48,14 @@ export const policies: Policy[] = [
         body: [
           "You pay online when you place the order, by UPI, debit or credit card, netbanking or wallet. Payments are processed by Razorpay; we never see or store your card details. Cash on delivery is not offered.",
           "Your order goes to the farmers only after it is paid. If it is not paid within 30 minutes, it is cancelled and the produce is released.",
-          "We collect payment on behalf of member farmers and pay them after delivery, less a commission of [COMMISSION %].",
+          "We collect payment on behalf of member farmers and pay them after delivery, less a commission of {commission}%.",
         ],
       },
       {
         heading: "Selling as a member farmer",
         body: [
           "Only verified members of the company can sell. Registration needs your ID, land record and bank details; staff check them before approval. You must list only produce you grew, describe it honestly, and accept or decline orders promptly.",
-          "Payouts go to the UPI ID or bank account you registered, [PAYOUT DAYS] days after delivery.",
+          "Payouts go to the UPI ID or bank account you registered, {payoutDays} days after delivery.",
         ],
       },
       {

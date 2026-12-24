@@ -24,6 +24,9 @@ export interface Farmer {
   acres: number;
   /** Seeded demo record: the UI labels it "Sample data". */
   sample: boolean;
+  /** Rough village location (about 1 km), for "farmers near you". Missing until it has been looked up. */
+  lat?: number | null;
+  lng?: number | null;
 }
 
 export type ListingStatus = "live" | "pending" | "paused" | "sold_out" | "rejected";

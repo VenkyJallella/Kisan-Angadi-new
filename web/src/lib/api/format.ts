@@ -1,6 +1,21 @@
 import type { Listing, Localized, Unit } from "../types";
 import { PUBLIC_API_URL } from "./http";
 
+/** Business terms set in the API (KA_COMMISSION_PERCENT, KA_PAYOUT_DAYS), shown on the site. */
+export interface PublicSettings {
+  commissionPercent: number;
+  payoutDays: number;
+  paymentHoldMinutes: number;
+}
+
+/** Fills {commission} and {payoutDays} in text taken with t.raw() (lists of steps, FAQs, policies). */
+export function withTerms<T>(value: T, s: PublicSettings): T {
+  const json = JSON.stringify(value)
+    .replaceAll("{commission}", String(s.commissionPercent))
+    .replaceAll("{payoutDays}", String(s.payoutDays));
+  return JSON.parse(json) as T;
+}
+
 /** Where an uploaded photo is served (photos are public). */
 export const photoUrl = (id: string) => `${PUBLIC_API_URL}/files/${id}`;
 

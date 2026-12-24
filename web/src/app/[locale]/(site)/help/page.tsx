@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { getPublicSettings, withTerms } from "@/lib/api";
 import { Link } from "@/i18n/navigation";
 import { ContactForm } from "./ContactForm";
 
@@ -21,10 +22,10 @@ export async function generateMetadata() {
  */
 export default async function HelpPage() {
   const t = await getTranslations("help");
-  const faq = t.raw("faq") as QA[];
+  const faq = withTerms(t.raw("faq") as QA[], await getPublicSettings());
   const channels = [
     { label: t("call"), value: "+91 99635 59936", href: "tel:+919963559936", tone: "bg-enamel text-limewash" },
-    { label: t("whatsapp"), value: "[WHATSAPP NUMBER]", href: "#whatsapp", tone: "bg-leaf text-limewash" },
+    { label: t("whatsapp"), value: "+91 99635 59936", href: "https://wa.me/919963559936", tone: "bg-leaf text-limewash" },
     { label: t("email"), value: "kisanangadi8@gmail.com", href: "mailto:kisanangadi8@gmail.com", tone: "bg-ink text-limewash", plain: true },
   ];
 

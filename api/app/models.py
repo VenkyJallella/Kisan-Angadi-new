@@ -36,6 +36,9 @@ class Farmer(Base):
     bank_account: Mapped[str | None] = mapped_column(String(30))
     ifsc: Mapped[str | None] = mapped_column(String(11))
     sample: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Rough location of the village (about 1 km), looked up from OpenStreetMap, for "farmers near you".
+    lat: Mapped[float | None] = mapped_column(Float)
+    lng: Mapped[float | None] = mapped_column(Float)
 
 
 class Listing(Base):
@@ -198,3 +201,14 @@ class Upload(Base):
     mime: Mapped[str] = mapped_column(String(40))
     size: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime())
+
+
+class GeoCache(Base):
+    """Place lookups from OpenStreetMap, so each place is asked for once (Nominatim's usage policy)."""
+
+    __tablename__ = "geo_cache"
+    query: Mapped[str] = mapped_column(String(200), primary_key=True)
+    lat: Mapped[float | None] = mapped_column(Float)
+    lng: Mapped[float | None] = mapped_column(Float)
+    label: Mapped[str | None] = mapped_column(String(200))
+    at: Mapped[datetime] = mapped_column(UTCDateTime())

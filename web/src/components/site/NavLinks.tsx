@@ -5,6 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 
 const items = [
   ["browse", "/browse"],
+  ["farmers", "/farmers"],
   ["sell", "/sell"],
   ["bulk", "/bulk"],
   ["season", "/season"],

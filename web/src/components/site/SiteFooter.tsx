@@ -19,6 +19,7 @@ export function SiteFooter() {
           <h2 className="mb-2 text-lg font-bold">{t("shop")}</h2>
           <ul className={col}>
             <li><Link className={a} href="/browse">{n("browse")}</Link></li>
+            <li><Link className={a} href="/farmers">{n("farmers")}</Link></li>
             <li><Link className={a} href="/bulk">{n("bulk")}</Link></li>
             <li><Link className={a} href="/season">{n("season")}</Link></li>
             <li><Link className={a} href="/orders/track">{n("track")}</Link></li>

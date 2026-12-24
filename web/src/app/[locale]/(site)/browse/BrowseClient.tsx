@@ -13,6 +13,8 @@ import { RateBoard } from "@/components/RateBoard";
 import { EmptyState } from "@/components/states";
 import { SampleTag } from "@/components/SampleTag";
 import { Select } from "@/components/form";
+import { NearMe } from "@/components/NearMe";
+import { farmerDistance, usePlace } from "@/lib/near";
 
 const KG_STEPS = [10, 100, 500, 1000];
 const PRICE_STEPS = [50, 100, 500, 1000];
@@ -46,15 +48,30 @@ export function BrowseClient({
     freshDays: Number(params.get("fresh")) || undefined,
   };
   const view = params.get("view") === "board" ? "board" : "shelves";
-  const sort = params.get("sort") ?? "fresh";
+  const place = usePlace();
+  // Once the buyer has said where they are, nearest comes first unless they picked another order.
+  const sort = params.get("sort") ?? (place ? "near" : "fresh");
+
+  const distances = useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const l of all) {
+      const km = farmerDistance(place, l.farmer);
+      if (km !== undefined) out[l.farmer.id] = km;
+    }
+    return out;
+  }, [all, place]);
 
   const results = useMemo(() => {
     const r = filterListings(all, query);
+    if (sort === "near" && place) {
+      // Farmers whose location isn't known yet go last.
+      return [...r].sort((a, b) => (distances[a.farmer.id] ?? Infinity) - (distances[b.farmer.id] ?? Infinity));
+    }
     if (sort === "priceLow") return [...r].sort((a, b) => a.price - b.price);
     if (sort === "qty") return [...r].sort((a, b) => approxKg(b) - approxKg(a));
     return [...r].sort((a, b) => daysBetween(a.harvestedOn) - daysBetween(b.harvestedOn));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [all, params, sort]);
+  }, [all, params, sort, distances]);
 
   function update(key: string, value?: string) {
     const next = new URLSearchParams(params.toString());
@@ -144,6 +161,9 @@ export function BrowseClient({
 
       {/* Results */}
       <div>
+        <div className="mb-6">
+          <NearMe id="browse-near" />
+        </div>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b-2 border-ink pb-4">
           <p className="text-xl font-bold" aria-live="polite">
             {t("results", { count: results.length })}
@@ -154,7 +174,9 @@ export function BrowseClient({
             <label className="flex items-center gap-2 font-semibold">
               {t("sort")}
               <select value={sort} onChange={(e) => update("sort", e.target.value)} className="h-12 border-2 border-ink bg-limewash px-2">
-                {(["fresh", "priceLow", "qty"] as const).map((s) => <option key={s} value={s}>{t(`sorts.${s}`)}</option>)}
+                {(place ? (["near", "fresh", "priceLow", "qty"] as const) : (["fresh", "priceLow", "qty"] as const)).map((s) => (
+                  <option key={s} value={s}>{t(`sorts.${s}`)}</option>
+                ))}
               </select>
             </label>
             <div role="group" aria-label={t("view")} className="flex">
@@ -188,7 +210,7 @@ export function BrowseClient({
         ) : (
           <div className="space-y-10">
             {chunk(results, 3).map((row, i) => (
-              <Shelf key={i} items={row} />
+              <Shelf key={i} items={row} distances={place ? distances : undefined} />
             ))}
           </div>
         )}

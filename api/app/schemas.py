@@ -70,6 +70,22 @@ class FarmerOut(Model):
     crops: list[str]
     acres: float
     sample: bool
+    lat: float | None = None
+    lng: float | None = None
+
+
+class PlaceOut(Model):
+    lat: float
+    lng: float
+    label: str
+
+
+class PublicSettingsOut(Model):
+    """Business terms the site shows (sell page, FAQ, policies)."""
+
+    commission_percent: float
+    payout_days: int
+    payment_hold_minutes: int
 
 
 class ListingOut(Model):
@@ -104,7 +120,7 @@ def farmer_out(f: models.Farmer) -> FarmerOut:
     return FarmerOut(
         id=f.id, name=f.name, village=f.village, district=f.district, state=f.state,
         verified=f.verified, member_since=f.member_since, story=f.story or {}, crops=f.crops,
-        acres=f.acres, sample=f.sample,
+        acres=f.acres, sample=f.sample, lat=f.lat, lng=f.lng,
     )
 
 

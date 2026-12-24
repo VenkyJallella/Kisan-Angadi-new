@@ -11,6 +11,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { Crop, Farmer, ListingWithFarmer } from "../types";
 import { ApiError, PUBLIC_API_URL, request } from "./http";
 import { filterListings, type ListingQuery } from "./filter";
+import type { PublicSettings } from "./format";
 
 export * from "./format";
 export type { ListingQuery } from "./filter";
@@ -79,6 +80,14 @@ export async function getDistricts(): Promise<string[]> {
   cacheLife("minutes");
   cacheTag("farmers");
   return get<string[]>("/districts");
+}
+
+/** Commission and payout days, as set in the API. */
+export async function getPublicSettings(): Promise<PublicSettings> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("settings");
+  return get<PublicSettings>("/settings");
 }
 
 /** The crop master list. Reference data: changes rarely. */

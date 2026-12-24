@@ -6,8 +6,20 @@ from fastapi import APIRouter, Query
 from sqlalchemy import select
 
 from .. import models
+from ..config import get_settings
 from ..errors import not_found
-from ..schemas import Category, CropOut, FarmerOut, ListingOut, crop_out, farmer_out, listing_out
+from ..geo import geocode
+from ..schemas import (
+    Category,
+    CropOut,
+    FarmerOut,
+    ListingOut,
+    PlaceOut,
+    PublicSettingsOut,
+    crop_out,
+    farmer_out,
+    listing_out,
+)
 from ..security import DbDep
 from ..services import get_listing, search_listings
 
@@ -77,3 +89,22 @@ def farmer_listings(farmer_id: str, db: DbDep):
 @router.get("/districts", response_model=list[str])
 def list_districts(db: DbDep):
     return list(db.scalars(select(models.Farmer.district).distinct().order_by(models.Farmer.district)))
+
+
+@router.get("/places", response_model=PlaceOut)
+def find_place(db: DbDep, q: Annotated[str, Query(min_length=3, max_length=100)]):
+    """Rough coordinates for a pincode, town or village in India, so buyers can see farmers near them
+    without sharing their device location. Looked up once on OpenStreetMap, then cached."""
+    found = geocode(db, q)
+    if found is None:
+        raise not_found("Place")
+    return PlaceOut(lat=found[0], lng=found[1], label=found[2])
+
+
+@router.get("/settings", response_model=PublicSettingsOut)
+def public_settings():
+    s = get_settings()
+    return PublicSettingsOut(
+        commission_percent=s.commission_percent, payout_days=s.payout_days,
+        payment_hold_minutes=s.payment_hold_minutes,
+    )

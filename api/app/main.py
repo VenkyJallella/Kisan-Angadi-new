@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import get_settings
 from .db import Base, SessionLocal, add_missing_columns, engine
 from .errors import ApiError, api_error_handler
+from .geo import locate_missing
 from .routers import admin, applications, auth, catalogue, farmer, forms, orders, uploads
 from .seed import seed, sync_staff
 from .services import expire_unpaid
@@ -33,14 +34,15 @@ async def lifespan(_: FastAPI):
 
 
 async def _expire_loop():
-    """Every minute, release stock held by orders that were never paid."""
+    """Every minute: release stock held by orders that were never paid, and locate new farmers."""
     while True:
         await asyncio.sleep(60)
-        try:
-            with SessionLocal() as db:
-                await asyncio.to_thread(expire_unpaid, db)
-        except Exception:
-            logging.getLogger("kisan_angadi").exception("expiring unpaid orders failed")
+        for job in (expire_unpaid, locate_missing):
+            try:
+                with SessionLocal() as db:
+                    await asyncio.to_thread(job, db)
+            except Exception:
+                logging.getLogger("kisan_angadi").exception("%s failed", job.__name__)
 
 
 settings = get_settings()
