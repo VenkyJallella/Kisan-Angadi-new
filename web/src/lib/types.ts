@@ -47,6 +47,8 @@ export interface Listing {
   /** What the photo slot should show until a real photo exists. */
   photoHint: string;
   photos: number;
+  /** Uploaded photos; the first is the cover. Empty for sample lots. */
+  photoIds?: string[];
   status: ListingStatus;
   natural?: boolean;
   /** Seeded demo record: the UI labels it "Sample data". */
@@ -90,7 +92,13 @@ export interface Order {
   buyerPhone: string;
   deliverTo: string;
   delivery: "doorstep" | "pickup";
-  payment: "upi" | "card" | "cod";
+  payment: "online" | "upi" | "card" | "netbanking" | "wallet" | "emi" | "cod";
+  /** Razorpay: pending until paid; expired if never paid (the stock is released). */
+  paymentStatus: PaymentStatus;
+  paidAmount: number;
+  refunded: number;
+  /** Refunds Razorpay refused; staff retry them. */
+  refundDue: number;
   lines: OrderLine[];
   status: OrderStatus;
   history: { status: OrderStatus; at: string }[];
@@ -99,8 +107,10 @@ export interface Order {
   sample: boolean;
 }
 
+export type PaymentStatus = "pending" | "paid" | "partially_refunded" | "refunded" | "expired";
+
 /** What tracking shows. The address only comes back with the buyer's phone number. */
-export type OrderTrack = Pick<Order, "id" | "placedAt" | "delivery" | "status" | "history" | "lines" | "total" | "sample"> & {
+export type OrderTrack = Pick<Order, "id" | "placedAt" | "delivery" | "status" | "paymentStatus" | "refunded" | "history" | "lines" | "total" | "sample"> & {
   deliverTo: string | null;
 };
 
@@ -128,6 +138,8 @@ export interface Application {
   crops: string[];
   submittedAt: string;
   docs: { id: DocStatus; land: DocStatus; bank: DocStatus };
+  /** Upload ids of the documents, viewable by staff. */
+  docFiles?: { id?: string; land?: string; bank?: string };
   status: "waiting" | "approved" | "rejected" | "needs_info";
   note?: string | null;
   /** Masked payout details, e.g. "UPI ra…@okaxis". */

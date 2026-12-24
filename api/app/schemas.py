@@ -15,6 +15,8 @@ Locale = Literal["en", "kn", "hi", "te"]
 ListingStatus = Literal["live", "pending", "paused", "sold_out", "rejected"]
 OrderStatus = Literal["placed", "accepted", "packed", "out_for_delivery", "delivered", "cancelled"]
 PayoutStatus = Literal["due", "processing", "paid"]
+PaymentMethod = Literal["online", "upi", "card", "netbanking", "wallet", "emi", "cod"]
+PaymentStatus = Literal["pending", "paid", "partially_refunded", "refunded", "expired"]
 DocStatus = Literal["uploaded", "missing", "unclear"]
 ApplicationStatus = Literal["waiting", "approved", "rejected", "needs_info"]
 
@@ -84,6 +86,7 @@ class ListingOut(Model):
     harvested_on: date
     photo_hint: str
     photos: int
+    photo_ids: list[str] = []
     status: ListingStatus
     natural: bool
     sample: bool
@@ -110,7 +113,8 @@ def listing_out(l: models.Listing) -> ListingOut:  # noqa: E741
         id=l.id, crop=Localized(**l.crop.name), crop_key=l.crop_key, variety=l.variety,
         category=l.crop.category, farmer_id=l.farmer_id, quantity=l.quantity, unit=l.unit,
         price=l.price, min_order=l.min_order, harvested_on=l.harvested_on, photo_hint=l.photo_hint,
-        photos=l.photos, status=l.status, natural=l.natural, sample=l.sample, farmer=farmer_out(l.farmer),
+        photos=l.photos, photo_ids=l.photo_ids or [], status=l.status, natural=l.natural, sample=l.sample,
+        farmer=farmer_out(l.farmer),
     )
 
 
@@ -123,7 +127,7 @@ class NewListingIn(Model):
     min_order: Annotated[float, Field(gt=0)] = 1
     harvested_on: date
     natural: bool = False
-    photo_name: Annotated[str, Field(max_length=200)] | None = None
+    photo_ids: Annotated[list[str], Field(max_length=5)] = []
 
 
 class ListingPatch(Model):
@@ -160,7 +164,11 @@ class OrderOut(Model):
     buyer_phone: str
     deliver_to: str
     delivery: Literal["doorstep", "pickup"]
-    payment: Literal["upi", "card", "cod"]
+    payment: PaymentMethod
+    payment_status: PaymentStatus
+    paid_amount: int
+    refunded: int
+    refund_due: int
     lines: list[OrderLineOut]
     status: OrderStatus
     history: list[OrderEventOut]
@@ -175,6 +183,8 @@ class OrderTrackOut(Model):
     placed_at: datetime
     delivery: Literal["doorstep", "pickup"]
     status: OrderStatus
+    payment_status: PaymentStatus
+    refunded: int
     history: list[OrderEventOut]
     lines: list[OrderLineOut]
     total: int
@@ -204,14 +214,16 @@ def _history(o: models.Order) -> list[OrderEventOut]:
 def order_out(o: models.Order) -> OrderOut:
     return OrderOut(
         id=o.id, placed_at=o.placed_at, buyer_name=o.buyer_name, buyer_phone=o.buyer_phone,
-        deliver_to=o.deliver_to, delivery=o.delivery, payment=o.payment, lines=_lines(o), status=o.status,
+        deliver_to=o.deliver_to, delivery=o.delivery, payment=o.payment, payment_status=o.payment_status,
+        paid_amount=o.paid_amount, refunded=o.refunded, refund_due=o.refund_due, lines=_lines(o), status=o.status,
         history=_history(o), total=order_total(o), sample=o.sample,
     )
 
 
 def order_track_out(o: models.Order, show_address: bool) -> OrderTrackOut:
     return OrderTrackOut(
-        id=o.id, placed_at=o.placed_at, delivery=o.delivery, status=o.status, history=_history(o),
+        id=o.id, placed_at=o.placed_at, delivery=o.delivery, status=o.status, payment_status=o.payment_status,
+        refunded=o.refunded, history=_history(o),
         lines=_lines(o), total=order_total(o), deliver_to=o.deliver_to if show_address else None,
         sample=o.sample,
     )
@@ -228,7 +240,22 @@ class CheckoutIn(Model):
     phone: Phone
     delivery: Literal["doorstep", "pickup"]
     address: Annotated[str, Field(min_length=1, max_length=500)]
-    payment: Literal["upi", "card", "cod"]
+
+
+class CheckoutOut(Model):
+    """The order, plus what the browser needs to open Razorpay Checkout for it."""
+
+    order: OrderOut
+    key_id: str
+    razorpay_order_id: str
+    amount: int  # paise
+    currency: str = "INR"
+
+
+class PaymentIn(Model):
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
 
 
 class OrderStatusIn(Model):
@@ -296,7 +323,7 @@ class MeOut(Model):
 
 
 class DocsIn(Model):
-    """File names only for now. MOCKED: no file is uploaded or stored yet."""
+    """Upload ids (POST /uploads with kind=doc) for each document."""
 
     id: str | None = None
     land: str | None = None
@@ -327,6 +354,7 @@ class ApplicationOut(Model):
     crops: list[str]
     submitted_at: datetime
     docs: dict[str, DocStatus]
+    doc_files: dict[str, str] = {}
     pay_to: str | None = None  # masked: "UPI ra…@okaxis" or "A/c ••••1234, SBIN0001234"
     status: ApplicationStatus
     note: str | None = None
@@ -346,7 +374,7 @@ def mask_pay_to(upi: str | None, account: str | None, ifsc: str | None) -> str |
 def application_out(a: models.Application) -> ApplicationOut:
     return ApplicationOut(
         id=a.id, name=a.name, phone=a.phone, village=a.village, district=a.district, state=a.state,
-        language=a.language, crops=a.crops, submitted_at=a.submitted_at, docs=a.docs,
+        language=a.language, crops=a.crops, submitted_at=a.submitted_at, docs=a.docs, doc_files=a.doc_files or {},
         pay_to=mask_pay_to(a.upi, a.bank_account, a.ifsc), status=a.status, note=a.note,
         farmer_id=a.farmer_id, sample=a.sample,
     )

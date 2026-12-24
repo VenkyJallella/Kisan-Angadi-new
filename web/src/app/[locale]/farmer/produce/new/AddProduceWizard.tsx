@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ValidationError, createListing } from "@/lib/api/client";
+import { ValidationError, createListing, fileUrl, uploadFile } from "@/lib/api/client";
+import { shrinkImage } from "@/lib/image";
 import { useHydrated } from "@/lib/api/useHydrated";
 import { formatDate, pick } from "@/lib/api/format";
 import type { Crop, Unit } from "@/lib/types";
@@ -23,7 +24,8 @@ const DRAFT = "ka:add:draft";
 
 interface Draft {
   step: number;
-  photoName?: string;
+  /** The uploaded photo, so a reopened draft keeps it. */
+  photoId?: string;
   cropKey?: string;
   quantity?: number;
   unit?: Unit;
@@ -60,6 +62,7 @@ function Wizard({ crops }: { crops: Crop[] }) {
   const [photoUrl, setPhotoUrl] = useState<string>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [done, setDone] = useState(false);
 
   useEffect(() => () => { if (photoUrl) URL.revokeObjectURL(photoUrl); }, [photoUrl]);
@@ -94,7 +97,7 @@ function Wizard({ crops }: { crops: Crop[] }) {
         unit,
         price: Number(d.price),
         harvestedOn: d.date ?? isoDaysAgo(0),
-        photoName: d.photoName,
+        photoIds: d.photoId ? [d.photoId] : [],
       });
       localStorage.removeItem(DRAFT);
       setDone(true);
@@ -109,7 +112,7 @@ function Wizard({ crops }: { crops: Crop[] }) {
     return (
       <div className="px-4 py-10">
         <SuccessPanel title={t("doneTitle")} body={t("doneBody")}>
-          <button type="button" onClick={() => { setDone(false); setPhotoUrl(undefined); update({ step: 0, photoName: undefined, cropKey: undefined, quantity: undefined, price: undefined, unit: undefined, date: undefined }); }} className="h-16 w-full bg-turmeric text-xl font-bold text-ink">
+          <button type="button" onClick={() => { setDone(false); setPhotoUrl(undefined); update({ step: 0, photoId: undefined, cropKey: undefined, quantity: undefined, price: undefined, unit: undefined, date: undefined }); }} className="h-16 w-full bg-turmeric text-xl font-bold text-ink">
             {t("addAnother")}
           </button>
           <Link href="/farmer/produce" className="grid h-16 w-full place-items-center border-2 border-ink text-xl font-bold">
@@ -132,7 +135,7 @@ function Wizard({ crops }: { crops: Crop[] }) {
   const help = {
     photo: (
       <>
-        {t("photoHelp")} <span className="border-l-4 border-ink bg-slot px-2 font-semibold">{t("photoMock")}</span>
+        {t("photoHelp")}
       </>
     ),
     price: t("priceHelp"),
@@ -153,37 +156,49 @@ function Wizard({ crops }: { crops: Crop[] }) {
         onBack={step > 0 ? () => go(step - 1) : undefined}
         backLabel={c("back")}
         action={
-          <BigButton disabled={busy}>
-            {key === "preview" ? (busy ? t("publishing") : t("publish")) : key === "photo" && !d.photoName ? t("skipPhoto") : c("continue")}
+          <BigButton disabled={busy || uploading}>
+            {key === "preview" ? (busy ? t("publishing") : t("publish")) : uploading ? t("uploading") : key === "photo" && !d.photoId ? t("skipPhoto") : c("continue")}
           </BigButton>
         }
       >
         {key === "photo" && (
           <label htmlFor="add-photo" className="block cursor-pointer has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-turmeric">
-            {photoUrl ? (
+            {photoUrl || d.photoId ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={photoUrl} alt={d.photoName ?? ""} className="aspect-[4/3] w-full border-b-[12px] border-ink object-cover" />
+              <img src={photoUrl ?? fileUrl(d.photoId!)} alt={t("photoAlt")} className={`aspect-[4/3] w-full border-b-[12px] border-ink object-cover ${uploading ? "opacity-60" : ""}`} />
             ) : (
               <span className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 border-4 border-dashed border-ink bg-slot text-xl font-bold">
                 <IconCamera />
-                {d.photoName ?? t("photoQ")}
+                {t("photoQ")}
               </span>
             )}
+            {d.photoId && !uploading ? <span className="mt-2 block text-lg font-semibold underline">{t("photoChange")}</span> : null}
             <input
               id="add-photo"
               type="file"
               accept="image/*"
               capture="environment"
               className="sr-only"
-              onChange={(e) => {
+              onChange={async (e) => {
                 const f = e.target.files?.[0];
                 if (!f) return;
+                setError("");
                 setPhotoUrl(URL.createObjectURL(f));
-                update({ photoName: f.name });
+                setUploading(true);
+                try {
+                  update({ photoId: await uploadFile(await shrinkImage(f), "photo") });
+                } catch (x) {
+                  setPhotoUrl(undefined);
+                  update({ photoId: undefined });
+                  setError(errorText(x));
+                } finally {
+                  setUploading(false);
+                }
               }}
             />
           </label>
         )}
+        {key === "photo" ? err : null}
 
         {key === "crop" && (
           <>
@@ -245,11 +260,11 @@ function Wizard({ crops }: { crops: Crop[] }) {
         {key === "preview" && crop && (
           <div>
             <div className="border-2 border-ink">
-              {photoUrl ? (
+              {photoUrl || d.photoId ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={photoUrl} alt="" className="aspect-[4/3] w-full border-b-[12px] border-ink object-cover" />
+                <img src={photoUrl ?? fileUrl(d.photoId!)} alt="" className="aspect-[4/3] w-full border-b-[12px] border-ink object-cover" />
               ) : (
-                <PhotoSlot hint={d.photoName ?? `${crop.name.en.toLowerCase()} as harvested`} className="aspect-[4/3] border-b-[12px] border-ink" />
+                <PhotoSlot hint={`${crop.name.en.toLowerCase()} as harvested`} className="aspect-[4/3] border-b-[12px] border-ink" />
               )}
               <div className="border-l-2 border-ink p-4">
                 <p className="text-2xl font-bold">{pick(crop.name, locale)}</p>

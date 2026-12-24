@@ -35,7 +35,11 @@ Marketplace for **Kisan Angadi Farmer Producer Company Limited**: member farmers
 - `src/proxy.ts` (Next 16's name for middleware) handles locale redirects.
 
 ## Rules
-- Sample records are labelled "Sample data" in the UI. OTP (code 123456), payments and uploads are marked as mocked.
+- Sample records are labelled "Sample data" in the UI. Only sign-in is still mocked (code 123456, no SMS provider yet),
+  so sign-in, the farmer app, staff console, registration and uploads sit behind the site password (deploy/Caddyfile).
+- Payments are real: Razorpay only, no COD (`api/app/payments.py`). Unpaid orders hold stock 30 min, farmers see only
+  paid orders, declines and cancels refund automatically. Uploads are stored under `KA_UPLOAD_DIR`; photos are public,
+  documents staff/owner only. New DB columns need a server_default (`add_missing_columns` in `api/app/db.py`).
 - Company facts not yet known are visible placeholders such as `[PHONE]`. Never invent them.
   Known: CIN U01611AP2026PTC127231, phone +91 99635 59936, email kisanangadi8@gmail.com. The registered address is deliberately not shown.
 - Farmer screens: at least 18 px text, at least 48 px targets, work at 360 px.

@@ -11,11 +11,13 @@ import {
   saveRegistration,
   sendOtp,
   submitRegistration,
+  uploadFile,
   verifyOtp,
   type RegistrationDraft,
 } from "@/lib/api/client";
 import { useHydrated } from "@/lib/api/useHydrated";
 import { getSession } from "@/lib/api/session";
+import { shrinkImage } from "@/lib/image";
 import { useErrorText } from "@/components/useErrorText";
 import { pick } from "@/lib/api/format";
 import type { Crop } from "@/lib/types";
@@ -46,6 +48,20 @@ function Wizard({ crops }: { crops: Crop[] }) {
   const [appId, setAppId] = useState(d.applicationId ?? "");
   const [member, setMember] = useState(false);
   const errorText = useErrorText();
+  const [uploadingDoc, setUploadingDoc] = useState<string | null>(null);
+
+  async function pickDoc(k: "id" | "land" | "bank", file: File) {
+    setError("");
+    setUploadingDoc(k);
+    try {
+      const id = await uploadFile(await shrinkImage(file, 2400, 0.9), "doc");
+      update({ docs: { ...d.docs, [k]: id } });
+    } catch (x) {
+      setError(errorText(x));
+    } finally {
+      setUploadingDoc(null);
+    }
+  }
 
   const step = Math.min(d.step ?? 0, STEPS.length - 1);
   const key = STEPS[step];
@@ -154,7 +170,7 @@ function Wizard({ crops }: { crops: Crop[] }) {
     otp: <span className="border-l-4 border-ink bg-slot px-2 font-semibold">{t("otpHelp")}</span>,
     name: t("nameHelp"),
     crops: t("cropsHelp"),
-    docs: <span className="border-l-4 border-ink bg-slot px-2 font-semibold">{t("docsHelp")}</span>,
+    docs: t("docsHelp"),
   };
   const actionLabel =
     key === "phone" ? t("sendCode") : key === "otp" ? t("verify") : key === "review" ? (busy ? t("submitting") : t("submit")) : busy ? c("working") : c("continue");
@@ -275,12 +291,15 @@ function Wizard({ crops }: { crops: Crop[] }) {
                 key={k}
                 id={`doc-${k}`}
                 label={t(k === "id" ? "docId" : k === "land" ? "docLand" : "docBank")}
-                file={d.docs?.[k]}
+                status={uploadingDoc === k ? t("docUploading") : d.docs?.[k] ? t("docAdded") : undefined}
+                done={!!d.docs?.[k] && uploadingDoc !== k}
+                disabled={uploadingDoc !== null}
                 addLabel={t("addPhoto")}
                 replaceLabel={t("replace")}
-                onPick={(name) => update({ docs: { ...d.docs, [k]: name } })}
+                onPick={(file) => pickDoc(k, file)}
               />
             ))}
+            {err}
           </div>
         )}
 
@@ -320,28 +339,43 @@ function Wizard({ crops }: { crops: Crop[] }) {
 function DocPicker({
   id,
   label,
-  file,
+  status,
+  done,
+  disabled,
   addLabel,
   replaceLabel,
   onPick,
 }: {
   id: string;
   label: string;
-  file?: string;
+  status?: string;
+  done: boolean;
+  disabled: boolean;
   addLabel: string;
   replaceLabel: string;
-  onPick: (name: string) => void;
+  onPick: (file: File) => void;
 }) {
   return (
-    <div className={`flex items-center gap-4 border-2 p-3 ${file ? "border-leaf" : "border-ink"}`}>
-      <span className={file ? "text-leaf" : "text-ink"}><IconCamera /></span>
+    <div className={`flex items-center gap-4 border-2 p-3 ${done ? "border-leaf" : "border-ink"}`}>
+      <span className={done ? "text-leaf" : "text-ink"}><IconCamera /></span>
       <div className="min-w-0 flex-1">
         <p className="text-xl font-semibold">{label}</p>
-        {file ? <p className="truncate text-base text-leaf">{file}</p> : null}
+        {status ? <p role="status" className={`text-lg ${done ? "text-leaf" : ""}`}>{status}</p> : null}
       </div>
-      <label htmlFor={id} className="grid h-12 shrink-0 cursor-pointer place-items-center border-2 border-ink px-3 font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-turmeric">
-        {file ? replaceLabel : addLabel}
-        <input id={id} type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => e.target.files?.[0] && onPick(e.target.files[0].name)} />
+      <label htmlFor={id} className={`grid h-12 shrink-0 cursor-pointer place-items-center border-2 border-ink px-3 font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-turmeric ${disabled ? "pointer-events-none opacity-60" : ""}`}>
+        {done ? replaceLabel : addLabel}
+        <input
+          id={id}
+          type="file"
+          accept="image/*,application/pdf"
+          disabled={disabled}
+          className="sr-only"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) onPick(f);
+          }}
+        />
       </label>
     </div>
   );

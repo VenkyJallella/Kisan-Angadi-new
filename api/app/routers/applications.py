@@ -8,6 +8,7 @@ from ..errors import ApiError
 from ..schemas import ApplicationOut, RegistrationIn, application_out
 from ..security import CallerDep, DbDep, now
 from ..services import new_id
+from .uploads import owned_uploads
 
 router = APIRouter(prefix="/applications", tags=["registration"])
 
@@ -15,8 +16,8 @@ router = APIRouter(prefix="/applications", tags=["registration"])
 @router.post("", response_model=ApplicationOut, status_code=201)
 def apply(body: RegistrationIn, caller: CallerDep, db: DbDep):
     """Sends a registration for staff verification, for the phone that signed in.
-    Re-sending while one is open updates it. MOCKED: documents are not uploaded;
-    a file name only marks the document as provided."""
+    Re-sending while one is open updates it. Documents are uploaded first (POST /uploads, kind=doc)
+    and passed here by id."""
     if caller.role != "applicant":
         raise ApiError(409, "already_member", "This phone already belongs to a member or staff.")
     if not (body.upi or (body.bank_account and body.ifsc)):
@@ -34,7 +35,10 @@ def apply(body: RegistrationIn, caller: CallerDep, db: DbDep):
     app.name, app.village, app.district, app.state = body.name, body.village, body.district, body.state
     app.language, app.crops = body.language, body.crops
     app.upi, app.bank_account, app.ifsc = body.upi, body.bank_account, body.ifsc
-    app.docs = {k: "uploaded" if getattr(body.docs, k) else "missing" for k in ("id", "land", "bank")}
+    files = {k: getattr(body.docs, k) for k in ("id", "land", "bank") if getattr(body.docs, k)}
+    owned_uploads(db, caller.phone, list(files.values()), ("doc", "photo"))
+    app.docs = {k: "uploaded" if k in files else "missing" for k in ("id", "land", "bank")}
+    app.doc_files = files
     app.submitted_at, app.status = now(), "waiting"
     db.add(app)
     db.commit()

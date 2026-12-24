@@ -14,6 +14,8 @@ export function useErrorText() {
       if (e.code === "unreachable" || e.status >= 500) return c("apiDown");
       if (e.code === "otp_wrong" || e.code === "otp_expired") return r("otpWrong");
       if (e.code === "otp_locked" || e.code === "otp_rate_limited") return r("otpLimit");
+      if (e.code === "bad_type") return r("fileType");
+      if (e.code === "too_large") return r("fileTooBig");
       return e.message;
     }
     return c("apiDown");

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { adminOrders, adminPayouts, markPayout, setOrderStatus } from "@/lib/api/client";
+import { adminOrders, adminPayouts, markPayout, retryRefund, setOrderStatus } from "@/lib/api/client";
 import { useResource } from "@/lib/api/store";
 import { staffError } from "@/components/admin/AdminGate";
 import { formatDate, formatRupees } from "@/lib/api/format";
-import { orderSteps, type OrderStatus, type PayoutStatus } from "@/lib/types";
+import { orderSteps, type Order, type OrderStatus, type PaymentStatus, type PayoutStatus } from "@/lib/types";
 import { ActionButton, PageHead, Pill, Tabs, td, th } from "@/components/admin/ui";
 import { EmptyState, ErrorNote } from "@/components/states";
 import { SampleTag } from "@/components/SampleTag";
@@ -19,10 +19,27 @@ const statusLabel: Record<OrderStatus, string> = {
   cancelled: "Cancelled",
 };
 const payTone: Record<PayoutStatus, "warn" | "info" | "ok"> = { due: "warn", processing: "info", paid: "ok" };
+const paymentLabel: Record<PaymentStatus, string> = {
+  pending: "Awaiting payment",
+  paid: "Paid",
+  partially_refunded: "Part refunded",
+  refunded: "Refunded",
+  expired: "Not paid",
+};
+const paymentTone: Record<PaymentStatus, "warn" | "info" | "ok" | "bad"> = {
+  pending: "warn",
+  paid: "ok",
+  partially_refunded: "info",
+  refunded: "info",
+  expired: "bad",
+};
+const isPaid = (o: Order) => o.paymentStatus === "paid" || o.paymentStatus === "partially_refunded" || o.paymentStatus === "refunded";
 
-/** The current status, the next step and cancel: the API refuses anything else. */
-function choices(s: OrderStatus): OrderStatus[] {
+/** The current status, the next step and cancel: the API refuses anything else. Unpaid orders can only be cancelled. */
+function choices(o: Order): OrderStatus[] {
+  const s = o.status;
   if (s === "delivered" || s === "cancelled") return [s];
+  if (!isPaid(o)) return [s, "cancelled"];
   const next = orderSteps[orderSteps.indexOf(s) + 1];
   return [s, ...(next ? [next] : []), "cancelled"];
 }
@@ -39,7 +56,10 @@ export function OrdersPayouts() {
   if (loadError) return <ErrorNote>{staffError(loadError)}</ErrorNote>;
 
   const allOrders = ordersRes.data ?? [];
-  const orders = allOrders.filter((o) => filter === "all" || (o.status !== "delivered" && o.status !== "cancelled"));
+  // "Open" leaves out finished orders and unpaid ones that expired, but keeps any with a refund to retry.
+  const orders = allOrders.filter(
+    (o) => filter === "all" || o.refundDue > 0 || (o.status !== "delivered" && o.status !== "cancelled"),
+  );
   const payouts = payoutsRes.data ?? [];
   const dueTotal = payouts.filter((p) => p.status !== "paid").reduce((s, p) => s + p.amount, 0);
 
@@ -101,17 +121,27 @@ export function OrdersPayouts() {
                         ))}
                       </td>
                       <td className={`${td} rate text-right text-xl`}>₹{formatRupees(o.total)}</td>
-                      <td className={td}>{o.payment.toUpperCase()}</td>
+                      <td className={td}>
+                        <Pill tone={paymentTone[o.paymentStatus]}>{paymentLabel[o.paymentStatus]}</Pill>
+                        {isPaid(o) ? <span className="mt-1 block text-ink-soft">{o.payment === "online" ? "Online" : o.payment.toUpperCase()}, ₹{formatRupees(o.paidAmount)}</span> : null}
+                        {o.refunded > 0 ? <span className="block text-ink-soft">Refunded ₹{formatRupees(o.refunded)}</span> : null}
+                        {o.refundDue > 0 ? (
+                          <span className="mt-1 block">
+                            <span className="block font-semibold text-chilli">Refund failed: ₹{formatRupees(o.refundDue)}</span>
+                            <ActionButton disabled={busy} onClick={() => run(() => retryRefund(o.id))}>Retry refund</ActionButton>
+                          </span>
+                        ) : null}
+                      </td>
                       <td className={td}>
                         <label className="sr-only" htmlFor={`st-${o.id}`}>Status of {o.id}</label>
                         <select
                           id={`st-${o.id}`}
                           value={o.status}
-                          disabled={busy || choices(o.status).length === 1}
+                          disabled={busy || choices(o).length === 1}
                           onChange={(e) => run(() => setOrderStatus(o.id, e.target.value as OrderStatus))}
                           className="h-12 border-2 border-ink bg-limewash px-2"
                         >
-                          {choices(o.status).map((s) => <option key={s} value={s}>{statusLabel[s]}</option>)}
+                          {choices(o).map((s) => <option key={s} value={s}>{statusLabel[s]}</option>)}
                         </select>
                       </td>
                     </tr>

@@ -21,7 +21,7 @@ from ..schemas import (
     payout_out,
 )
 from ..security import DbDep, StaffDep
-from ..services import get_listing, get_order, staff_set_status, today
+from ..services import get_listing, get_order, retry_refund, staff_set_status, today
 
 router = APIRouter(prefix="/admin", tags=["staff"])
 
@@ -99,6 +99,12 @@ def set_order_status(order_id: str, body: OrderStatusIn, _: StaffDep, db: DbDep)
     """Move one step along placed → accepted → packed → out for delivery → delivered, or cancel.
     Delivery creates the farmers' payouts."""
     return order_out(staff_set_status(db, get_order(db, order_id), body.status))
+
+
+@router.post("/orders/{order_id}/refund", response_model=OrderOut)
+def retry_order_refund(order_id: str, _: StaffDep, db: DbDep):
+    """Retries a refund that Razorpay refused or couldn't be reached for."""
+    return order_out(retry_refund(db, get_order(db, order_id)))
 
 
 @router.get("/payouts", response_model=list[PayoutOut])

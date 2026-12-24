@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { formatRupees, pick } from "@/lib/api/format";
+import { formatRupees, listingPhotos, pick } from "@/lib/api/format";
 import type { CartLine, ListingWithFarmer } from "@/lib/types";
 import { useCart } from "@/components/cart/CartProvider";
 import { useQtyLabel } from "@/components/Qty";
@@ -81,7 +81,7 @@ export function CartView({ all }: { all: ListingWithFarmer[] }) {
               <ul>
                 {rows.map((r) => (
                   <li key={r.listingId} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-4 border-b-2 border-rule py-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto]">
-                    {r.l ? <PhotoSlot hint={r.l.photoHint} className="h-20 sm:h-24" hideLabel /> : <div className="h-20 bg-slot" />}
+                    {r.l ? <PhotoSlot hint={r.l.photoHint} src={listingPhotos(r.l)[0]} className="h-20 w-full sm:h-24" hideLabel /> : <div className="h-20 bg-slot" />}
                     <div className="min-w-0">
                       <p className="text-xl font-bold">
                         {r.l ? <Link href={`/produce/${r.l.id}`} className="hover:underline">{pick(r.l.crop, locale)}</Link> : r.listingId}

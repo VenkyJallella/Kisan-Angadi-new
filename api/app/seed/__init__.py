@@ -1,4 +1,4 @@
-"""Loads the frontend's sample data (sample.json, exported by scripts/export_seed.mjs).
+"""Loads the sample data in sample.json.
 
 The crop master list is real reference data and is always loaded. Farmers, listings,
 orders, payouts and applications are SAMPLE DATA and every row is flagged `sample`.
@@ -31,8 +31,6 @@ def seed(db: Session) -> bool:
     for c in data["crops"]:
         db.add(models.Crop(key=c["key"], name=c["name"], category=c["category"],
                            default_unit=c["defaultUnit"], harvest_months=c["harvestMonths"]))
-    if s.seed_staff_phone:
-        db.add(models.Staff(phone=s.seed_staff_phone, name="Sample staff"))
 
     if not s.seed_sample_data:
         db.commit()
@@ -93,3 +91,11 @@ def seed(db: Session) -> bool:
         ))
     db.commit()
     return True
+
+
+def sync_staff(db: Session) -> None:
+    """Makes sure KA_SEED_STAFF_PHONE is a staff account, on every start (not only the first)."""
+    phone = get_settings().seed_staff_phone
+    if phone and db.get(models.Staff, phone) is None:
+        db.add(models.Staff(phone=phone, name="Staff"))
+        db.commit()

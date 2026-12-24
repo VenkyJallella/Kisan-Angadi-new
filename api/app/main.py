@@ -1,16 +1,18 @@
 """Kisan Angadi API. Run: uv run uvicorn app.main:app --reload"""
 
+import asyncio
 import logging
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
-from .db import Base, SessionLocal, engine
+from .db import Base, SessionLocal, add_missing_columns, engine
 from .errors import ApiError, api_error_handler
-from .routers import admin, applications, auth, catalogue, farmer, forms, orders
-from .seed import seed
+from .routers import admin, applications, auth, catalogue, farmer, forms, orders, uploads
+from .seed import seed, sync_staff
+from .services import expire_unpaid
 
 logging.basicConfig(level=logging.INFO)
 
@@ -19,9 +21,26 @@ logging.basicConfig(level=logging.INFO)
 async def lifespan(_: FastAPI):
     # Development convenience. Production schema changes will go through migrations (Alembic).
     Base.metadata.create_all(engine)
+    add_missing_columns()
     with SessionLocal() as db:
         seed(db)
+        sync_staff(db)
+    task = asyncio.create_task(_expire_loop())
     yield
+    task.cancel()
+    with suppress(asyncio.CancelledError):
+        await task
+
+
+async def _expire_loop():
+    """Every minute, release stock held by orders that were never paid."""
+    while True:
+        await asyncio.sleep(60)
+        try:
+            with SessionLocal() as db:
+                await asyncio.to_thread(expire_unpaid, db)
+        except Exception:
+            logging.getLogger("kisan_angadi").exception("expiring unpaid orders failed")
 
 
 settings = get_settings()
@@ -29,7 +48,7 @@ app = FastAPI(
     title="Kisan Angadi API",
     version="0.1.0",
     description="Marketplace API for Kisan Angadi Farmer Producer Company Limited. "
-    "OTP delivery, payments and document uploads are MOCKED in development.",
+    "OTP delivery is MOCKED until an SMS provider is connected. Payments use Razorpay.",
     lifespan=lifespan,
 )
 app.add_middleware(
@@ -40,8 +59,9 @@ app.add_middleware(
 )
 app.add_exception_handler(ApiError, api_error_handler)
 
-for r in (catalogue, auth, orders, farmer, applications, admin, forms):
+for r in (catalogue, auth, orders, farmer, applications, admin, forms, uploads):
     app.include_router(r.router, prefix="/v1")
+app.include_router(orders.webhooks, prefix="/v1")
 
 
 @app.get("/health", tags=["meta"])

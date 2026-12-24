@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatRupees, pick } from "@/lib/api/format";
-import { ApiError, OfflineError, placeOrder, type CheckoutDetails } from "@/lib/api/client";
+import { ApiError, OfflineError, confirmPayment, placeOrder, type CheckoutDetails, type CheckoutStart } from "@/lib/api/client";
+import { pay } from "@/lib/razorpay";
 import { invalidate } from "@/lib/api/store";
 import type { ListingWithFarmer, Order } from "@/lib/types";
 import { useCart } from "@/components/cart/CartProvider";
@@ -23,21 +24,46 @@ export function CheckoutForm({ all, centres }: { all: ListingWithFarmer[]; centr
   const qty = useQtyLabel();
   const { lines, clear } = useCart();
   const { resolved, subtotal, hasErrors } = useResolvedCart(all);
-  const [v, setV] = useState<CheckoutDetails>({ name: "", phone: "", delivery: "doorstep", address: "", payment: "upi" });
+  const [v, setV] = useState<CheckoutDetails>({ name: "", phone: "", delivery: "doorstep", address: "" });
   const [centre, setCentre] = useState(centres[0] ?? "");
   const [err, setErr] = useState<Record<string, string>>({});
-  const [state, setState] = useState<"idle" | "placing" | "failed" | "offline" | "changed" | "down">("idle");
+  const [state, setState] = useState<
+    "idle" | "placing" | "paying" | "unpaid" | "payFailed" | "unverified" | "failed" | "offline" | "changed" | "down" | "paymentsOff"
+  >("idle");
   const [placed, setPlaced] = useState<Order | null>(null);
+  // An order waiting for payment: the stock is held, so paying again reuses it instead of ordering twice.
+  const [pending, setPending] = useState<CheckoutStart | null>(null);
+  const [payError, setPayError] = useState("");
 
   if (!hydrated) return <div className="mt-8"><ShelfSkeleton rows={1} label={c("loading")} /></div>;
 
   if (placed) {
     return (
       <div className="mt-8 max-w-3xl">
-        <SuccessPanel title={t("successTitle")} body={t("successBody", { id: placed.id })}>
+        <SuccessPanel title={t("successTitle")} body={t("successBody", { id: placed.id, total: formatRupees(placed.paidAmount, locale) })}>
           <Link href={`/orders/track?id=${placed.id}`} className="grid h-14 place-items-center bg-turmeric px-6 text-lg font-bold text-ink">{t("track")}</Link>
           <Link href="/browse" className="grid h-14 place-items-center border-2 border-ink px-6 text-lg font-bold">{t("keepShopping")}</Link>
         </SuccessPanel>
+      </div>
+    );
+  }
+
+  if (pending && state !== "paying") {
+    return (
+      <div className="mt-8 max-w-3xl space-y-4">
+        <h2 className="text-3xl font-bold [font-stretch:110%]">{state === "unverified" ? t("unverifiedTitle") : t("unpaidTitle")}</h2>
+        <p className="measure text-lg">
+          {state === "unverified" ? t("unverifiedBody", { id: pending.order.id }) : t("unpaidBody", { id: pending.order.id })}
+        </p>
+        {state === "payFailed" ? <ErrorNote>{payError ? t("payFailedWith", { reason: payError }) : t("payFailed")}</ErrorNote> : null}
+        {state === "down" ? <ErrorNote>{c("apiDown")}</ErrorNote> : null}
+        {state === "offline" ? <ErrorNote>{c("offlineAction")}</ErrorNote> : null}
+        <div className="flex flex-wrap gap-3">
+          <button type="button" onClick={() => startPayment(pending)} className="h-14 bg-turmeric px-6 text-lg font-bold text-ink">
+            {t("payNow", { total: formatRupees(pending.amount / 100, locale) })}
+          </button>
+          <Link href={`/orders/track?id=${pending.order.id}`} className="grid h-14 place-items-center border-2 border-ink px-6 text-lg font-bold">{t("track")}</Link>
+        </div>
       </div>
     );
   }
@@ -62,18 +88,47 @@ export function CheckoutForm({ all, centres }: { all: ListingWithFarmer[]; centr
     const first = Object.keys(errs)[0];
     if (first) return document.getElementById(`co-${first}`)?.focus();
     setState("placing");
+    let start: CheckoutStart;
     try {
-      const order = await placeOrder(lines, { ...v, address: v.delivery === "pickup" ? centre : v.address });
-      clear();
-      setPlaced(order);
-      window.scrollTo({ top: 0 });
+      start = await placeOrder(lines, { ...v, address: v.delivery === "pickup" ? centre : v.address });
     } catch (x) {
       if (x instanceof ApiError && x.status === 409) {
         invalidate("listings");
         setState("changed");
-      } else if (x instanceof ApiError && x.code === "unreachable") setState("down");
+      } else if (x instanceof ApiError && x.code === "payments_off") setState("paymentsOff");
+      else if (x instanceof ApiError && (x.code === "unreachable" || x.status >= 500)) setState("down");
       else setState(x instanceof OfflineError ? "offline" : "failed");
+      return;
     }
+    setPending(start);
+    await startPayment(start);
+  }
+
+  async function startPayment(start: CheckoutStart) {
+    setState("paying");
+    let result;
+    try {
+      result = await pay(start, { name: v.name, phone: v.phone });
+    } catch {
+      setState("down"); // Razorpay's script didn't load
+      return;
+    }
+    if (!result.ok) {
+      setPayError(result.message ?? "");
+      setState(result.reason === "failed" ? "payFailed" : "unpaid");
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    try {
+      const order = await confirmPayment(start.order.id, result.proof);
+      clear();
+      setPending(null);
+      setPlaced(order);
+    } catch {
+      // Money may have moved. The webhook or the 30-minute check will still match it, or refund it.
+      setState("unverified");
+    }
+    window.scrollTo({ top: 0 });
   }
 
   return (
@@ -92,7 +147,7 @@ export function CheckoutForm({ all, centres }: { all: ListingWithFarmer[]; centr
         <fieldset className="space-y-3">
           <H n={2}>{t("deliveryTitle")}</H>
           <Choice name="delivery" value="doorstep" checked={v.delivery === "doorstep"} onChange={() => setV({ ...v, delivery: "doorstep" })}>
-            <span className="flex flex-wrap justify-between gap-2"><span>{t("doorstep")}</span><span className="font-semibold">{t("doorstepFee")}</span></span>
+            <span className="flex flex-wrap justify-between gap-2"><span>{t("doorstep")}</span><span className="font-semibold">{t("noFee")}</span></span>
           </Choice>
           <Choice name="delivery" value="pickup" checked={v.delivery === "pickup"} onChange={() => setV({ ...v, delivery: "pickup" })}>
             <span className="flex flex-wrap justify-between gap-2"><span>{t("pickup")}</span><span className="font-semibold">{t("pickupFee")}</span></span>
@@ -112,15 +167,13 @@ export function CheckoutForm({ all, centres }: { all: ListingWithFarmer[]; centr
           </div>
         </fieldset>
 
-        <fieldset className="space-y-3">
-          <H n={3}>{t("paymentTitle")}</H>
-          <p className="border-l-4 border-ink bg-slot px-3 py-2 text-base font-semibold">{t("mockPayment")}</p>
-          {(["upi", "card", "cod"] as const).map((m) => (
-            <Choice key={m} name="payment" value={m} checked={v.payment === m} onChange={() => setV({ ...v, payment: m })}>
-              {t(m)}
-            </Choice>
-          ))}
-        </fieldset>
+        <section className="space-y-3" aria-labelledby="co-pay">
+          <h2 id="co-pay" className="mb-4 flex items-baseline gap-3 text-2xl font-bold [font-stretch:110%]">
+            <span className="rate text-4xl text-enamel">3</span>
+            {t("paymentTitle")}
+          </h2>
+          <p className="measure text-lg">{t("payWith")}</p>
+        </section>
       </div>
 
       <aside className="lg:col-span-5">
@@ -148,9 +201,11 @@ export function CheckoutForm({ all, centres }: { all: ListingWithFarmer[]; centr
             {state === "offline" ? <ErrorNote>{c("offlineAction")}</ErrorNote> : null}
             {state === "changed" ? <ErrorNote>{t("changed")}</ErrorNote> : null}
             {state === "down" ? <ErrorNote>{c("apiDown")}</ErrorNote> : null}
-            <button type="submit" disabled={state === "placing"} className="mt-3 h-14 w-full bg-turmeric px-6 text-lg font-bold text-ink disabled:opacity-70">
-              {state === "placing" ? t("placing") : t("place", { total: formatRupees(subtotal, locale) })}
+            {state === "paymentsOff" ? <ErrorNote>{t("paymentsOff")}</ErrorNote> : null}
+            <button type="submit" disabled={state === "placing" || state === "paying"} className="mt-3 h-14 w-full bg-turmeric px-6 text-lg font-bold text-ink disabled:opacity-70">
+              {state === "placing" || state === "paying" ? t("placing") : t("payNow", { total: formatRupees(subtotal, locale) })}
             </button>
+            <p className="mt-2 text-base text-ink-soft">{t("payNote")}</p>
           </div>
         </div>
       </aside>

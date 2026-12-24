@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { pick } from "@/lib/api/format";
+import { listingPhotos, pick } from "@/lib/api/format";
 import { farmerListings, updateListing } from "@/lib/api/client";
 import { useResource } from "@/lib/api/store";
 import type { Listing, ListingStatus } from "@/lib/types";
@@ -79,7 +79,7 @@ function Row({ l }: { l: Listing }) {
   return (
     <li className="border-2 border-ink">
       <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3 p-3">
-        <PhotoSlot hint={l.photoHint} className="h-24" hideLabel />
+        <PhotoSlot hint={l.photoHint} src={listingPhotos(l)[0]} className="h-24 w-full" hideLabel />
         <div className="min-w-0">
           <span className={`inline-block px-2 py-0.5 text-base font-semibold ${statusTone[l.status]}`}>{t(`status.${l.status}`)}</span>
           <p className="mt-1 text-2xl leading-tight font-bold">{pick(l.crop, locale)}</p>

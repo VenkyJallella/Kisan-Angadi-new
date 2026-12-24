@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { adminApplications, decideApplication } from "@/lib/api/client";
+import { useEffect, useState } from "react";
+import { adminApplications, decideApplication, fetchPrivateFile } from "@/lib/api/client";
 import { useResource } from "@/lib/api/store";
 import { staffError } from "@/components/admin/AdminGate";
 import { formatDate } from "@/lib/api/format";
@@ -38,7 +38,7 @@ export function VerificationQueue({ cropNames }: { cropNames: Record<string, str
     setMsg(null);
     try {
       await decideApplication(a.id, status, note);
-      setMsg({ ok: true, text: status === "approved" ? `${a.name} approved. They'll get an SMS.` : status === "rejected" ? `${a.name} rejected.` : `Asked ${a.name} for more information${note ? `: ${note}` : ""}.` });
+      setMsg({ ok: true, text: status === "approved" ? `${a.name} approved. They can now sign in to the farmer app with this phone.` : status === "rejected" ? `${a.name} rejected.` : `Asked ${a.name} for more information${note ? `: ${note}` : ""}.` });
       setNote("");
       setOpenId(null);
     } catch (x) {
@@ -124,7 +124,7 @@ export function VerificationQueue({ cropNames }: { cropNames: Record<string, str
             <div className="mt-4 grid grid-cols-3 gap-2">
               {(Object.keys(open.docs) as (keyof typeof open.docs)[]).map((k) => (
                 <div key={k}>
-                  <PhotoSlot hint={`${docLabel[k]} document`} className="aspect-[3/4]" hideLabel />
+                  <DocView id={open.docFiles?.[k]} label={`${docLabel[k]} document of ${open.name}`} />
                   <p className="mt-1 text-base">{docLabel[k]} <Pill tone={docTone[open.docs[k]]}>{open.docs[k]}</Pill></p>
                 </div>
               ))}
@@ -146,5 +146,41 @@ export function VerificationQueue({ cropNames }: { cropNames: Record<string, str
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** A farmer's private document, fetched with the staff session. Opens full size in a new tab. */
+function DocView({ id, label }: { id?: string; label: string }) {
+  const [file, setFile] = useState<{ url: string; type: string } | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!id) return;
+    let url = "";
+    let live = true;
+    fetchPrivateFile(id)
+      .then((f) => {
+        url = f.url;
+        if (live) setFile(f);
+        else URL.revokeObjectURL(f.url);
+      })
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [id]);
+
+  if (!id) return <PhotoSlot hint={label} className="aspect-[3/4]" hideLabel />;
+  if (failed) return <div className="grid aspect-[3/4] place-items-center bg-slot p-2 text-center text-base">Couldn&rsquo;t load</div>;
+  if (!file) return <div aria-busy="true" className="aspect-[3/4] bg-slot" />;
+  return (
+    <a href={file.url} target="_blank" rel="noopener" className="block border-2 border-ink" aria-label={`Open ${label}`}>
+      {file.type === "application/pdf" ? (
+        <span className="grid aspect-[3/4] place-items-center bg-slot font-bold">PDF</span>
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={file.url} alt={label} className="aspect-[3/4] w-full object-cover" />
+      )}
+    </a>
   );
 }

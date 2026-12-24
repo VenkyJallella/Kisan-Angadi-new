@@ -1,17 +1,28 @@
 from .conftest import sign_in
 
-BUYER = {"name": "R. Kavya", "phone": "9845012345", "delivery": "doorstep", "address": "Guntur", "payment": "upi"}
+BUYER = {"name": "R. Kavya", "phone": "9845012345", "delivery": "doorstep", "address": "Guntur"}
 
 
 def order(client, *lines):
     return client.post("/v1/orders", json={**BUYER, "lines": [{"listingId": i, "qty": q} for i, q in lines]})
 
 
+def paid_order(client, rzp, *lines) -> str:
+    """Places an order and pays for it through (fake) Razorpay Checkout. Returns the order id."""
+    r = order(client, *lines)
+    assert r.status_code == 201, r.text
+    oid = r.json()["order"]["id"]
+    paid = client.post(f"/v1/orders/{oid}/payment", json=rzp.pay(r.json()["razorpayOrderId"]))
+    assert paid.json()["paymentStatus"] == "paid", paid.text
+    return oid
+
+
 def test_checkout_uses_server_prices_and_holds_stock(client):
     r = order(client, ("ragi-gubbi", 10))
     assert r.status_code == 201, r.text
-    o = r.json()
-    assert o["id"].startswith("KA-") and o["status"] == "placed"
+    o = r.json()["order"]
+    assert r.json()["amount"] == 38000 and r.json()["keyId"] == "rzp_test_fake"
+    assert o["id"].startswith("KA-") and o["status"] == "placed" and o["paymentStatus"] == "pending"
     assert o["lines"][0]["price"] == 38 and o["total"] == 380
     assert o["lines"][0]["crop"]["te"] == "రాగి"
     assert client.get("/v1/listings/ragi-gubbi").json()["quantity"] == 470
@@ -32,14 +43,14 @@ def test_buying_all_stock_marks_sold_out(client):
 
 
 def test_tracking_hides_address_without_phone(client):
-    oid = order(client, ("ragi-gubbi", 10)).json()["id"]
+    oid = order(client, ("ragi-gubbi", 10)).json()["order"]["id"]
     assert client.get(f"/v1/orders/{oid}").json()["deliverTo"] is None
     assert client.get(f"/v1/orders/{oid.lower()}", params={"phone": BUYER["phone"]}).json()["deliverTo"] == "Guntur"
     assert client.get("/v1/orders/KA-000000").status_code == 404
 
 
-def test_order_to_payout(client, farmer, staff):
-    oid = order(client, ("ragi-gubbi", 10)).json()["id"]
+def test_order_to_payout(client, farmer, staff, rzp):
+    oid = paid_order(client, rzp, ("ragi-gubbi", 10))
     mine = client.get("/v1/farmer/orders", headers=farmer).json()
     assert oid in [o["id"] for o in mine]
 
@@ -58,9 +69,11 @@ def test_order_to_payout(client, farmer, staff):
     assert paid["status"] == "paid" and paid["paidOn"]
 
 
-def test_decline_restores_stock_and_cancels(client, farmer):
-    oid = order(client, ("ragi-gubbi", 10)).json()["id"]
-    assert client.post(f"/v1/farmer/orders/{oid}/decline", headers=farmer).json()["status"] == "cancelled"
+def test_decline_restores_stock_cancels_and_refunds(client, farmer, rzp):
+    oid = paid_order(client, rzp, ("ragi-gubbi", 10))
+    r = client.post(f"/v1/farmer/orders/{oid}/decline", headers=farmer).json()
+    assert r["status"] == "cancelled" and r["paymentStatus"] == "refunded" and r["refunded"] == 380
+    assert [amount for _, amount in rzp.refunds] == [380]
     assert client.get("/v1/listings/ragi-gubbi").json()["quantity"] == 480
 
 
@@ -102,18 +115,28 @@ def test_bad_listing_input(client, farmer):
     assert client.post("/v1/farmer/listings", json=future, headers=farmer).json()["error"]["code"] == "bad_date"
 
 
+def upload(client, headers, kind="doc", data=b"\xff\xd8\xff\xe0 fake jpeg"):
+    return client.post("/v1/uploads", headers=headers, data={"kind": kind}, files={"file": ("x.jpg", data)})
+
+
 def test_registration_to_membership(client, staff):
     phone = "9000055555"
     applicant = sign_in(client, phone)
+    id_doc, land_doc = (upload(client, applicant).json()["id"] for _ in range(2))
     assert client.get("/v1/farmer/listings", headers=applicant).status_code == 403
     reg = {
         "name": "Ramaiah K.", "village": "Tenali", "district": "Guntur", "state": "Andhra Pradesh",
         "language": "te", "crops": ["turmeric", "chilli"], "upi": "ramaiah@okaxis",
-        "docs": {"id": "aadhaar.jpg", "land": "pahani.jpg"},
+        "docs": {"id": id_doc, "land": land_doc},
     }
     assert client.post("/v1/applications", json={**reg, "upi": None}, headers=applicant).status_code == 422
     app = client.post("/v1/applications", json=reg, headers=applicant).json()
     assert app["docs"] == {"id": "uploaded", "land": "uploaded", "bank": "missing"}
+    assert app["docFiles"] == {"id": id_doc, "land": land_doc}
+    # Documents are private: the applicant and staff can open them, nobody else.
+    assert client.get(f"/v1/files/{id_doc}").status_code == 404
+    assert client.get(f"/v1/files/{id_doc}", headers=applicant).status_code == 200
+    assert client.get(f"/v1/files/{id_doc}", headers=staff).status_code == 200
     assert app["payTo"] == "UPI ra…@okaxis"
 
     decided = client.post(f"/v1/admin/applications/{app['id']}/decision", json={"status": "approved"}, headers=staff)

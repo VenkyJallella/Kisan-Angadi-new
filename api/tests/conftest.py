@@ -11,12 +11,22 @@ os.environ.update(
     KA_SEED_STAFF_PHONE="9876500002",
     KA_OTP_PROVIDER="console",
     KA_DEV_OTP="123456",
+    KA_RAZORPAY_KEY_ID="rzp_test_fake",
+    KA_RAZORPAY_KEY_SECRET="fake_secret",
+    KA_RAZORPAY_WEBHOOK_SECRET="fake_webhook_secret",
+    KA_UPLOAD_DIR=(_tmp / "uploads").as_posix(),
 )
+
+import hashlib  # noqa: E402
+import hmac  # noqa: E402
+import itertools  # noqa: E402
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app import payments  # noqa: E402
 from app.db import Base, SessionLocal, engine  # noqa: E402
+from app.errors import ApiError  # noqa: E402
 from app.main import app  # noqa: E402
 from app.seed import seed  # noqa: E402
 
@@ -49,3 +59,51 @@ def farmer(client):
 @pytest.fixture
 def staff(client):
     return sign_in(client, STAFF_PHONE)
+
+
+class FakeRazorpay:
+    """Stands in for api.razorpay.com: keeps orders, payments and refunds in memory."""
+
+    def __init__(self):
+        self.orders: dict[str, dict] = {}
+        self.payments: dict[str, dict] = {}
+        self.refunds: list[tuple[str, int]] = []
+        self.refuse_refunds = False
+        self._n = itertools.count(1)
+
+    def call(self, method: str, path: str, json: dict | None = None) -> dict:
+        parts = path.strip("/").split("/")
+        if method == "POST" and parts == ["orders"]:
+            o = {"id": f"order_{next(self._n)}", "amount": json["amount"], "receipt": json["receipt"]}
+            self.orders[o["id"]] = o
+            return o
+        if method == "GET" and parts[0] == "payments":
+            return self.payments[parts[1]]
+        if method == "GET" and parts[0] == "orders" and parts[2] == "payments":
+            return {"items": [p for p in self.payments.values() if p["order_id"] == parts[1]]}
+        if method == "POST" and parts[2] == "capture":
+            self.payments[parts[1]]["status"] = "captured"
+            return self.payments[parts[1]]
+        if method == "POST" and parts[2] == "refund":
+            if self.refuse_refunds:
+                raise ApiError(502, "gateway_error", "refused")
+            self.refunds.append((parts[1], json["amount"] // 100))
+            return {"id": f"rfnd_{next(self._n)}"}
+        raise AssertionError(f"unexpected Razorpay call {method} {path}")
+
+    def pay(self, rzp_order_id: str, status: str = "captured", amount: int | None = None) -> dict:
+        """A buyer pays in Checkout. Returns what Checkout hands the browser."""
+        pid = f"pay_{next(self._n)}"
+        self.payments[pid] = {
+            "id": pid, "order_id": rzp_order_id, "status": status, "method": "upi",
+            "amount": self.orders[rzp_order_id]["amount"] if amount is None else amount,
+        }
+        sig = hmac.new(b"fake_secret", f"{rzp_order_id}|{pid}".encode(), hashlib.sha256).hexdigest()
+        return {"razorpayOrderId": rzp_order_id, "razorpayPaymentId": pid, "razorpaySignature": sig}
+
+
+@pytest.fixture(autouse=True)
+def rzp(monkeypatch):
+    fake = FakeRazorpay()
+    monkeypatch.setattr(payments, "_call", fake.call)
+    return fake

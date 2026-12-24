@@ -4,7 +4,7 @@ import { useState } from "react";
 import { adminListings, decideListing } from "@/lib/api/client";
 import { useResource } from "@/lib/api/store";
 import { staffError } from "@/components/admin/AdminGate";
-import { formatDate, formatRupees } from "@/lib/api/format";
+import { formatDate, formatRupees, listingPhotos } from "@/lib/api/format";
 import type { Listing } from "@/lib/types";
 import { ActionButton, PageHead, Pill, Tabs, td, th } from "@/components/admin/ui";
 import { EmptyState, ErrorNote } from "@/components/states";
@@ -96,7 +96,7 @@ export function ListingApprovals() {
                 const odd = typical !== null && (l.price > typical * 2 || l.price < typical / 2);
                 return (
                   <tr key={l.id} className="hover:bg-slot/60">
-                    <td className={td}><PhotoSlot hint={l.photoHint} className="h-16 w-24" hideLabel /></td>
+                    <td className={td}><PhotoSlot hint={l.photoHint} src={listingPhotos(l)[0]} alt={`Photo of ${l.crop.en}`} className="h-16 w-24" hideLabel /></td>
                     <td className={td}>
                       <span className="block font-semibold">{l.crop.en}</span>
                       <span className="text-ink-soft">{l.variety ?? ""} {l.photos === 0 ? <Pill tone="warn">No photo</Pill> : null}</span>

@@ -28,5 +28,7 @@ $SSH "set -e; cd $DIR/deploy
   docker compose build web
   docker compose up -d
   docker compose restart caddy
+  chmod +x backup.sh
+  echo '30 2 * * * root sh /opt/kisan-angadi/deploy/backup.sh >> /var/log/kisan-angadi-backup.log 2>&1' > /etc/cron.d/kisan-angadi-backup
   docker image prune -f >/dev/null
   docker compose ps"

@@ -51,6 +51,8 @@ class Listing(Base):
     harvested_on: Mapped[date] = mapped_column(Date)
     photo_hint: Mapped[str] = mapped_column(String(200), default="")
     photos: Mapped[int] = mapped_column(Integer, default=0)
+    # Uploaded photos (Upload ids), first one is the cover.
+    photo_ids: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
     status: Mapped[str] = mapped_column(String(10), index=True, default="pending")
     natural: Mapped[bool] = mapped_column(Boolean, default=False)
     review_note: Mapped[str | None] = mapped_column(Text)
@@ -72,6 +74,15 @@ class Order(Base):
     payment: Mapped[str] = mapped_column(String(10))
     status: Mapped[str] = mapped_column(String(20), index=True)
     sample: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    # Razorpay. pending -> paid -> partially_refunded | refunded; pending -> expired when never paid.
+    payment_status: Mapped[str] = mapped_column(String(20), default="paid", server_default="paid", index=True)
+    rzp_order_id: Mapped[str | None] = mapped_column(String(40), index=True)
+    rzp_payment_id: Mapped[str | None] = mapped_column(String(40))
+    paid_amount: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # rupees
+    refunded: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # Refunds that Razorpay refused or couldn't be reached for; staff retry them.
+    refund_due: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
     lines: Mapped[list["OrderLine"]] = relationship(
         back_populates="order", cascade="all, delete-orphan", lazy="selectin", order_by="OrderLine.id"
@@ -134,6 +145,7 @@ class Application(Base):
     crops: Mapped[list] = mapped_column(JSON, default=list)
     submitted_at: Mapped[datetime] = mapped_column(UTCDateTime())
     docs: Mapped[dict] = mapped_column(JSON)  # {"id","land","bank"}: uploaded | missing | unclear
+    doc_files: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")  # {"id": upload id, ...}
     upi: Mapped[str | None] = mapped_column(String(80))
     bank_account: Mapped[str | None] = mapped_column(String(30))
     ifsc: Mapped[str | None] = mapped_column(String(11))
@@ -173,4 +185,16 @@ class Enquiry(Base):
     ref: Mapped[str] = mapped_column(String(12), primary_key=True)
     kind: Mapped[str] = mapped_column(String(10))  # bulk | contact
     data: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime())
+
+
+class Upload(Base):
+    """A photo or document file stored under settings.upload_dir."""
+
+    __tablename__ = "uploads"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    owner_phone: Mapped[str] = mapped_column(String(15), index=True)
+    kind: Mapped[str] = mapped_column(String(10))  # photo (public) | doc (staff and owner only)
+    mime: Mapped[str] = mapped_column(String(40))
+    size: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime())

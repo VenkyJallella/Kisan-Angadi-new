@@ -46,7 +46,8 @@ export const policies: Policy[] = [
       {
         heading: "Payment",
         body: [
-          "You can pay by UPI, card or cash on delivery where offered. Online payments are processed by our payment partner, [PAYMENT GATEWAY]; we never see or store your full card details.",
+          "You pay online when you place the order, by UPI, debit or credit card, netbanking or wallet. Payments are processed by Razorpay; we never see or store your card details. Cash on delivery is not offered.",
+          "Your order goes to the farmers only after it is paid. If it is not paid within 30 minutes, it is cancelled and the produce is released.",
           "We collect payment on behalf of member farmers and pay them after delivery, less a commission of [COMMISSION %].",
         ],
       },
@@ -116,7 +117,7 @@ export const policies: Policy[] = [
           [
             "The farmers in your order see your name and the delivery details needed to fulfil it.",
             "Our staff, to check registrations, listings and orders.",
-            "Service providers that work for us: SMS delivery for sign-in codes ([SMS PROVIDER]), payments ([PAYMENT GATEWAY]) and hosting ([HOSTING PROVIDER]).",
+            "Service providers that work for us: Razorpay for payments, and Hostinger, which hosts this website. When sign-in codes are sent by SMS, the SMS provider receives your mobile number.",
             "Authorities, when the law requires it.",
           ],
           "A farmer's public profile shows their name, village, district and crops. It never shows their phone number, documents or bank details.",
@@ -163,10 +164,7 @@ export const policies: Policy[] = [
       {
         heading: "When you get your money",
         body: [
-          [
-            "Online payments (UPI or card): refunded to the same account within [REFUND DAYS] working days of approval.",
-            "Cash on delivery: refunded by UPI or bank transfer within [REFUND DAYS] working days of approval.",
-          ],
+          "Refunds go back to the account or card you paid from, through Razorpay. When a farmer declines or we cancel, the refund starts at once; for damaged or missing produce, it starts when we approve your report. Banks usually take 5 to 7 working days to show it.",
         ],
       },
       { heading: "Contact", body: [CONTACT] },

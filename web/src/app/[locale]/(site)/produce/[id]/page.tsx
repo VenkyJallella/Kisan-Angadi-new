@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { formatDate, getFarmerListings, getListing, getListingIds, pick } from "@/lib/api";
+import { formatDate, getFarmerListings, getListing, getListingIds, listingPhotos, pick } from "@/lib/api";
 import { PhotoSlot } from "@/components/PhotoSlot";
 import { Rate } from "@/components/Rate";
 import { Verified } from "@/components/Verified";
@@ -32,18 +32,19 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   const more = (await getFarmerListings(l.farmerId)).filter((x) => x.id !== l.id).slice(0, 3);
   const otherNames = (["en", "kn", "hi", "te"] as const).filter((x) => x !== locale && l.crop[x]);
   const photos = Math.max(1, l.photos);
+  const urls = listingPhotos(l);
 
   return (
     <>
       <div className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] gap-10 px-4 py-10 sm:px-8 lg:grid-cols-12">
         {/* Photos */}
         <div className="lg:col-span-7">
-          <PhotoSlot hint={l.photoHint} className="aspect-[4/3] border-b-[12px] border-ink" />
+          <PhotoSlot hint={l.photoHint} src={urls[0]} alt={`${pick(l.crop, locale)}, ${l.farmer.name}`} className="aspect-[4/3] w-full border-b-[12px] border-ink" />
           {photos > 1 ? (
             <ul className="mt-2 grid grid-cols-3 gap-2" aria-label={pick(l.crop, locale)}>
               {Array.from({ length: photos - 1 }).map((_, i) => (
                 <li key={i}>
-                  <PhotoSlot hint={`${l.photoHint} (${t("photoOf", { n: i + 2, total: photos })})`} className="aspect-square" hideLabel />
+                  <PhotoSlot hint={`${l.photoHint} (${t("photoOf", { n: i + 2, total: photos })})`} src={urls[i + 1]} alt={t("photoOf", { n: i + 2, total: photos })} className="aspect-square w-full" hideLabel />
                 </li>
               ))}
             </ul>

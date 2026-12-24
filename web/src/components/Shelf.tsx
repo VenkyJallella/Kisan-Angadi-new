@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { approxKg, pick } from "@/lib/api/format";
+import { approxKg, listingPhotos, pick } from "@/lib/api/format";
 import type { ListingWithFarmer } from "@/lib/types";
 import { PhotoSlot } from "./PhotoSlot";
 import { Rate } from "./Rate";
@@ -35,6 +35,8 @@ export function Shelf({ items, headingLevel = 3 }: { items: ListingWithFarmer[];
           >
             <PhotoSlot
               hint={l.photoHint}
+              src={listingPhotos(l)[0]}
+              alt={`${pick(l.crop, locale)}, ${l.farmer.name}`}
               className="h-32 border-b-[12px] border-ink sm:h-44 sm:border-b-0"
               compact
               hideLabelOnMobile

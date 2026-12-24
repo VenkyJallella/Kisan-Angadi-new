@@ -61,6 +61,9 @@ export function TrackClient() {
               {order.sample ? <SampleTag className="text-ink-soft" /> : null}
             </div>
             <p className="mt-1 text-lg text-ink-soft">{t("placedOn", { date: formatDate(order.placedAt, locale, { hour: "numeric", minute: "2-digit" }) })}</p>
+            {order.paymentStatus === "pending" ? <p className="mt-3 border-l-4 border-turmeric pl-3 text-lg font-semibold">{t("awaitingPayment")}</p> : null}
+            {order.paymentStatus === "expired" ? <p className="mt-3 border-l-4 border-chilli pl-3 text-lg font-semibold">{t("notPaid")}</p> : null}
+            {order.refunded > 0 ? <p className="mt-3 border-l-4 border-leaf pl-3 text-lg font-semibold">{t("refunded", { amount: formatRupees(order.refunded, locale) })}</p> : null}
 
             <ol className="mt-8">
               {orderSteps.map((s, i) => {

@@ -1,4 +1,11 @@
 import type { Listing, Localized, Unit } from "../types";
+import { PUBLIC_API_URL } from "./http";
+
+/** Where an uploaded photo is served (photos are public). */
+export const photoUrl = (id: string) => `${PUBLIC_API_URL}/files/${id}`;
+
+/** A listing's photos as URLs; empty when the farmer added none. */
+export const listingPhotos = (l: Pick<Listing, "photoIds">) => (l.photoIds ?? []).map(photoUrl);
 
 /** Reference "today" for sample data, so prerendered pages stay stable. */
 export const SAMPLE_TODAY = "2026-12-24";

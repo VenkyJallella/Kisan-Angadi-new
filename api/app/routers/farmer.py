@@ -18,7 +18,8 @@ from ..schemas import (
     payout_out,
 )
 from ..security import DbDep, FarmerDep, now
-from ..services import farmer_answer, get_order, new_id, today
+from ..services import PAID, farmer_answer, get_order, new_id, today
+from .uploads import owned_uploads
 
 router = APIRouter(prefix="/farmer", tags=["farmer"])
 
@@ -42,20 +43,20 @@ def my_listings(caller: FarmerDep, db: DbDep):
 
 @router.post("/listings", response_model=ListingOut, status_code=201)
 def add_listing(body: NewListingIn, caller: FarmerDep, db: DbDep):
-    """New lots wait for a staff check before they go on the shelf.
-    MOCKED: the photo is not uploaded; only its file name is noted."""
+    """New lots wait for a staff check before they go on the shelf. Photos are uploaded first
+    (POST /uploads) and passed here by id."""
     crop = db.get(models.Crop, body.crop_key)
     if crop is None:
         raise ApiError(422, "unknown_crop", "Pick a crop from the list.")
     if body.harvested_on > today() or body.harvested_on < today() - timedelta(days=365):
         raise ApiError(422, "bad_date", "Harvest date must be within the last year.")
+    photos = owned_uploads(db, caller.phone, body.photo_ids, ("photo",))
     listing = models.Listing(
         id=new_id(db, models.Listing, f"{crop.key}-", 5), crop_key=crop.key, farmer_id=caller.farmer_id,
         variety=body.variety, quantity=body.quantity, unit=body.unit, price=body.price,
         min_order=min(body.min_order, body.quantity), harvested_on=body.harvested_on,
-        photo_hint=f"farmer's photo ({body.photo_name})" if body.photo_name
-        else f"{crop.name['en'].lower()} as harvested",
-        photos=1 if body.photo_name else 0, status="pending", natural=body.natural, created_at=now(),
+        photo_hint=f"{crop.name['en'].lower()} as harvested",
+        photos=len(photos), photo_ids=[p.id for p in photos], status="pending", natural=body.natural, created_at=now(),
     )
     db.add(listing)
     db.commit()
@@ -88,7 +89,7 @@ def my_orders(caller: FarmerDep, db: DbDep):
     rows = db.scalars(
         select(models.Order)
         .join(models.OrderLine)
-        .where(models.OrderLine.farmer_id == caller.farmer_id)
+        .where(models.OrderLine.farmer_id == caller.farmer_id, models.Order.payment_status.in_(PAID))
         .order_by(models.Order.placed_at.desc())
     ).unique()
     out = []

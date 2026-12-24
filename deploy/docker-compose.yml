@@ -8,6 +8,7 @@ services:
     env_file: api.env
     environment:
       KA_DATABASE_URL: sqlite:////data/kisan_angadi.db
+      KA_UPLOAD_DIR: /data/uploads
     volumes:
       - api-data:/data
     # Only on the server's loopback: the web build reaches it here. The public reaches it through Caddy.

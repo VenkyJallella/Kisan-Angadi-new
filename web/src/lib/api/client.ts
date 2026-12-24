@@ -4,8 +4,8 @@
  * Browser-side API: sign-in, the farmer app, the staff console, checkout and forms.
  * Every write refreshes the data on screen through `invalidate()`.
  *
- * MOCKED by the backend in development: no SMS is sent (the code is 123456), no payment is taken,
- * and document or produce photos are not uploaded (only the file name is sent).
+ * MOCKED until an SMS provider is connected: no SMS is sent and the sign-in code is 123456.
+ * Payments go through Razorpay; photos and documents are uploaded to the API.
  */
 import type {
   Application,
@@ -23,6 +23,7 @@ import type {
   Session,
   Unit,
 } from "../types";
+import { photoUrl } from "./format";
 import { ApiError, OfflineError, ValidationError, request } from "./http";
 import { getSession, setSession } from "./session";
 import { invalidate, resetResources } from "./store";
@@ -131,6 +132,27 @@ export async function submitRegistration(d: RegistrationDraft) {
   return { applicationId: app.id };
 }
 
+/* ---------------- Uploads ---------------- */
+
+/** Uploads one photo (public) or document (staff only) for the signed-in phone. Returns its id. */
+export async function uploadFile(file: File, kind: "photo" | "doc"): Promise<string> {
+  const form = new FormData();
+  form.append("kind", kind);
+  form.append("file", file);
+  return (await call<{ id: string }>("/uploads", "POST", form)).id;
+}
+
+/** Where an uploaded photo is served. Documents need a signed-in request: use fetchPrivateFile. */
+export const fileUrl = photoUrl;
+
+/** A private document as an object URL, for staff. Revoke it when done. */
+export async function fetchPrivateFile(id: string): Promise<{ url: string; type: string }> {
+  const res = await fetch(fileUrl(id), { headers: { "X-Session-Token": getSession()?.token ?? "" } });
+  if (!res.ok) throw new ApiError(res.status, "file", `File ${id}: ${res.status}`);
+  const blob = await res.blob();
+  return { url: URL.createObjectURL(blob), type: blob.type };
+}
+
 /* ---------------- Farmer app ---------------- */
 
 export const farmerListings = () => call<ListingWithFarmer[]>("/farmer/listings");
@@ -144,7 +166,7 @@ export interface NewListingInput {
   unit: Unit;
   price: number;
   harvestedOn: string;
-  photoName?: string;
+  photoIds?: string[];
 }
 
 export async function createListing(input: NewListingInput): Promise<Listing> {
@@ -156,7 +178,7 @@ export async function createListing(input: NewListingInput): Promise<Listing> {
     unit: input.unit,
     price: Math.round(input.price),
     harvestedOn: input.harvestedOn,
-    photoName: input.photoName ?? null,
+    photoIds: input.photoIds ?? [],
   });
 }
 
@@ -176,7 +198,21 @@ export interface CheckoutDetails {
   phone: string;
   delivery: "doorstep" | "pickup";
   address: string;
-  payment: "upi" | "card" | "cod";
+}
+
+/** What Razorpay Checkout needs for an order. */
+export interface CheckoutStart {
+  order: Order;
+  keyId: string;
+  razorpayOrderId: string;
+  amount: number; // paise
+  currency: string;
+}
+
+export interface PaymentProof {
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+  razorpaySignature: string;
 }
 
 const RECENT_KEY = "ka:recent-orders";
@@ -198,12 +234,18 @@ function rememberedPhone(id: string): string | undefined {
   }
 }
 
-/** Places an order. MOCKED: no payment is taken. Prices are checked by the server. */
-export async function placeOrder(lines: CartLine[], details: CheckoutDetails): Promise<Order> {
+/** Places an order and opens a Razorpay order for it. Prices are checked by the server; the stock is
+ * held for 30 minutes while the buyer pays. */
+export async function placeOrder(lines: CartLine[], details: CheckoutDetails): Promise<CheckoutStart> {
   if (!lines.length) throw new ValidationError("empty");
-  const order = await write<Order>("/orders", "POST", { ...details, lines });
-  rememberOrder(order.id, details.phone);
-  return order;
+  const start = await write<CheckoutStart>("/orders", "POST", { ...details, lines });
+  rememberOrder(start.order.id, details.phone);
+  return start;
+}
+
+/** Hands the server Razorpay's proof of payment; it verifies the signature and the amount. */
+export function confirmPayment(orderId: string, proof: PaymentProof) {
+  return write<Order>(`/orders/${encodeURIComponent(orderId)}/payment`, "POST", proof);
 }
 
 /** Tracking by order number. Null if there is no such order. */
@@ -248,6 +290,10 @@ export function decideListing(id: string, status: Extract<ListingStatus, "live" 
 
 export function setOrderStatus(id: string, status: OrderStatus) {
   return write<Order>(`/admin/orders/${encodeURIComponent(id)}`, "PATCH", { status });
+}
+
+export function retryRefund(id: string) {
+  return write<Order>(`/admin/orders/${encodeURIComponent(id)}/refund`, "POST");
 }
 
 export function markPayout(id: string, status: PayoutStatus) {

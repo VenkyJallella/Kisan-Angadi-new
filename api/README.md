@@ -66,3 +66,15 @@ translated message. Validation errors are FastAPI's standard 422.
 - An SMS gateway (DLT-registered sender and template), a payment gateway, and file storage for documents and photos.
 - Set the real commission and payout days, and `KA_SEED_SAMPLE_DATA=false`.
 - Sample data: edit `app/seed/sample.json`; it is the only copy. Delete `kisan_angadi.db` to reseed.
+
+
+## Payments (Razorpay) and uploads
+
+- `POST /v1/orders` holds the stock and opens a Razorpay order; the browser pays with Checkout and posts the
+  result to `POST /v1/orders/{id}/payment` (signature checked, payment fetched and amount confirmed).
+- `POST /v1/payments/razorpay/webhook` (events `payment.captured`, `order.paid`) marks orders paid if the buyer
+  closed the tab. Unpaid orders are released after `KA_PAYMENT_HOLD_MINUTES` (30).
+- Farmer declines and staff cancels refund automatically; failed refunds show as `refundDue` with a retry button.
+- Set `KA_RAZORPAY_KEY_ID`, `KA_RAZORPAY_KEY_SECRET`, `KA_RAZORPAY_WEBHOOK_SECRET`. Without keys, checkout answers 503.
+- `POST /v1/uploads` (multipart, `kind=photo|doc`) checks file content, max `KA_MAX_UPLOAD_MB`. `GET /v1/files/{id}`:
+  photos are public, documents only for staff and the uploader.

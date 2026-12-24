@@ -13,17 +13,13 @@
 		X-Robots-Tag "noindex, nofollow"
 	}
 
-	# Preview: every page is public, but anything that signs in, orders or tracks needs the site password,
-	# because sign-in codes and payments are still mocked. The browser asks for it when such a call is made.
-	# Locking pages instead would pop the prompt on public pages, since Next.js prefetches linked pages.
-	# To go public, delete this matcher and the basic_auth block below.
-	@locked {
-		path /api/*
-		not {
-			method GET HEAD
-			path /api/health /api/v1/crops /api/v1/crops/* /api/v1/listings /api/v1/listings/* /api/v1/farmers /api/v1/farmers/* /api/v1/districts
-		}
-	}
+	# Sign-in codes are still mocked (no SMS provider yet), so everything that needs a signed-in account
+	# also needs the site password: sign-in, the farmer app, the staff console, registration and uploads.
+	# Pages, buying (Razorpay), tracking, the Razorpay webhook and the contact forms are public.
+	# The browser asks for the password when one of these calls is made; locking pages instead would pop
+	# the prompt on public pages, since Next.js prefetches linked pages.
+	# Once real SMS sign-in is live, delete this matcher and the basic_auth block below.
+	@locked path /api/v1/auth/* /api/v1/farmer/* /api/v1/admin/* /api/v1/applications /api/v1/applications/* /api/v1/uploads
 	basic_auth @locked {
 		import /etc/caddy/site-password.caddy
 	}

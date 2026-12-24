@@ -43,10 +43,10 @@ export async function request<T>(path: string, { method = "GET", body, token, ba
       ...init,
       method,
       headers: {
-        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(body !== undefined && !(body instanceof FormData) ? { "Content-Type": "application/json" } : {}),
         ...(token ? { "X-Session-Token": token } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body instanceof FormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     if (typeof navigator !== "undefined" && typeof window !== "undefined" && !navigator.onLine) throw new OfflineError();

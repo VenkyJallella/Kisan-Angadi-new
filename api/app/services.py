@@ -1,5 +1,6 @@
 """Business rules shared by the routers."""
 
+import logging
 import secrets
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -7,7 +8,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import models
+from . import models, payments
 from .config import get_settings
 from .errors import ApiError, not_found
 from .schemas import CheckoutIn
@@ -15,6 +16,8 @@ from .security import now
 
 KG_PER_UNIT = {"kg": 1.0, "quintal": 100.0, "dozen": 1.5, "piece": 0.5}  # same as web approxKg
 ORDER_FLOW = ["placed", "accepted", "packed", "out_for_delivery", "delivered"]
+PAID = ("paid", "partially_refunded", "refunded")  # payment states of an order that was paid
+log = logging.getLogger("kisan_angadi.orders")
 
 
 def today() -> date:
@@ -84,11 +87,16 @@ def get_listing(db: Session, listing_id: str) -> models.Listing:
 
 
 def place_order(db: Session, data: CheckoutIn) -> models.Order:
-    """Checks every line against live stock and the farmer's price, then holds the stock."""
+    """Checks every line against live stock and the farmer's price, holds the stock, and opens a
+    Razorpay order for the total. Farmers see the order only once it is paid."""
+    if not payments.enabled():
+        raise ApiError(503, "payments_off", "Online payment isn't set up yet. Please try again later.")
+    expire_unpaid(db)
     t = now()
     order = models.Order(
         id=new_id(db, models.Order, "KA-"), placed_at=t, buyer_name=data.name, buyer_phone=data.phone,
-        deliver_to=data.address.strip(), delivery=data.delivery, payment=data.payment, status="placed",
+        deliver_to=data.address.strip(), delivery=data.delivery, payment="online", status="placed",
+        payment_status="pending",
     )
     seen: set[str] = set()
     for line in data.lines:
@@ -116,7 +124,93 @@ def place_order(db: Session, data: CheckoutIn) -> models.Order:
         )
     order.history.append(models.OrderEvent(status="placed", at=t))
     db.add(order)
+    db.flush()
+    try:
+        rzp = payments.create_order(_total(order), order.id, {"order": order.id})
+    except ApiError:
+        db.rollback()  # releases the held stock
+        raise
+    order.rzp_order_id = rzp["id"]
     db.commit()
+    return order
+
+
+def _total(order: models.Order) -> int:
+    return round(sum(l.qty * l.price for l in order.lines if l.state != "declined"))  # noqa: E741
+
+
+METHODS = {"upi", "card", "netbanking", "wallet", "emi"}
+
+
+def record_payment(db: Session, order: models.Order, payment: dict) -> models.Order:
+    """Marks an order paid from a Razorpay payment entity, after checking it is for this order and
+    the full amount. Safe to call twice (browser and webhook both report the same payment)."""
+    if order.payment_status in PAID:
+        return order
+    if payment.get("order_id") != order.rzp_order_id:
+        raise ApiError(400, "payment_mismatch", "This payment is for a different order.")
+    amount = round(payment.get("amount", 0) / 100)
+    if payment.get("status") == "authorized":
+        payment = payments.capture(payment["id"], amount)
+    if payment.get("status") != "captured":
+        raise ApiError(402, "not_paid", "The payment hasn't gone through.")
+    order.rzp_payment_id, order.paid_amount = payment["id"], amount
+    order.payment = payment.get("method") if payment.get("method") in METHODS else "online"
+    order.payment_status = "paid"
+    if amount < _total(order):
+        log.error("Order %s paid %s but totals %s", order.id, amount, _total(order))
+    if order.status == "cancelled":
+        # Paid after the hold ran out and the stock was released: give the money back.
+        _refund(db, order, amount, "order expired before payment arrived")
+    db.commit()
+    return order
+
+
+def expire_unpaid(db: Session) -> int:
+    """Releases stock held by orders that were never paid. Checks Razorpay first, in case the
+    payment went through but the browser never reported it."""
+    cutoff = now() - timedelta(minutes=get_settings().payment_hold_minutes)
+    stale = db.scalars(
+        select(models.Order).where(models.Order.payment_status == "pending", models.Order.placed_at < cutoff)
+    ).all()
+    for order in stale:
+        try:
+            paid = [p for p in payments.order_payments(order.rzp_order_id) if p["status"] in ("captured", "authorized")]
+        except ApiError:
+            continue  # gateway down: try again next round rather than cancel a possibly paid order
+        if paid:
+            record_payment(db, order, paid[0])
+            continue
+        for line in order.lines:
+            _restore_stock(line, db)
+        order.payment_status = "expired"
+        _set_status(order, "cancelled")
+    db.commit()
+    return len(stale)
+
+
+def _refund(db: Session, order: models.Order, amount: int, reason: str) -> None:
+    """Refunds part or all of a paid order. A failed refund is kept as refund_due for staff to retry."""
+    amount = min(amount, order.paid_amount - order.refunded - order.refund_due)
+    if amount <= 0 or not order.rzp_payment_id:
+        return
+    try:
+        payments.refund(order.rzp_payment_id, amount, {"order": order.id, "reason": reason})
+    except ApiError:
+        order.refund_due += amount
+        return
+    order.refunded += amount
+    order.payment_status = "refunded" if order.refunded >= order.paid_amount else "partially_refunded"
+
+
+def retry_refund(db: Session, order: models.Order) -> models.Order:
+    if order.refund_due <= 0:
+        raise ApiError(409, "nothing_due", "No refund is waiting for this order.")
+    due, order.refund_due = order.refund_due, 0
+    _refund(db, order, due, "retry")
+    db.commit()
+    if order.refund_due:
+        raise ApiError(502, "refund_failed", "Razorpay refused the refund again. Check the Razorpay dashboard.")
     return order
 
 
@@ -146,6 +240,8 @@ def farmer_answer(db: Session, order: models.Order, farmer_id: str, accept: bool
     mine = [l for l in order.lines if l.farmer_id == farmer_id]  # noqa: E741
     if not mine:
         raise not_found("Order")
+    if order.payment_status not in PAID:
+        raise not_found("Order")
     if order.status != "placed":
         raise ApiError(409, "already_moving", "This order has already moved on.")
     for line in mine:
@@ -154,6 +250,8 @@ def farmer_answer(db: Session, order: models.Order, farmer_id: str, accept: bool
         line.state = "accepted" if accept else "declined"
         if not accept:
             _restore_stock(line, db)
+    if not accept:
+        _refund(db, order, round(sum(l.qty * l.price for l in mine)), "farmer declined")  # noqa: E741
     states = {l.state for l in order.lines}  # noqa: E741
     if states == {"declined"}:
         _set_status(order, "cancelled")
@@ -172,7 +270,12 @@ def staff_set_status(db: Session, order: models.Order, status: str) -> models.Or
             if line.state != "declined":
                 _restore_stock(line, db)
         _set_status(order, "cancelled")
+        if order.payment_status == "pending":
+            order.payment_status = "expired"  # never paid; nothing to refund
+        _refund(db, order, order.paid_amount, "cancelled by staff")
     else:
+        if order.payment_status not in PAID:
+            raise ApiError(409, "unpaid", "This order hasn't been paid yet.")
         if order.status not in ORDER_FLOW or ORDER_FLOW.index(status) != ORDER_FLOW.index(order.status) + 1:
             raise ApiError(409, "bad_transition", f"Can't go from {order.status} to {status}.")
         if order.status == "placed" and any(l.state == "pending" for l in order.lines):  # noqa: E741

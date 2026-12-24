@@ -37,6 +37,18 @@ class Settings(BaseSettings):
 
     timezone: str = "Asia/Kolkata"
 
+    # Razorpay. Online payment is off (checkout answers 503) until the key id and secret are set.
+    # Test keys (rzp_test_...) work before Razorpay activates the account.
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
+    # Stock is held this long for an unpaid order, then released.
+    payment_hold_minutes: int = 30
+
+    # Uploaded photos and documents.
+    upload_dir: str = "./uploads"
+    max_upload_mb: int = 10
+
 
 @lru_cache
 def get_settings() -> Settings:
