@@ -42,10 +42,11 @@ export function SiteFooter() {
       </div>
       <div className="mx-auto flex max-w-[90rem] flex-wrap justify-between gap-4 border-t border-limewash/20 px-4 py-5 text-base sm:px-8">
         <p className="text-limewash/85">{t("preview")}</p>
-        <ul className="flex gap-5">
-          <li><a className="hover:underline" href="#privacy">{t("privacy")}</a></li>
-          <li><a className="hover:underline" href="#terms">{t("terms")}</a></li>
-          <li><a className="hover:underline" href="#refunds">{t("refunds")}</a></li>
+        <ul className="flex flex-wrap gap-x-5">
+          <li><Link className="inline-block py-1.5 hover:underline" href="/policies/terms">{t("terms")}</Link></li>
+          <li><Link className="inline-block py-1.5 hover:underline" href="/policies/privacy">{t("privacy")}</Link></li>
+          <li><Link className="inline-block py-1.5 hover:underline" href="/policies/refunds">{t("refunds")}</Link></li>
+          <li><Link className="inline-block py-1.5 hover:underline" href="/policies/shipping">{t("shipping")}</Link></li>
         </ul>
       </div>
     </footer>

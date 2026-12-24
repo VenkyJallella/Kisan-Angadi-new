@@ -19,7 +19,7 @@ $SSH "set -e; cd $DIR/deploy
   if [ ! -f site-password.caddy ]; then
     PW=\$(tr -dc 'a-km-np-z2-9' </dev/urandom | head -c 16)
     HASH=\$(docker run --rm caddy:2 caddy hash-password --plaintext \"\$PW\")
-    printf 'basic_auth {\n\tkisan %s\n}\n' \"\$HASH\" > site-password.caddy
+    printf 'kisan %s\n' \"\$HASH\" > site-password.caddy
     echo \"kisan \$PW\" > site-password.txt && chmod 600 site-password.txt
     echo \"Site password created: user kisan, password \$PW (also in $DIR/deploy/site-password.txt)\"
   fi

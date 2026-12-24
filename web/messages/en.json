@@ -118,7 +118,8 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "refunds": "Refunds",
-    "preview": "This is a preview build. Farmers, prices and orders shown are sample data."
+    "preview": "This is a preview build. Farmers, prices and orders shown are sample data.",
+    "shipping": "Shipping"
   },
   "shutter": {
     "label": "Kisan Angadi"
@@ -226,7 +227,7 @@
     "costTitle": "What it costs",
     "cost": "Membership needs one share in the company, at [SHARE VALUE]. The company keeps [COMMISSION %] of each sale to run collection centres and delivery. There are no other fees.",
     "helpTitle": "Can't use a smartphone?",
-    "help": "Your village coordinator can register you and list your produce for you. Call [PHONE] and ask for the coordinator near you.",
+    "help": "Your village coordinator can register you and list your produce for you. Call +91 99635 59936 and ask for the coordinator near you.",
     "cta": "Register as a farmer",
     "ctaApp": "Open the farmer app"
   },
@@ -389,7 +390,9 @@
     "sent": "Message sent. We'll reply on the number you gave.",
     "trackTitle": "Track an order",
     "trackBody": "Have an order number? Check where it is.",
-    "trackCta": "Track an order"
+    "trackCta": "Track an order",
+    "office": "Office",
+    "grievance": "Grievance officer"
   },
   "browse": {
     "title": "All produce",
@@ -510,7 +513,7 @@
     "deliverTo": "Going to",
     "items": "What's in it",
     "lineFrom": "from {name}",
-    "contact": "Questions about this order? Call [PHONE] and give the order number."
+    "contact": "Questions about this order? Call +91 99635 59936 and give the order number."
   },
   "farmer": {
     "appName": "Farmer app",
@@ -659,5 +662,9 @@
     "notFoundTitle": "This page isn't here.",
     "notFoundBody": "The link may be old, or the lot may have sold. Try the shelves instead.",
     "home": "Go to the shelves"
+  },
+  "policies": {
+    "others": "Policies",
+    "englishOnly": "These policies are in English."
   }
 }

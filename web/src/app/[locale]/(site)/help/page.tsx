@@ -4,6 +4,12 @@ import { ContactForm } from "./ContactForm";
 
 type QA = { q: string; a: string };
 
+/** Lets a long email address wrap after the @ rather than mid-word. */
+const Email = ({ address }: { address: string }) => {
+  const [user, domain] = address.split("@");
+  return <>{user}@<wbr />{domain}</>;
+};
+
 export async function generateMetadata() {
   const t = await getTranslations("nav");
   return { title: t("help") };
@@ -17,9 +23,9 @@ export default async function HelpPage() {
   const t = await getTranslations("help");
   const faq = t.raw("faq") as QA[];
   const channels = [
-    { label: t("call"), value: "[PHONE]", href: "tel:[PHONE]", tone: "bg-enamel text-limewash" },
+    { label: t("call"), value: "+91 99635 59936", href: "tel:+919963559936", tone: "bg-enamel text-limewash" },
     { label: t("whatsapp"), value: "[WHATSAPP NUMBER]", href: "#whatsapp", tone: "bg-leaf text-limewash" },
-    { label: t("email"), value: "[EMAIL]", href: "mailto:[EMAIL]", tone: "bg-ink text-limewash" },
+    { label: t("email"), value: "kisanangadi8@gmail.com", href: "mailto:kisanangadi8@gmail.com", tone: "bg-ink text-limewash", plain: true },
   ];
 
   return (
@@ -32,12 +38,18 @@ export default async function HelpPage() {
           <li key={ch.label}>
             <a href={ch.href} className={`block p-6 ${ch.tone}`}>
               <span className="sign-light block text-xl">{ch.label}</span>
-              <span className="stencil mt-3 block text-2xl break-words">{ch.value}</span>
+              <span className={`mt-3 block text-xl [overflow-wrap:anywhere] sm:text-2xl ${ch.plain ? "font-bold [font-stretch:112%]" : "stencil"}`}>{ch.plain ? <Email address={ch.value} /> : ch.value}</span>
             </a>
           </li>
         ))}
       </ul>
       <p className="mt-3 text-base text-ink-soft">{t("hours")}</p>
+      <dl className="mt-6 grid max-w-2xl grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 border-t-2 border-ink pt-4 text-lg">
+        <dt className="font-bold">{t("office")}</dt>
+        <dd>[OPERATING ADDRESS]</dd>
+        <dt className="font-bold">{t("grievance")}</dt>
+        <dd className="[overflow-wrap:anywhere]">[GRIEVANCE OFFICER NAME], <Email address="kisanangadi8@gmail.com" /></dd>
+      </dl>
 
       <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-12">
         <section aria-labelledby="faq" className="lg:col-span-7">

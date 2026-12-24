@@ -7,17 +7,28 @@ www.{$DOMAIN} {
 {$DOMAIN} {
 	encode zstd gzip
 
-	# Preview: the whole site sits behind one password while sign-in and payments are mocked.
-	# Delete this import (and the file) to go public.
-	import /etc/caddy/site-password.caddy
-
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 		X-Frame-Options DENY
-		# Keep the preview out of search engines.
+		# Keep the preview out of search engines while it shows sample data.
 		X-Robots-Tag "noindex, nofollow"
+	}
+
+	# Preview: every page is public, but anything that signs in, orders or tracks needs the site password,
+	# because sign-in codes and payments are still mocked. The browser asks for it when such a call is made.
+	# Locking pages instead would pop the prompt on public pages, since Next.js prefetches linked pages.
+	# To go public, delete this matcher and the basic_auth block below.
+	@locked {
+		path /api/*
+		not {
+			method GET HEAD
+			path /api/health /api/v1/crops /api/v1/crops/* /api/v1/listings /api/v1/listings/* /api/v1/farmers /api/v1/farmers/* /api/v1/districts
+		}
+	}
+	basic_auth @locked {
+		import /etc/caddy/site-password.caddy
 	}
 
 	handle_path /api/* {
