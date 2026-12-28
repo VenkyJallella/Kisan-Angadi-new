@@ -55,8 +55,8 @@ The width axis is the brand voice:
 
 | Voice | Utility | Settings | Where |
 |---|---|---|---|
-| Signboard | `.sign` | width 125, weight 800, leading 0.92 | Headlines, wordmark, shutter |
-| Signboard light | `.sign-light` | width 125, weight 500 | Secondary display, link labels |
+| Signboard | `.sign` | width 112.5, weight 750, leading 1 | Headlines, wordmark, shutter |
+| Signboard light | `.sign-light` | width 112.5, weight 500 | Secondary display, link labels |
 | Rate | `.rate` | width 75, weight 700, tabular lining figures | Every price and quantity numeral |
 | Stencil | `.stencil` | width 112, weight 700, caps, +0.06em | Crate and sack markings only |
 | Body | default | width 100, weight 400–600 | Everything else |
