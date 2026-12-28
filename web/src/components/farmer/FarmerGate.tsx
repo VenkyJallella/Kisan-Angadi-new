@@ -64,6 +64,7 @@ export function FarmerGate({ children }: { children: React.ReactNode }) {
 
 function EmailSignIn() {
   const t = useTranslations("farmer.signIn");
+  const n = useTranslations("farmer.nav");
   const r = useTranslations("farmer.register");
   const codesLive = useCodesLive();
   const c = useTranslations("common");
@@ -118,8 +119,9 @@ function EmailSignIn() {
         )}
         {error ? <ErrorNote id="signin-error">{error}</ErrorNote> : null}
         {step === 0 ? (
-          <p className="mt-6 text-farm">
-            <Link href="/farmer/register" className="font-semibold underline underline-offset-4">{t("register")}</Link>
+          <p className="mt-6 flex flex-col items-start gap-1 text-farm">
+            <Link href="/farmer/register" className="inline-flex min-h-12 items-center font-semibold underline underline-offset-4">{t("register")}</Link>
+            <Link href="/" className="inline-flex min-h-12 items-center font-semibold text-ink-soft underline underline-offset-4">{n("shop")}</Link>
           </p>
         ) : null}
       </WizardFrame>

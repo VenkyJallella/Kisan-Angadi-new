@@ -125,9 +125,12 @@ export function FarmerHome() {
         )}
       </section>
 
-      <p className="mt-10 text-center lg:text-left">
+      <div className="mt-10 grid gap-3 sm:flex sm:items-center sm:gap-6">
+        <Link href="/" className="flex h-14 items-center justify-center border-2 border-ink bg-white px-5 text-farm font-bold lg:hidden">
+          {f("nav.shop")}
+        </Link>
         <button type="button" onClick={() => signOut()} className="h-12 px-3 text-farm font-semibold underline underline-offset-4 lg:px-0">{s("signOut")}</button>
-      </p>
+      </div>
     </div>
   );
 }

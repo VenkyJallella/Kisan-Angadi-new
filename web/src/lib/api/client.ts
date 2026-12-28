@@ -233,6 +233,8 @@ export interface CheckoutDetails {
   phone: string;
   delivery: "doorstep";
   address: string;
+  /** Optional: the receipt is emailed here once paid. */
+  email?: string;
 }
 
 /** What Razorpay Checkout needs for an order. */
@@ -273,7 +275,8 @@ function rememberedPhone(id: string): string | undefined {
  * held for 30 minutes while the buyer pays. */
 export async function placeOrder(lines: CartLine[], details: CheckoutDetails): Promise<CheckoutStart> {
   if (!lines.length) throw new ValidationError("empty");
-  const start = await write<CheckoutStart>("/orders", "POST", { ...details, lines });
+  const email = details.email?.trim().toLowerCase() || undefined;
+  const start = await write<CheckoutStart>("/orders", "POST", { ...details, email, lines });
   rememberOrder(start.order.id, details.phone);
   return start;
 }

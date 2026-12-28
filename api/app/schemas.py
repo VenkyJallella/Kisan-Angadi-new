@@ -219,6 +219,7 @@ class OrderOut(Model):
     placed_at: datetime
     buyer_name: str
     buyer_phone: str
+    buyer_email: str | None = None
     deliver_to: str
     delivery: Literal["doorstep", "pickup"]
     payment: PaymentMethod
@@ -281,7 +282,7 @@ def _history(o: models.Order) -> list[OrderEventOut]:
 
 def order_out(o: models.Order) -> OrderOut:
     return OrderOut(
-        id=o.id, placed_at=o.placed_at, buyer_name=o.buyer_name, buyer_phone=o.buyer_phone,
+        id=o.id, placed_at=o.placed_at, buyer_name=o.buyer_name, buyer_phone=o.buyer_phone, buyer_email=o.buyer_email,
         deliver_to=o.deliver_to, delivery=o.delivery, payment=o.payment, payment_status=o.payment_status,
         paid_amount=o.paid_amount, refunded=o.refunded, refund_due=o.refund_due, lines=_lines(o), status=o.status,
         history=_history(o), delivery_fee=delivery_due(o), total=order_total(o), sample=o.sample,
@@ -306,6 +307,7 @@ class CheckoutIn(Model):
     lines: Annotated[list[CartLineIn], Field(min_length=1, max_length=50)]
     name: Text
     phone: Phone
+    email: Email | None = None  # the receipt goes here once paid
     delivery: Literal["doorstep"] = "doorstep"  # anywhere in India; no pickup
     address: Annotated[str, Field(min_length=1, max_length=500)]
 

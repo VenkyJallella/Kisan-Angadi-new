@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Anek_Latin, Anek_Kannada, Anek_Devanagari, Anek_Telugu } from "next/font/google";
 import { locale as rootLocale } from "next/root-params";
 import { notFound } from "next/navigation";
@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import "../globals.css";
 
 const anekLatin = Anek_Latin({ variable: "--font-anek-latin", subsets: ["latin"], axes: ["wdth"] });
@@ -24,8 +25,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: `${c("brand")} | ${t("title")}`, template: `%s | ${c("brand")}` },
     description: t("lede"),
+    applicationName: c("brand"),
+    appleWebApp: { capable: true, title: c("brand"), statusBarStyle: "default" },
+    icons: { apple: "/icons/apple-touch-icon.png" },
   };
 }
+
+export const viewport: Viewport = { themeColor: "#1a532b" };
 
 export default async function RootLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = await rootLocale();
@@ -48,6 +54,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
         <NextIntlClientProvider>
           <CartProvider>
             <OfflineBanner />
+            <ServiceWorker />
             {children}
           </CartProvider>
         </NextIntlClientProvider>

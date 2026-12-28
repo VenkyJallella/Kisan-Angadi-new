@@ -196,13 +196,28 @@ def test_paid_order_emails_farmer_and_company(client, rzp, monkeypatch):
 
     sent: list[tuple[str, str]] = []
     monkeypatch.setattr(mailer, "send_notice", lambda to, subject, body: sent.append((to, subject)))
-    paid_order(client, rzp, ("ragi-gubbi", 10))
+    r = client.post("/v1/orders", json={**BUYER, "email": "Kavya@Example.com",
+                                        "lines": [{"listingId": "ragi-gubbi", "qty": 10}]})
+    oid = r.json()["order"]["id"]
+    client.post(f"/v1/orders/{oid}/payment", json=rzp.pay(r.json()["razorpayOrderId"]))
     import time
 
     for _ in range(50):
-        if len(sent) >= 2:
+        if len(sent) >= 3:
             break
         time.sleep(0.02)
     to = sorted(t for t, _ in sent)
-    assert to == ["lakshmamma@example.com", "staff@example.com"]
+    assert to == ["kavya@example.com", "lakshmamma@example.com", "staff@example.com"]
     assert all("KA-" in s for _, s in sent)
+
+
+def test_receipt_lists_lines_delivery_and_payment(client, rzp):
+    from app.db import SessionLocal
+    from app.models import Order
+    from app.services import receipt_text
+
+    oid = paid_order(client, rzp, ("ragi-gubbi", 10))
+    with SessionLocal() as db:
+        text = receipt_text(db.get(Order, oid))
+    assert oid in text and "10 kg x Rs 38 = Rs 380" in text
+    assert "Total paid: Rs 380" in text and "Razorpay ref pay_" in text and "not a tax invoice" in text

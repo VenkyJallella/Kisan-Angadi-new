@@ -112,6 +112,8 @@ export interface Order {
   placedAt: string; // ISO datetime
   buyerName: string;
   buyerPhone: string;
+  /** Where the receipt was emailed, if the buyer gave one. */
+  buyerEmail?: string | null;
   deliverTo: string;
   delivery: "doorstep" | "pickup";
   payment: "online" | "upi" | "card" | "netbanking" | "wallet" | "emi" | "cod";

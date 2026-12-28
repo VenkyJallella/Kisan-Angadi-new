@@ -18,10 +18,11 @@ export default async function FarmerLayout({ children }: LayoutProps<"/[locale]/
     <div className="min-h-dvh bg-limewash text-farm">
       <header className="sticky top-0 z-30 bg-enamel text-limewash">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 pl-4 sm:px-6">
-          <Link href="/farmer" className="flex shrink-0 flex-col py-2 leading-tight sm:flex-row sm:items-baseline sm:gap-2 sm:py-3">
-            <span className="sign text-lg whitespace-nowrap text-turmeric">{c("brand")}</span>
-            <span className="text-base whitespace-nowrap text-limewash/85">{t("appName")}</span>
-          </Link>
+          {/* The brand goes back to the shop (as everywhere on the site); the app name to the farmer home. */}
+          <div className="flex shrink-0 flex-col py-2 leading-tight sm:flex-row sm:items-baseline sm:gap-2 sm:py-3">
+            <Link href="/" className="sign text-lg whitespace-nowrap text-turmeric hover:underline">{c("brand")}</Link>
+            <Link href="/farmer" className="text-base whitespace-nowrap text-limewash/85 hover:underline">{t("appName")}</Link>
+          </div>
           <LangSwitch className="[&_a]:px-1.5 sm:[&_a]:px-2.5" />
         </div>
       </header>

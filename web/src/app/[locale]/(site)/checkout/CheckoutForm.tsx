@@ -24,7 +24,7 @@ export function CheckoutForm({ all }: { all: ListingWithFarmer[] }) {
   const qty = useQtyLabel();
   const { lines, clear } = useCart();
   const { resolved, delivery, total, hasErrors } = useResolvedCart(all);
-  const [v, setV] = useState<CheckoutDetails>({ name: "", phone: "", delivery: "doorstep", address: "" });
+  const [v, setV] = useState<CheckoutDetails>({ name: "", phone: "", email: "", delivery: "doorstep", address: "" });
   const [err, setErr] = useState<Record<string, string>>({});
   const [state, setState] = useState<
     "idle" | "placing" | "paying" | "unpaid" | "payFailed" | "unverified" | "refunded" | "failed" | "offline" | "changed" | "down" | "paymentsOff"
@@ -39,7 +39,10 @@ export function CheckoutForm({ all }: { all: ListingWithFarmer[] }) {
   if (placed) {
     return (
       <div className="mt-8 max-w-3xl">
-        <SuccessPanel title={t("successTitle")} body={t("successBody", { id: placed.id, total: formatRupees(placed.paidAmount, locale) })}>
+        <SuccessPanel
+          title={t("successTitle")}
+          body={`${t("successBody", { id: placed.id, total: formatRupees(placed.paidAmount, locale) })}${placed.buyerEmail ? ` ${t("receiptSent", { email: placed.buyerEmail })}` : ""}`}
+        >
           <Link href={`/orders/track?id=${placed.id}`} className="grid h-14 place-items-center bg-turmeric px-6 text-lg font-bold text-ink">{t("track")}</Link>
           <Link href="/browse" className="grid h-14 place-items-center border-2 border-ink px-6 text-lg font-bold">{t("keepShopping")}</Link>
         </SuccessPanel>
@@ -94,6 +97,7 @@ export function CheckoutForm({ all }: { all: ListingWithFarmer[] }) {
     const errs: Record<string, string> = {};
     if (!v.name.trim()) errs.name = t("required");
     if (!PHONE_RE.test(v.phone)) errs.phone = t("phoneInvalid");
+    if (v.email?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) errs.email = t("emailInvalid");
     if (!v.address.trim()) errs.address = t("required");
     setErr(errs);
     const first = Object.keys(errs)[0];
@@ -157,6 +161,9 @@ export function CheckoutForm({ all }: { all: ListingWithFarmer[] }) {
           </Field>
           <Field id="co-phone" label={t("phone")} error={err.phone}>
             <TextInput id="co-phone" type="tel" inputMode="numeric" maxLength={10} autoComplete="tel-national" value={v.phone} invalid={!!err.phone} aria-describedby={describedBy("co-phone", { error: !!err.phone })} onChange={(e) => setV({ ...v, phone: e.target.value })} />
+          </Field>
+          <Field id="co-email" label={t("email")} hint={t("emailHint")} error={err.email}>
+            <TextInput id="co-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} value={v.email ?? ""} invalid={!!err.email} aria-describedby={describedBy("co-email", { hint: true, error: !!err.email })} onChange={(e) => setV({ ...v, email: e.target.value })} />
           </Field>
         </fieldset>
 

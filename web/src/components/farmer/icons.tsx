@@ -13,6 +13,9 @@ export const IconPlus = () => (
 export const IconRupee = () => (
   <svg {...base}><path d="M8 5h13M8 10h13M8 5c8 0 8 10 0 10h-1l11 9" /></svg>
 );
+export const IconShop = () => (
+  <svg {...base}><path d="M4 11l2-6h16l2 6M4 11h20M5 11v13h18V11" /><path d="M11 24v-7h6v7" /></svg>
+);
 export const IconBack = () => (
   <svg {...base}><path d="M17 5l-9 9 9 9" /></svg>
 );

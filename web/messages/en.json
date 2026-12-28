@@ -510,7 +510,11 @@
     "paymentsOff": "Online payment isn't available right now. Please try again later.",
     "refundedTitle": "Payment refunded",
     "refundedBody": "The payment for order {id} couldn't be used: it arrived after the 30-minute hold ended, or didn't match the order total. We've refunded it in full. Banks take 5–7 working days to show it. Please order again.",
-    "orderAgain": "Order again"
+    "orderAgain": "Order again",
+    "email": "Email (for your receipt)",
+    "emailHint": "Optional. We email a receipt once you've paid.",
+    "emailInvalid": "Enter an email like name@gmail.com, or leave it empty.",
+    "receiptSent": "A receipt is on its way to {email}."
   },
   "track": {
     "title": "Track an order",
@@ -535,10 +539,11 @@
       "home": "Home",
       "produce": "My produce",
       "add": "Add produce",
-      "orders": "Orders and money"
+      "orders": "Orders and money",
+      "shop": "Back to the shop"
     },
     "home": {
-      "greeting": "Namaskara, {name}",
+      "greeting": "Welcome, {name}",
       "todo": "Needs your answer today",
       "todoNone": "Nothing waiting. New orders will show here.",
       "accept": "Accept",

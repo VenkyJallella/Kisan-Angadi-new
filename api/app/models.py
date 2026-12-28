@@ -82,6 +82,7 @@ class Order(Base):
     placed_at: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)
     buyer_name: Mapped[str] = mapped_column(String(120))
     buyer_phone: Mapped[str] = mapped_column(String(15))
+    buyer_email: Mapped[str | None] = mapped_column(String(254))  # for the emailed receipt; optional
     deliver_to: Mapped[str] = mapped_column(Text)
     delivery: Mapped[str] = mapped_column(String(10))
     payment: Mapped[str] = mapped_column(String(10))

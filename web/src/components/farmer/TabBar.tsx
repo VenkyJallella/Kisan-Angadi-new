@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { IconHome, IconPlus, IconRupee, IconSack } from "./icons";
+import { IconHome, IconPlus, IconRupee, IconSack, IconShop } from "./icons";
 
 const tabs = [
   ["home", "/farmer", IconHome],
@@ -46,6 +46,12 @@ export function TabBar() {
             </li>
           );
         })}
+        <li className="hidden lg:order-last lg:mt-8 lg:block">
+          <Link href="/" className="flex min-h-14 items-center gap-3 border-t border-rule px-4 pt-2 text-farm font-semibold text-ink-soft hover:text-ink">
+            <IconShop />
+            <span>{t("shop")}</span>
+          </Link>
+        </li>
       </ul>
     </nav>
   );

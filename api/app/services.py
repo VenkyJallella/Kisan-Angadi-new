@@ -3,7 +3,7 @@
 import logging
 import secrets
 import threading
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
@@ -96,8 +96,8 @@ def place_order(db: Session, data: CheckoutIn) -> models.Order:
     t = now()
     order = models.Order(
         id=new_id(db, models.Order, "KA-"), placed_at=t, buyer_name=data.name, buyer_phone=data.phone,
-        deliver_to=data.address.strip(), delivery=data.delivery, payment="online", status="placed",
-        payment_status="pending",
+        buyer_email=data.email, deliver_to=data.address.strip(), delivery=data.delivery, payment="online",
+        status="placed", payment_status="pending",
     )
     seen: set[str] = set()
     taken: list[tuple[models.Listing, float]] = []
@@ -196,6 +196,53 @@ def _record_payment(db: Session, order: models.Order, payment: dict) -> models.O
     return order
 
 
+def _rs(n: float) -> str:
+    """Indian grouping: 1,23,456."""
+    s = f"{round(n):d}"
+    head, tail = s[:-3], s[-3:]
+    while len(head) > 2:
+        tail = f"{head[-2:]},{tail}"
+        head = head[:-2]
+    return f"Rs {head + ',' if head else ''}{tail}"
+
+
+def receipt_text(order: models.Order) -> str:
+    """The buyer's receipt for a paid order: what, from whom, delivery, total paid and the payment reference."""
+    rows = [
+        f"  {line.crop_name} from {line.farmer_name}: {line.qty:g} {line.unit} x {_rs(line.price)}"
+        f" = {_rs(line.qty * line.price)}"
+        for line in order.lines
+    ]
+    produce = sum(line.qty * line.price for line in order.lines)
+    placed = order.placed_at if order.placed_at.tzinfo else order.placed_at.replace(tzinfo=UTC)
+    paid_on = placed.astimezone(timezone(timedelta(hours=5, minutes=30))).strftime("%d %b %Y, %I:%M %p IST")
+    return "\n".join([
+        f"Hello {order.buyer_name},",
+        "",
+        f"Thank you. We received your payment for order {order.id}.",
+        "",
+        f"Order: {order.id}",
+        f"Placed: {paid_on}",
+        "",
+        *rows,
+        f"  Produce: {_rs(produce)}",
+        f"  Delivery: {_rs(order.delivery_fee)}",
+        f"  Total paid: {_rs(order.paid_amount)} ({order.payment.upper()}, Razorpay ref {order.rzp_payment_id})",
+        "",
+        f"Deliver to: {order.deliver_to}",
+        f"Phone: {order.buyer_phone}",
+        "",
+        "Each farmer accepts the order first. If a farmer declines, that part is refunded to your account",
+        "automatically (banks take 5-7 working days).",
+        "",
+        f"Track your order: https://kisanangadi.in/en/orders/track?id={order.id}",
+        "Questions: +91 99635 59936, WhatsApp +91 99599 56335, kisanangadi8@gmail.com",
+        "",
+        "This is a payment receipt, not a tax invoice.",
+        "CIN U01611AP2026PTC127231",
+    ])
+
+
 def notify_paid(db: Session, order: models.Order) -> None:
     """Emails each farmer in a newly paid order, and the company inbox. Sent in the background."""
     s = get_settings()
@@ -208,7 +255,7 @@ def notify_paid(db: Session, order: models.Order) -> None:
         if farmer and farmer.email:
             what = ", ".join(f"{line.qty:g} {line.unit} {line.crop_name}" for line in lines)
             notes.append((farmer.email, f"New order {order.id}: {what}",
-                          f"Namaskara {farmer.name},\n\nA buyer has paid for {what} (order {order.id}).\n"
+                          f"Hello {farmer.name},\n\nA buyer has paid for {what} (order {order.id}).\n"
                           "Please open the farmer app and accept or decline it today: https://kisanangadi.in/farmer"))
     if s.seed_staff_email:
         lines_text = "\n".join(
@@ -219,6 +266,8 @@ def notify_paid(db: Session, order: models.Order) -> None:
                       f"{lines_text}\n\nBuyer: {order.buyer_name}, {order.buyer_phone}\n"
                       f"Deliver to: {order.deliver_to}\n\n"
                       "https://kisanangadi.in/admin/orders"))
+    if order.buyer_email:
+        notes.append((order.buyer_email, f"Your Kisan Angadi receipt: order {order.id}", receipt_text(order)))
     for to, subject, body in notes:
         threading.Thread(target=mailer.send_notice, args=(to, subject, body), daemon=True).start()
 
