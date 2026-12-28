@@ -18,6 +18,7 @@ export default async function Home() {
   const locale = await getLocale();
   const t = await getTranslations("home");
   const c = await getTranslations("common");
+  const f = await getTranslations("farmer.signIn");
   const items = await getListings();
   const shelves = chunk(items.slice(0, 8), 4);
   const buySteps = t.raw("buySteps") as Step[];
@@ -118,9 +119,14 @@ export default async function Home() {
                 </li>
               ))}
             </ol>
-            <Link href="/farmer/register" className="mt-8 inline-grid h-14 place-items-center bg-ink px-6 text-lg font-bold text-limewash">
-              {t("sellCta")}
-            </Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/farmer/register" className="grid min-h-14 place-items-center bg-ink px-6 text-lg font-bold text-limewash">
+                {t("sellCta")}
+              </Link>
+              <Link href="/farmer/sign-in" className="grid min-h-14 place-items-center border-2 border-ink px-6 text-lg font-bold hover:bg-ink hover:text-limewash">
+                {f("signIn")}
+              </Link>
+            </div>
           </div>
         </section>
 
@@ -155,9 +161,14 @@ export default async function Home() {
             <h2 id="strip" className="sign text-2xl sm:text-3xl">{t("stripTitle")}</h2>
             <p className="measure mt-3 text-lg">{t("stripBody")}</p>
           </div>
-          <Link href="/farmer/register" className="grid h-14 place-items-center bg-ink px-6 text-lg font-bold text-limewash">
-            {t("sellCta")}
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/farmer/register" className="grid min-h-14 place-items-center bg-ink px-6 text-lg font-bold text-limewash">
+              {t("sellCta")}
+            </Link>
+            <Link href="/farmer/sign-in" className="grid min-h-14 place-items-center border-2 border-ink px-6 text-lg font-bold hover:bg-ink hover:text-limewash">
+              {f("signIn")}
+            </Link>
+          </div>
         </div>
       </section>
     </>

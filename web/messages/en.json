@@ -702,7 +702,12 @@
       "pendingBody": "Application {id}. Staff will call you on the mobile number you gave.",
       "register": "Register as a farmer",
       "otherNumber": "Use another email",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "startTitle": "Sell from your phone",
+      "signIn": "Sign in",
+      "haveAccount": "Already registered?",
+      "newHere": "New here?",
+      "newHereBody": "Give your name, village and crops. Company staff check your documents, then you can sell."
     }
   },
   "errors": {

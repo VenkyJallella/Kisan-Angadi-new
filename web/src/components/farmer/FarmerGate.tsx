@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { fetchMe, sendOtp, signOut, useCodesLive, verifyOtp } from "@/lib/api/client";
 import { useSession } from "@/lib/api/session";
 import { useResource } from "@/lib/api/store";
@@ -29,9 +29,11 @@ export function FarmerGate({ children }: { children: React.ReactNode }) {
   const t = useTranslations("farmer.signIn");
   const c = useTranslations("common");
   const errorText = useErrorText();
+  const path = usePathname();
 
   if (!hydrated || (session && me.loading)) return <div className="h-[60vh]" aria-busy="true" />;
-  if (!session) return <EmailSignIn />;
+  // The app's front door offers both ways in; deeper links go straight to sign-in and then open.
+  if (!session) return path === "/farmer" ? <FarmerStart /> : <EmailSignIn />;
   if (me.error || !me.data) {
     return (
       <div className="px-4 py-10">
@@ -60,6 +62,42 @@ export function FarmerGate({ children }: { children: React.ReactNode }) {
     );
   }
   return <FarmerContext value={me.data.farmer}>{children}</FarmerContext>;
+}
+
+/** First screen of the farmer app when signed out: sign in, or register. */
+function FarmerStart() {
+  const t = useTranslations("farmer.signIn");
+  const n = useTranslations("farmer.nav");
+  return (
+    <div className="mx-auto w-full max-w-xl px-4 pt-8 pb-10 sm:px-0">
+      <h1 className="text-2xl leading-tight font-bold [font-stretch:105%] sm:text-3xl">{t("startTitle")}</h1>
+      <div className="mt-6 divide-y divide-rule border border-rule bg-white">
+        <section aria-labelledby="start-signin" className="p-4 sm:p-6">
+          <h2 id="start-signin" className="text-xl font-bold">{t("haveAccount")}</h2>
+          <p className="mt-1 text-farm text-ink-soft">{t("help")}</p>
+          <Link href="/farmer/sign-in" className="mt-4 grid min-h-14 place-items-center bg-turmeric px-4 py-2 text-center text-xl font-bold text-ink">{t("signIn")}</Link>
+        </section>
+        <section aria-labelledby="start-register" className="p-4 sm:p-6">
+          <h2 id="start-register" className="text-xl font-bold">{t("newHere")}</h2>
+          <p className="mt-1 text-farm text-ink-soft">{t("newHereBody")}</p>
+          <Link href="/farmer/register" className="mt-4 grid min-h-14 place-items-center border-2 border-ink px-4 py-2 text-center text-xl font-bold hover:bg-ink hover:text-limewash">{t("register")}</Link>
+        </section>
+      </div>
+      <Link href="/" className="mt-6 inline-flex min-h-12 items-center text-farm font-semibold text-ink-soft underline underline-offset-4">{n("shop")}</Link>
+    </div>
+  );
+}
+
+/** /farmer/sign-in: the email sign-in, then on to the farmer home. */
+export function FarmerSignIn() {
+  const hydrated = useHydrated();
+  const session = useSession();
+  const router = useRouter();
+  useEffect(() => {
+    if (hydrated && session) router.replace("/farmer");
+  }, [hydrated, session, router]);
+  if (!hydrated || session) return <div className="h-[60vh]" aria-busy="true" />;
+  return <EmailSignIn />;
 }
 
 function EmailSignIn() {
