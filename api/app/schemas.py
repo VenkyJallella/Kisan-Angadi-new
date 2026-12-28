@@ -115,6 +115,7 @@ class PublicSettingsOut(Model):
     commission_percent: float
     payout_days: int
     payment_hold_minutes: int
+    delivery_min_fee: int = 40
     codes_live: bool = False  # sign-in codes are emailed (otherwise the development code works)
 
 
@@ -134,6 +135,7 @@ class ListingOut(Model):
     photos: int
     photo_ids: list[str] = []
     photo_credit: str | None = None
+    delivery_rate: int = 0
     status: ListingStatus
     natural: bool
     sample: bool
@@ -167,7 +169,7 @@ def listing_out(l: models.Listing) -> ListingOut:  # noqa: E741
         id=l.id, crop=Localized(**l.crop.name), crop_key=l.crop_key, variety=l.variety,
         category=l.crop.category, farmer_id=l.farmer_id, quantity=l.quantity, unit=l.unit,
         price=l.price, min_order=l.min_order, harvested_on=l.harvested_on, photo_hint=l.photo_hint,
-        photos=l.photos, photo_ids=l.photo_ids or [], photo_credit=l.photo_credit,
+        photos=l.photos, photo_ids=l.photo_ids or [], photo_credit=l.photo_credit, delivery_rate=l.delivery_rate or 0,
         status=l.status, natural=l.natural, sample=l.sample,
         farmer=farmer_out(l.farmer),
     )
@@ -227,7 +229,8 @@ class OrderOut(Model):
     lines: list[OrderLineOut]
     status: OrderStatus
     history: list[OrderEventOut]
-    total: int
+    delivery_fee: int = 0
+    total: int  # produce plus delivery
     sample: bool
 
 
@@ -242,13 +245,23 @@ class OrderTrackOut(Model):
     refunded: int
     history: list[OrderEventOut]
     lines: list[OrderLineOut]
-    total: int
+    delivery_fee: int = 0
+    total: int  # produce plus delivery
     deliver_to: str | None = None
     sample: bool
 
 
-def order_total(o: models.Order) -> int:
+def produce_total(o: models.Order) -> int:
     return round(sum(l.qty * l.price for l in o.lines if l.state != "declined"))  # noqa: E741
+
+
+def delivery_due(o: models.Order) -> int:
+    """The delivery fee, unless every line was declined (then it is refunded too)."""
+    return o.delivery_fee if any(l.state != "declined" for l in o.lines) else 0  # noqa: E741
+
+
+def order_total(o: models.Order) -> int:
+    return produce_total(o) + delivery_due(o)
 
 
 def _lines(o: models.Order) -> list[OrderLineOut]:
@@ -271,7 +284,7 @@ def order_out(o: models.Order) -> OrderOut:
         id=o.id, placed_at=o.placed_at, buyer_name=o.buyer_name, buyer_phone=o.buyer_phone,
         deliver_to=o.deliver_to, delivery=o.delivery, payment=o.payment, payment_status=o.payment_status,
         paid_amount=o.paid_amount, refunded=o.refunded, refund_due=o.refund_due, lines=_lines(o), status=o.status,
-        history=_history(o), total=order_total(o), sample=o.sample,
+        history=_history(o), delivery_fee=delivery_due(o), total=order_total(o), sample=o.sample,
     )
 
 
@@ -279,8 +292,8 @@ def order_track_out(o: models.Order, show_address: bool) -> OrderTrackOut:
     return OrderTrackOut(
         id=o.id, placed_at=o.placed_at, delivery=o.delivery, status=o.status, payment_status=o.payment_status,
         refunded=o.refunded, history=_history(o),
-        lines=_lines(o), total=order_total(o), deliver_to=o.deliver_to if show_address else None,
-        sample=o.sample,
+        lines=_lines(o), delivery_fee=delivery_due(o), total=order_total(o),
+        deliver_to=o.deliver_to if show_address else None, sample=o.sample,
     )
 
 
@@ -293,7 +306,7 @@ class CheckoutIn(Model):
     lines: Annotated[list[CartLineIn], Field(min_length=1, max_length=50)]
     name: Text
     phone: Phone
-    delivery: Literal["doorstep", "pickup"]
+    delivery: Literal["doorstep"] = "doorstep"  # anywhere in India; no pickup
     address: Annotated[str, Field(min_length=1, max_length=500)]
 
 
@@ -509,6 +522,7 @@ class StaffListingIn(Model):
     natural: bool = False
     photo_ids: Annotated[list[str], Field(max_length=5)] = []
     photo_credit: Annotated[str, Field(max_length=300)] | None = None
+    delivery_rate: Annotated[int, Field(ge=0, le=1_000_000)] = 0
 
 
 class StaffListingPatch(Model):
@@ -523,6 +537,7 @@ class StaffListingPatch(Model):
     natural: bool | None = None
     photo_ids: Annotated[list[str], Field(max_length=5)] | None = None
     photo_credit: Annotated[str, Field(max_length=300)] | None = None
+    delivery_rate: Annotated[int, Field(ge=0, le=1_000_000)] | None = None
     status: Literal["live", "paused", "sold_out"] | None = None
 
 

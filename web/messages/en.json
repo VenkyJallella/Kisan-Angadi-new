@@ -94,7 +94,8 @@
     },
     "apiDown": "The service isn't responding. Try again in a minute.",
     "illustrative": "Illustrative photo",
-    "illustrativeLong": "Illustrative photo, not from this lot. {credit}"
+    "illustrativeLong": "Illustrative photo, not from this lot. {credit}",
+    "deliveryCharge": "Delivery"
   },
   "nav": {
     "main": "Main",
@@ -143,8 +144,8 @@
         "body": "Add lots from one farmer or several. The price is the farmer's own, per kg or per piece."
       },
       {
-        "title": "Collect or get delivery",
-        "body": "Pick up at a collection centre or have it delivered. Track every step."
+        "title": "Delivered to your door",
+        "body": "We deliver anywhere in India. Delivery depends on weight and item, from ₹40 an order. Track every step."
       }
     ],
     "sellTitle": "How selling works",
@@ -355,12 +356,12 @@
     "call": "Call",
     "whatsapp": "WhatsApp",
     "email": "Email",
-    "hours": "Monday to Saturday, [OFFICE HOURS]",
+    "hours": "Monday to Saturday, 9 am to 6 pm",
     "faqTitle": "Common questions",
     "faq": [
       {
         "q": "Where does my order come from?",
-        "a": "Every product page shows the farmer, their village and the harvest date. Your order is packed at the collection centre nearest that farmer."
+        "a": "Every product page shows the farmer, their village and the harvest date. Your order is packed near that farmer and sent to your address."
       },
       {
         "q": "Can I return produce?",
@@ -448,10 +449,11 @@
     "belowMin": "The minimum order is {qty}.",
     "aboveStock": "Only {qty} available.",
     "more": "More from {name}",
-    "pickup": "Packed at the {district} collection centre",
     "notFound": "This lot isn't on the shelves any more.",
     "notFoundBody": "It may have sold out or been taken down by the farmer.",
-    "photoOf": "Photo {n} of {total}"
+    "photoOf": "Photo {n} of {total}",
+    "deliveryRate": "Delivery anywhere in India: ₹{rate} {per}, at least ₹{min} an order.",
+    "deliveryMin": "Delivery anywhere in India from ₹{min} an order."
   },
   "farmerShop": {
     "since": "Member since {year}",
@@ -467,7 +469,6 @@
     "remove": "Remove",
     "subtotal": "Produce",
     "delivery": "Delivery",
-    "deliveryAtCheckout": "Worked out at checkout",
     "total": "Total",
     "checkout": "Go to checkout",
     "emptyTitle": "Your cart is empty.",
@@ -482,11 +483,8 @@
     "name": "Full name",
     "phone": "Mobile number",
     "deliveryTitle": "How you'll receive it",
-    "doorstep": "Deliver to my address",
-    "pickup": "I'll collect from a collection centre",
-    "pickupFee": "Free",
+    "doorstep": "We deliver anywhere in India. Delivery for this order: ₹{fee}, worked out from each item's weight.",
     "address": "Delivery address",
-    "centre": "Collection centre",
     "paymentTitle": "Payment",
     "placing": "Opening payment…",
     "summary": "Order summary",
@@ -500,7 +498,6 @@
     "fixCart": "Some items in your cart need a change before you can check out.",
     "backToCart": "Back to cart",
     "changed": "Stock or prices changed while you were shopping. Check your cart and try again.",
-    "noFee": "No extra charge",
     "payWith": "You pay securely with Razorpay: UPI, debit or credit card, netbanking or wallet.",
     "payNow": "Pay ₹{total}",
     "payNote": "The farmers get your order once it's paid. If a farmer can't supply, that part is refunded.",

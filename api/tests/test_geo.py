@@ -43,4 +43,6 @@ def test_farmers_get_located_from_their_village(client, monkeypatch):
 
 def test_public_settings(client):
     s = client.get("/v1/settings").json()
-    assert s == {"commissionPercent": 0.0, "payoutDays": 3, "paymentHoldMinutes": 30, "codesLive": False}
+    assert s == {
+        "commissionPercent": 0.0, "payoutDays": 3, "paymentHoldMinutes": 30, "deliveryMinFee": 0, "codesLive": False,
+    }

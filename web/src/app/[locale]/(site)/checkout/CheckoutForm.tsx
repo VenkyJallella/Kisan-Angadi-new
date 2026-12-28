@@ -10,12 +10,12 @@ import { invalidate } from "@/lib/api/store";
 import type { ListingWithFarmer, Order } from "@/lib/types";
 import { useCart } from "@/components/cart/CartProvider";
 import { useResolvedCart } from "../cart/CartView";
-import { Choice, Field, PHONE_RE, Select, TextArea, TextInput, describedBy } from "@/components/form";
+import { Field, PHONE_RE, TextArea, TextInput, describedBy } from "@/components/form";
 import { EmptyState, ErrorNote, ShelfSkeleton, SuccessPanel } from "@/components/states";
 import { useHydrated } from "@/lib/api/useHydrated";
 import { useQtyLabel } from "@/components/Qty";
 
-export function CheckoutForm({ all, centres }: { all: ListingWithFarmer[]; centres: string[] }) {
+export function CheckoutForm({ all }: { all: ListingWithFarmer[] }) {
   const t = useTranslations("checkout");
   const cartT = useTranslations("cart");
   const c = useTranslations("common");
@@ -23,9 +23,8 @@ export function CheckoutForm({ all, centres }: { all: ListingWithFarmer[]; centr
   const hydrated = useHydrated();
   const qty = useQtyLabel();
   const { lines, clear } = useCart();
-  const { resolved, subtotal, hasErrors } = useResolvedCart(all);
+  const { resolved, delivery, total, hasErrors } = useResolvedCart(all);
   const [v, setV] = useState<CheckoutDetails>({ name: "", phone: "", delivery: "doorstep", address: "" });
-  const [centre, setCentre] = useState(centres[0] ?? "");
   const [err, setErr] = useState<Record<string, string>>({});
   const [state, setState] = useState<
     "idle" | "placing" | "paying" | "unpaid" | "payFailed" | "unverified" | "failed" | "offline" | "changed" | "down" | "paymentsOff"
@@ -83,14 +82,14 @@ export function CheckoutForm({ all, centres }: { all: ListingWithFarmer[]; centr
     const errs: Record<string, string> = {};
     if (!v.name.trim()) errs.name = t("required");
     if (!PHONE_RE.test(v.phone)) errs.phone = t("phoneInvalid");
-    if (v.delivery === "doorstep" && !v.address.trim()) errs.address = t("required");
+    if (!v.address.trim()) errs.address = t("required");
     setErr(errs);
     const first = Object.keys(errs)[0];
     if (first) return document.getElementById(`co-${first}`)?.focus();
     setState("placing");
     let start: CheckoutStart;
     try {
-      start = await placeOrder(lines, { ...v, address: v.delivery === "pickup" ? centre : v.address });
+      start = await placeOrder(lines, v);
     } catch (x) {
       if (x instanceof ApiError && x.status === 409) {
         invalidate("listings");
@@ -146,24 +145,11 @@ export function CheckoutForm({ all, centres }: { all: ListingWithFarmer[]; centr
 
         <fieldset className="space-y-3">
           <H n={2}>{t("deliveryTitle")}</H>
-          <Choice name="delivery" value="doorstep" checked={v.delivery === "doorstep"} onChange={() => setV({ ...v, delivery: "doorstep" })}>
-            <span className="flex flex-wrap justify-between gap-2"><span>{t("doorstep")}</span><span className="font-semibold">{t("noFee")}</span></span>
-          </Choice>
-          <Choice name="delivery" value="pickup" checked={v.delivery === "pickup"} onChange={() => setV({ ...v, delivery: "pickup" })}>
-            <span className="flex flex-wrap justify-between gap-2"><span>{t("pickup")}</span><span className="font-semibold">{t("pickupFee")}</span></span>
-          </Choice>
+          <p className="measure text-lg">{t("doorstep", { fee: formatRupees(delivery, locale) })}</p>
           <div className="pt-3">
-            {v.delivery === "doorstep" ? (
-              <Field id="co-address" label={t("address")} error={err.address}>
-                <TextArea id="co-address" autoComplete="street-address" value={v.address} aria-invalid={!!err.address || undefined} aria-describedby={describedBy("co-address", { error: !!err.address })} onChange={(e) => setV({ ...v, address: e.target.value })} />
-              </Field>
-            ) : (
-              <Field id="co-centre" label={t("centre")}>
-                <Select id="co-centre" value={centre} onChange={(e) => setCentre(e.target.value)}>
-                  {centres.map((x) => <option key={x}>{x}</option>)}
-                </Select>
-              </Field>
-            )}
+            <Field id="co-address" label={t("address")} error={err.address}>
+              <TextArea id="co-address" autoComplete="street-address" value={v.address} aria-invalid={!!err.address || undefined} aria-describedby={describedBy("co-address", { error: !!err.address })} onChange={(e) => setV({ ...v, address: e.target.value })} />
+            </Field>
           </div>
         </fieldset>
 
@@ -192,9 +178,13 @@ export function CheckoutForm({ all, centres }: { all: ListingWithFarmer[]; centr
               ) : null,
             )}
           </ul>
+          <div className="flex justify-between gap-4 border-b border-rule px-5 py-3 text-lg">
+            <span>{cartT("delivery")}</span>
+            <span className="rate text-2xl">₹{formatRupees(delivery, locale)}</span>
+          </div>
           <div className="flex items-baseline justify-between px-5 py-4">
             <span className="text-lg font-bold">{cartT("total")}</span>
-            <span className="rate text-4xl text-enamel">₹{formatRupees(subtotal, locale)}</span>
+            <span className="rate text-4xl text-enamel">₹{formatRupees(total, locale)}</span>
           </div>
           <div className="px-5 pb-5">
             {state === "failed" ? <ErrorNote>{t("failed")}</ErrorNote> : null}
@@ -203,7 +193,7 @@ export function CheckoutForm({ all, centres }: { all: ListingWithFarmer[]; centr
             {state === "down" ? <ErrorNote>{c("apiDown")}</ErrorNote> : null}
             {state === "paymentsOff" ? <ErrorNote>{t("paymentsOff")}</ErrorNote> : null}
             <button type="submit" disabled={state === "placing" || state === "paying"} className="mt-3 h-14 w-full bg-turmeric px-6 text-lg font-bold text-ink disabled:opacity-70">
-              {state === "placing" || state === "paying" ? t("placing") : t("payNow", { total: formatRupees(subtotal, locale) })}
+              {state === "placing" || state === "paying" ? t("placing") : t("payNow", { total: formatRupees(total, locale) })}
             </button>
             <p className="mt-2 text-base text-ink-soft">{t("payNote")}</p>
           </div>

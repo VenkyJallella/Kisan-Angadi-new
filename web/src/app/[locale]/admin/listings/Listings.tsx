@@ -237,6 +237,7 @@ function LotForm({
     natural: lot?.natural ?? false,
     photoIds: lot?.photoIds ?? [],
     photoCredit: lot?.photoCredit ?? "",
+    deliveryRate: lot?.deliveryRate ? String(lot.deliveryRate) : "",
   }));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -279,6 +280,7 @@ function LotForm({
       natural: v.natural,
       photoIds: v.photoIds,
       photoCredit: v.photoCredit.trim() || null,
+      deliveryRate: Math.round(Number(v.deliveryRate) || 0),
     };
     setBusy(true);
     try {
@@ -333,6 +335,9 @@ function LotForm({
         </Field>
         <Field label={`Price per ${v.unit} (₹)`} htmlFor="l-price" hint="Leave empty to save as a draft.">
           <input id="l-price" className={`${input} rate`} inputMode="numeric" value={v.price} onChange={(e) => set({ price: e.target.value.replace(/\D/g, "") })} />
+        </Field>
+        <Field label={`Delivery per ${v.unit} (₹)`} htmlFor="l-delivery" hint="Courier cost for one unit, anywhere in India. Each order pays at least ₹40.">
+          <input id="l-delivery" className={`${input} rate`} inputMode="numeric" value={v.deliveryRate} onChange={(e) => set({ deliveryRate: e.target.value.replace(/\D/g, "") })} />
         </Field>
         <Field label={`Smallest order (${v.unit})`} htmlFor="l-min">
           <input id="l-min" className={`${input} rate`} inputMode="decimal" value={v.minOrder} onChange={(e) => set({ minOrder: e.target.value.replace(/[^\d.]/g, "") })} />

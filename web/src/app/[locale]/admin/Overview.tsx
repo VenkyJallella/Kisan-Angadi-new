@@ -70,7 +70,7 @@ export function Overview({ commissionPercent }: { commissionPercent: number }) {
 
   const takings = paid.reduce((s, o) => s + o.paidAmount - o.refunded, 0);
   const delivered = O.filter((o) => o.status === "delivered");
-  const deliveredValue = delivered.reduce((s, o) => s + o.total, 0);
+  const deliveredValue = delivered.reduce((s, o) => s + o.total - (o.deliveryFee ?? 0), 0); // produce only
   const owedToFarmers = P.filter((p) => delivered.some((o) => o.id === p.orderId)).reduce((s, p) => s + p.amount, 0);
   const paidOut = P.filter((p) => p.status === "paid").reduce((s, p) => s + p.amount, 0);
 
@@ -79,6 +79,7 @@ export function Overview({ commissionPercent }: { commissionPercent: number }) {
     ["Delivered", `₹${formatRupees(deliveredValue)}`, `${delivered.length} ${delivered.length === 1 ? "order" : "orders"}`],
     ["Company commission", `₹${formatRupees(Math.max(0, deliveredValue - owedToFarmers))}`, `${commissionPercent}% of delivered sales`],
     ["Paid out to farmers", `₹${formatRupees(paidOut)}`],
+    ["Delivery charges", `₹${formatRupees(paid.reduce((s, o) => s + (o.deliveryFee ?? 0), 0))}`, "For the courier; not paid to farmers"],
   ];
   const shelf: [string, number][] = [
     ["Members", F.length],

@@ -11,6 +11,7 @@ os.environ.update(
     KA_SEED_STAFF_EMAIL="staff@example.com",
     KA_OTP_PROVIDER="console",
     KA_DEV_OTP="123456",
+    KA_DELIVERY_MIN_FEE="0",  # most tests check produce totals; test_delivery sets its own
     KA_RAZORPAY_KEY_ID="rzp_test_fake",
     KA_RAZORPAY_KEY_SECRET="fake_secret",
     KA_RAZORPAY_WEBHOOK_SECRET="fake_webhook_secret",

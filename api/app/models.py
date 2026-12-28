@@ -64,6 +64,8 @@ class Listing(Base):
     photo_ids: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
     # Set when the photos are stock pictures, not this lot: shown as "Illustrative photo" with this credit.
     photo_credit: Mapped[str | None] = mapped_column(String(300))
+    # Rupees of delivery per unit (per kg, per piece...), set by staff. Orders pay at least KA_DELIVERY_MIN_FEE.
+    delivery_rate: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     status: Mapped[str] = mapped_column(String(10), index=True, default="pending")
     natural: Mapped[bool] = mapped_column(Boolean, default=False)
     review_note: Mapped[str | None] = mapped_column(Text)
@@ -83,6 +85,8 @@ class Order(Base):
     deliver_to: Mapped[str] = mapped_column(Text)
     delivery: Mapped[str] = mapped_column(String(10))
     payment: Mapped[str] = mapped_column(String(10))
+    # Rupees, paid by the buyer on top of the produce; kept by the company for the courier, not paid out to farmers.
+    delivery_fee: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     status: Mapped[str] = mapped_column(String(20), index=True)
     sample: Mapped[bool] = mapped_column(Boolean, default=False)
 

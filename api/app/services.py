@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from . import models, payments
 from .config import get_settings
 from .errors import ApiError, not_found
-from .schemas import CheckoutIn
+from .schemas import CheckoutIn, order_total
 from .security import now
 
 KG_PER_UNIT = {"kg": 1.0, "quintal": 100.0, "dozen": 1.5, "piece": 0.5}  # same as web approxKg
@@ -99,6 +99,7 @@ def place_order(db: Session, data: CheckoutIn) -> models.Order:
         payment_status="pending",
     )
     seen: set[str] = set()
+    taken: list[tuple[models.Listing, float]] = []
     for line in data.lines:
         if line.listing_id in seen:
             raise ApiError(400, "duplicate_line", "Each lot can appear once in an order.")
@@ -113,6 +114,7 @@ def place_order(db: Session, data: CheckoutIn) -> models.Order:
             raise ApiError(409, "below_min", f"{line.listing_id}: minimum order is {listing.min_order:g}.")
         if line.qty > listing.quantity:
             raise ApiError(409, "above_stock", f"{line.listing_id}: only {listing.quantity:g} available.")
+        taken.append((listing, line.qty))
         listing.quantity -= line.qty
         if listing.quantity <= 0:
             listing.quantity, listing.status = 0, "sold_out"
@@ -122,6 +124,7 @@ def place_order(db: Session, data: CheckoutIn) -> models.Order:
                 farmer_name=listing.farmer.name, qty=line.qty, unit=listing.unit, price=listing.price,
             )
         )
+    order.delivery_fee = delivery_fee(taken)
     order.history.append(models.OrderEvent(status="placed", at=t))
     db.add(order)
     db.flush()
@@ -136,7 +139,12 @@ def place_order(db: Session, data: CheckoutIn) -> models.Order:
 
 
 def _total(order: models.Order) -> int:
-    return round(sum(l.qty * l.price for l in order.lines if l.state != "declined"))  # noqa: E741
+    return order_total(order)
+
+
+def delivery_fee(lines: list[tuple[models.Listing, float]]) -> int:
+    """Each lot's rate per unit times the quantity, and never less than the minimum per order."""
+    return max(get_settings().delivery_min_fee, round(sum(lot.delivery_rate * qty for lot, qty in lines)))
 
 
 METHODS = {"upi", "card", "netbanking", "wallet", "emi"}
@@ -250,9 +258,12 @@ def farmer_answer(db: Session, order: models.Order, farmer_id: str, accept: bool
         line.state = "accepted" if accept else "declined"
         if not accept:
             _restore_stock(line, db)
-    if not accept:
-        _refund(db, order, round(sum(l.qty * l.price for l in mine)), "farmer declined")  # noqa: E741
     states = {l.state for l in order.lines}  # noqa: E741
+    if not accept:
+        back = round(sum(l.qty * l.price for l in mine))  # noqa: E741
+        if states == {"declined"}:
+            back += order.delivery_fee  # nothing left to deliver
+        _refund(db, order, back, "farmer declined")
     if states == {"declined"}:
         _set_status(order, "cancelled")
     elif "pending" not in states:

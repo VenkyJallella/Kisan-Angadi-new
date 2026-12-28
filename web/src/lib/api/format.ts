@@ -6,6 +6,8 @@ export interface PublicSettings {
   commissionPercent: number;
   payoutDays: number;
   paymentHoldMinutes: number;
+  /** The least any order pays for delivery, in rupees. */
+  deliveryMinFee?: number;
   /** Sign-in codes are emailed; otherwise the development code (123456) works. */
   codesLive?: boolean;
 }

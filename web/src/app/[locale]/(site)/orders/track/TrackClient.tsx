@@ -101,6 +101,12 @@ export function TrackClient() {
                   </li>
                 ))}
               </ul>
+              {order.deliveryFee ? (
+                <p className="flex justify-between gap-4 border-b border-rule px-5 py-3 text-lg">
+                  <span>{c("deliveryCharge")}</span>
+                  <span className="rate text-2xl">₹{formatRupees(order.deliveryFee, locale)}</span>
+                </p>
+              ) : null}
               {order.deliverTo ? (
                 <p className="flex justify-between gap-4 px-5 py-4 text-lg font-bold">
                   <span>{t("deliverTo")}</span>

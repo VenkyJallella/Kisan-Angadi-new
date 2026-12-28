@@ -48,6 +48,17 @@ async function write<T>(path: string, method: "POST" | "PATCH", body?: unknown):
   return out;
 }
 
+/** The least any order pays for delivery (₹40 unless the API says otherwise). */
+export function useDeliveryMinFee(): number {
+  return useResource("settings", () => request<PublicSettings>("/settings")).data?.deliveryMinFee ?? 40;
+}
+
+/** Each lot's delivery rate times its quantity, and never less than the minimum. 0 for an empty cart. */
+export function deliveryFor(lines: { rate: number; qty: number }[], min: number): number {
+  if (!lines.length) return 0;
+  return Math.max(min, Math.round(lines.reduce((s, x) => s + x.rate * x.qty, 0)));
+}
+
 /* ---------------- Sign-in ---------------- */
 
 /** Whether sign-in codes are emailed, so screens only mention the development code when it applies. */
@@ -220,7 +231,7 @@ export function answerOrder(id: string, accept: boolean) {
 export interface CheckoutDetails {
   name: string;
   phone: string;
-  delivery: "doorstep" | "pickup";
+  delivery: "doorstep";
   address: string;
 }
 
@@ -353,6 +364,8 @@ export interface StaffListingInput {
   natural?: boolean;
   photoIds: string[];
   photoCredit?: string | null;
+  /** Rupees of delivery per unit; orders pay at least the minimum fee. */
+  deliveryRate?: number;
 }
 
 /** A lot added by staff for a farmer. Price and quantity may be 0 for a draft. */

@@ -106,6 +106,6 @@ def public_settings():
     s = get_settings()
     return PublicSettingsOut(
         commission_percent=s.commission_percent, payout_days=s.payout_days,
-        payment_hold_minutes=s.payment_hold_minutes,
+        payment_hold_minutes=s.payment_hold_minutes, delivery_min_fee=s.delivery_min_fee,
         codes_live=s.otp_provider != "console" and bool(s.smtp_user and s.smtp_password),
     )

@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     mail_from: str = ""  # defaults to smtp_user
 
     # Business rules the company has not fixed yet. Shown as [PLACEHOLDERS] in the UI.
+    delivery_min_fee: int = 40  # rupees: the least any order pays for delivery
     commission_percent: float = 5.0  # platform commission on each sale, in percent
     payout_days: int = 3  # [PAYOUT DAYS]
 

@@ -13,7 +13,7 @@ const CONTACT = [
   "Phone: +91 99635 59936",
   "Email: kisanangadi8@gmail.com",
   "Office: [OPERATING ADDRESS]",
-  "Hours: [SUPPORT HOURS]",
+  "Hours: Monday to Saturday, 9 am to 6 pm",
 ];
 
 export const policies: Policy[] = [
@@ -92,7 +92,7 @@ export const policies: Policy[] = [
         heading: "What we collect",
         body: [
           [
-            "Buyers: your name, mobile number, delivery address or chosen collection centre, and your orders.",
+            "Buyers: your name, mobile number, delivery address and your orders.",
             "Farmers: your name, mobile number, village, district, state, preferred language, crops, ID and land documents, and the UPI ID or bank account for payouts.",
             "Messages and bulk enquiries you send us, with the contact details you give.",
             "Technical data needed to run the site, such as a sign-in token and your cart, stored in your own browser.",
@@ -173,12 +173,12 @@ export const policies: Policy[] = [
   {
     slug: "shipping",
     title: "Shipping and delivery policy",
-    summary: "Where we deliver, how long it takes, what it costs, and collection-centre pickup.",
+    summary: "Where we deliver, how long it takes and what it costs.",
     sections: [
       {
         heading: "Where we deliver",
         body: [
-          "We deliver to [DELIVERY AREAS]. You can also collect your order from one of our collection centres, chosen at checkout.",
+          "We deliver to addresses anywhere in India. There is no pickup option.",
         ],
       },
       {
@@ -189,7 +189,7 @@ export const policies: Policy[] = [
       },
       {
         heading: "Delivery charges",
-        body: ["[DELIVERY CHARGES]. Any charge is shown at checkout before you pay. Collection-centre pickup is [PICKUP CHARGE]."],
+        body: ["Delivery is charged by weight and item: each lot shows its delivery rate, and every order pays at least ₹40. The charge is shown in your cart and at checkout before you pay. If a farmer declines your whole order, the delivery charge is refunded with it."],
       },
       {
         heading: "If you are not home",

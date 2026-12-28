@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { formatDate, getFarmerListings, getListing, getListingIds, listingPhotos, pick } from "@/lib/api";
+import { formatDate, formatRupees, getFarmerListings, getListing, getListingIds, getPublicSettings, listingPhotos, pick } from "@/lib/api";
 import { PhotoSlot } from "@/components/PhotoSlot";
 import { Rate } from "@/components/Rate";
 import { Verified } from "@/components/Verified";
@@ -32,6 +32,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   const t = await getTranslations("product");
   const c = await getTranslations("common");
   const more = (await getFarmerListings(l.farmerId)).filter((x) => x.id !== l.id).slice(0, 3);
+  const minFee = (await getPublicSettings()).deliveryMinFee ?? 40;
   const otherNames = (["en", "kn", "hi", "te"] as const).filter((x) => x !== locale && l.crop[x]);
   const photos = Math.max(1, l.photos);
   const urls = listingPhotos(l);
@@ -96,7 +97,11 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
               <dd className="font-semibold">{formatDate(l.harvestedOn, locale, { year: "numeric" })}</dd>
             </div>
           </dl>
-          <p className="mt-4 text-cap text-ink-soft">{t("pickup", { district: l.farmer.district })}</p>
+          <p className="mt-4 text-base text-ink-soft">
+            {l.deliveryRate
+              ? t("deliveryRate", { rate: formatRupees(l.deliveryRate, locale), per: c(`per.${l.unit}`), min: formatRupees(minFee, locale) })
+              : t("deliveryMin", { min: formatRupees(minFee, locale) })}
+          </p>
 
           <div className="mt-6 border-t border-rule pt-6">
             {l.status === "sold_out" ? (

@@ -69,6 +69,8 @@ export interface Listing {
   photoIds?: string[];
   /** Set when the photos are stock pictures, not this lot: shown as "Illustrative photo" with this credit. */
   photoCredit?: string | null;
+  /** Rupees of delivery per `unit`, set by staff. Orders pay at least the minimum fee. */
+  deliveryRate?: number;
   status: ListingStatus;
   natural?: boolean;
   /** Seeded demo record: the UI labels it "Sample data". */
@@ -122,7 +124,9 @@ export interface Order {
   lines: OrderLine[];
   status: OrderStatus;
   history: { status: OrderStatus; at: string }[];
-  /** Sum of the lines not declined, in rupees. */
+  /** Rupees paid for delivery (0 once every line is declined). Kept by the company, not paid to farmers. */
+  deliveryFee?: number;
+  /** Lines not declined plus delivery, in rupees. */
   total: number;
   sample: boolean;
 }
@@ -130,7 +134,7 @@ export interface Order {
 export type PaymentStatus = "pending" | "paid" | "partially_refunded" | "refunded" | "expired";
 
 /** What tracking shows. The address only comes back with the buyer's phone number. */
-export type OrderTrack = Pick<Order, "id" | "placedAt" | "delivery" | "status" | "paymentStatus" | "refunded" | "history" | "lines" | "total" | "sample"> & {
+export type OrderTrack = Pick<Order, "id" | "placedAt" | "delivery" | "status" | "paymentStatus" | "refunded" | "history" | "lines" | "deliveryFee" | "total" | "sample"> & {
   deliverTo: string | null;
 };
 

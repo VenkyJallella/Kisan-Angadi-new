@@ -11,7 +11,7 @@ import { Rate } from "@/components/Rate";
 import { EmptyState, ErrorNote, ShelfSkeleton } from "@/components/states";
 import { QtyStepper } from "../produce/[id]/AddToCart";
 import { useHydrated } from "@/lib/api/useHydrated";
-import { liveListings } from "@/lib/api/client";
+import { deliveryFor, liveListings, useDeliveryMinFee } from "@/lib/api/client";
 import { useResource } from "@/lib/api/store";
 
 export type ResolvedLine = CartLine & { l?: ListingWithFarmer; error?: string };
@@ -33,7 +33,9 @@ export function useResolvedCart(initial: ListingWithFarmer[]) {
     return { ...line, l, error };
   });
   const subtotal = resolved.reduce((s, r) => s + (r.l ? r.l.price * r.qty : 0), 0);
-  return { resolved, subtotal, hasErrors: resolved.some((r) => r.error) };
+  const minFee = useDeliveryMinFee();
+  const delivery = deliveryFor(resolved.flatMap((r) => (r.l ? [{ rate: r.l.deliveryRate ?? 0, qty: r.qty }] : [])), minFee);
+  return { resolved, subtotal, delivery, total: subtotal + delivery, hasErrors: resolved.some((r) => r.error) };
 }
 
 export function CartView({ all }: { all: ListingWithFarmer[] }) {
@@ -43,7 +45,7 @@ export function CartView({ all }: { all: ListingWithFarmer[] }) {
   const locale = useLocale();
   const hydrated = useHydrated();
   const { setQty, remove } = useCart();
-  const { resolved, subtotal, hasErrors } = useResolvedCart(all);
+  const { resolved, subtotal, delivery, total, hasErrors } = useResolvedCart(all);
 
   if (!hydrated) return <div className="mt-8"><ShelfSkeleton rows={1} label={c("loading")} /></div>;
 
@@ -120,10 +122,10 @@ export function CartView({ all }: { all: ListingWithFarmer[] }) {
         <div className="bg-enamel p-6 text-limewash lg:sticky lg:top-6">
           <dl className="space-y-3 text-lg">
             <div className="flex justify-between gap-4"><dt>{t("subtotal")}</dt><dd className="rate text-2xl">₹{formatRupees(subtotal, locale)}</dd></div>
-            <div className="flex justify-between gap-4"><dt>{t("delivery")}</dt><dd>{t("deliveryAtCheckout")}</dd></div>
+            <div className="flex justify-between gap-4"><dt>{t("delivery")}</dt><dd className="rate text-2xl">₹{formatRupees(delivery, locale)}</dd></div>
             <div className="flex items-baseline justify-between gap-4 border-t-4 border-turmeric pt-3">
               <dt className="font-bold">{t("total")}</dt>
-              <dd className="rate text-4xl text-turmeric">₹{formatRupees(subtotal, locale)}</dd>
+              <dd className="rate text-4xl text-turmeric">₹{formatRupees(total, locale)}</dd>
             </div>
           </dl>
           {hasErrors ? (

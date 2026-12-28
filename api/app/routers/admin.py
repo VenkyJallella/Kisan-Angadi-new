@@ -197,6 +197,7 @@ def add_listing(body: StaffListingIn, caller: StaffDep, db: DbDep):
         min_order=min(body.min_order, body.quantity) if body.quantity else body.min_order,
         harvested_on=body.harvested_on, photo_hint=f"{crop.name['en'].lower()} as harvested",
         photos=len(photos), photo_ids=[p.id for p in photos], photo_credit=body.photo_credit or None,
+        delivery_rate=body.delivery_rate,
         status="pending", natural=body.natural, created_at=now(), sample=False,
     )
     db.add(listing)
@@ -211,7 +212,7 @@ def edit_listing(listing_id: str, body: StaffListingPatch, caller: StaffDep, db:
     sent = body.model_fields_set
     if "variety" in sent:
         listing.variety = body.variety or None
-    for field in ("quantity", "unit", "price", "min_order", "natural"):
+    for field in ("quantity", "unit", "price", "min_order", "natural", "delivery_rate"):
         if field in sent and getattr(body, field) is not None:
             setattr(listing, field, getattr(body, field))
     if "harvested_on" in sent and body.harvested_on is not None:
