@@ -93,6 +93,7 @@ def test_real_code_is_emailed_and_only_that_code_works(client, monkeypatch):
     (msg,) = FakeSMTP.sent
     code = msg["Subject"].split()[0]
     assert msg["To"] == "ravi@example.com" and len(code) == 6 and code in msg.get_content()
+    assert msg["Date"] and msg["Message-ID"].endswith("@kisanangadi.in>")
     if code != "123456":
         assert client.post("/v1/auth/verify", json={"email": "ravi@example.com", "code": "123456"}).status_code == 400
     assert client.post("/v1/auth/verify", json={"email": "ravi@example.com", "code": code}).status_code == 200

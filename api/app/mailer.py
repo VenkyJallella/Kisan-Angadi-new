@@ -8,6 +8,7 @@ import logging
 import smtplib
 import ssl
 from email.message import EmailMessage
+from email.utils import formatdate, make_msgid
 
 from .config import get_settings
 from .errors import ApiError
@@ -32,6 +33,10 @@ def send_code(email: str, code: str) -> None:
     msg["Subject"] = f"{code} is your Kisan Angadi sign-in code"
     msg["From"] = f"Kisan Angadi <{s.mail_from or s.smtp_user}>"
     msg["To"] = email
+    msg["Reply-To"] = s.mail_from or s.smtp_user
+    # Standard headers some providers expect; without them mail is likelier to be filed as spam.
+    msg["Date"] = formatdate(usegmt=True)
+    msg["Message-ID"] = make_msgid(domain="kisanangadi.in")
     msg.set_content(
         f"Your Kisan Angadi sign-in code is {code}\n\n"
         f"It works for {minutes} minutes. If you didn't ask for it, ignore this email.\n\n"
