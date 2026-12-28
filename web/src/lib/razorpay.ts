@@ -53,7 +53,7 @@ export async function pay(start: CheckoutStart, buyer: { name: string; phone: st
       description: `Order ${start.order.id}`,
       prefill: { name: buyer.name, contact: `+91${buyer.phone}` },
       notes: { order: start.order.id },
-      theme: { color: "#1F3FA8" },
+      theme: { color: "#1A532B" },
       handler: (r: RazorpayResponse) =>
         resolve({
           ok: true,

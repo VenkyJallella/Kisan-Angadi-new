@@ -3,7 +3,7 @@
 import { createContext, useContext, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { fetchMe, sendOtp, signOut, useSmsLive, verifyOtp } from "@/lib/api/client";
+import { fetchMe, sendOtp, signOut, useCodesLive, verifyOtp } from "@/lib/api/client";
 import { useSession } from "@/lib/api/session";
 import { useResource } from "@/lib/api/store";
 import { useHydrated } from "@/lib/api/useHydrated";
@@ -25,13 +25,13 @@ export function useFarmer(): Farmer {
 export function FarmerGate({ children }: { children: React.ReactNode }) {
   const hydrated = useHydrated();
   const session = useSession();
-  const me = useResource(session ? `me:${session.phone}` : null, fetchMe);
+  const me = useResource(session ? `me:${session.email ?? session.token.slice(0, 8)}` : null, fetchMe);
   const t = useTranslations("farmer.signIn");
   const c = useTranslations("common");
   const errorText = useErrorText();
 
   if (!hydrated || (session && me.loading)) return <div className="h-[60vh]" aria-busy="true" />;
-  if (!session) return <PhoneSignIn />;
+  if (!session) return <EmailSignIn />;
   if (me.error || !me.data) {
     return (
       <div className="px-4 py-10">
@@ -62,14 +62,14 @@ export function FarmerGate({ children }: { children: React.ReactNode }) {
   return <FarmerContext value={me.data.farmer}>{children}</FarmerContext>;
 }
 
-function PhoneSignIn() {
+function EmailSignIn() {
   const t = useTranslations("farmer.signIn");
   const r = useTranslations("farmer.register");
-  const smsLive = useSmsLive();
+  const codesLive = useCodesLive();
   const c = useTranslations("common");
   const errorText = useErrorText();
   const [step, setStep] = useState(0);
-  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -80,10 +80,10 @@ function PhoneSignIn() {
     setBusy(true);
     try {
       if (step === 0) {
-        await sendOtp(phone);
+        await sendOtp(email);
         setStep(1);
       } else {
-        await verifyOtp(phone, code);
+        await verifyOtp(email, code);
       }
     } catch (x) {
       setError(errorText(x));
@@ -99,23 +99,20 @@ function PhoneSignIn() {
         step={step}
         total={2}
         progressLabel={t("title")}
-        question={step === 0 ? r("phoneQ") : r("otpQ", { phone })}
-        help={step === 0 ? t("help") : smsLive ? r("otpSent") : <span className="border-l-4 border-ink bg-slot px-2 font-semibold">{r("otpHelp")}</span>}
+        question={step === 0 ? r("emailQ") : r("otpQ", { email })}
+        help={step === 0 ? t("help") : codesLive ? r("otpSent") : <span className="border-l-4 border-ink bg-slot px-2 font-semibold">{r("otpHelp")}</span>}
         onBack={step === 1 ? () => { setStep(0); setCode(""); setError(""); } : undefined}
         backLabel={c("back")}
         action={<BigButton disabled={busy}>{busy ? c("working") : step === 0 ? r("sendCode") : r("verify")}</BigButton>}
       >
         {step === 0 ? (
           <>
-            <label htmlFor="s-phone" className="sr-only">{r("phoneQ")}</label>
-            <div className="flex">
-              <span className="grid h-16 place-items-center border-2 border-r-0 border-ink bg-slot px-3 text-2xl">+91</span>
-              <FarmInput id="s-phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} className="rate tracking-wider" {...errProps} />
-            </div>
+            <label htmlFor="s-email" className="sr-only">{r("emailQ")}</label>
+            <FarmInput id="s-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="name@gmail.com" value={email} onChange={(e) => setEmail(e.target.value.trim())} {...errProps} />
           </>
         ) : (
           <>
-            <label htmlFor="s-otp" className="sr-only">{r("otpQ", { phone })}</label>
+            <label htmlFor="s-otp" className="sr-only">{r("otpQ", { email })}</label>
             <FarmInput id="s-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="rate text-center !text-4xl tracking-[0.4em]" {...errProps} />
           </>
         )}

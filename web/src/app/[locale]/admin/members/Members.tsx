@@ -91,6 +91,7 @@ export function Members({ crops }: { crops: CropOption[] }) {
                       <td className={td}>
                         <Link href={`/farmers/${f.id}`} className="block font-semibold hover:underline">{f.name}</Link>
                         <span className="text-ink-soft">{f.phone ? `+91 ${f.phone}` : "No phone"}</span>{" "}
+                        <span className="block break-all text-ink-soft">{f.email ?? "No email: can't sign in"}</span>
                         {f.verified ? <Pill tone="ok">Verified</Pill> : <Pill tone="warn">Not verified</Pill>}
                         {f.sample ? <> <Pill tone="neutral">Sample</Pill></> : null}
                       </td>
@@ -168,6 +169,7 @@ function MemberForm({
   const [v, setV] = useState({
     name: initial?.name ?? "",
     phone: initial?.phone ?? "",
+    email: initial?.email ?? "",
     village: initial?.village ?? "",
     mandal: initial?.mandal ?? "",
     district: initial?.district ?? "",
@@ -189,12 +191,14 @@ function MemberForm({
     setError("");
     if (!v.name.trim() || !v.village.trim() || !v.district.trim() || !v.state.trim()) return setError("Name, village, district and state are needed.");
     if (v.phone && !/^[6-9]\d{9}$/.test(v.phone)) return setError("Phone: 10 digits starting with 6, 7, 8 or 9, or leave it empty.");
+    if (v.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) return setError("Email: an address like name@gmail.com, or leave it empty.");
     if (v.pincode && !/^[1-9]\d{5}$/.test(v.pincode)) return setError("Pincode: 6 digits.");
     const gps = v.gps.trim() ? parseGps(v.gps) : null;
     if (v.gps.trim() && !gps) return setError("Farm GPS: two numbers like 17.0754, 81.1012 (copy them from Google Maps).");
     const body: FarmerInput = {
       name: v.name.trim(),
       phone: v.phone || null,
+      email: v.email.trim().toLowerCase() || null,
       village: v.village.trim(),
       mandal: v.mandal.trim() || null,
       district: v.district.trim(),
@@ -230,8 +234,11 @@ function MemberForm({
         <Field label="Full name" htmlFor="m-name" className="sm:col-span-2">
           <input id="m-name" className={input} value={v.name} onChange={(e) => set({ name: e.target.value })} autoComplete="off" />
         </Field>
-        <Field label="Mobile" htmlFor="m-phone" hint="Lets them sign in to the farmer app. A staff phone opens the staff console instead.">
+        <Field label="Mobile" htmlFor="m-phone" hint="Staff and buyers call this number.">
           <input id="m-phone" className={`${input} rate`} inputMode="numeric" maxLength={10} value={v.phone} onChange={(e) => set({ phone: e.target.value.replace(/\D/g, "") })} />
+        </Field>
+        <Field label="Email" htmlFor="m-email" hint="They sign in to the farmer app with this email.">
+          <input id="m-email" type="email" className={input} value={v.email} onChange={(e) => set({ email: e.target.value })} autoComplete="off" />
         </Field>
         <Field label="Language" htmlFor="m-lang">
           <select id="m-lang" className={input} value={v.language} onChange={(e) => set({ language: e.target.value as typeof v.language })}>

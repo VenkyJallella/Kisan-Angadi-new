@@ -31,7 +31,6 @@ import { invalidate, resetResources, useResource } from "./store";
 
 export { ApiError, OfflineError, ValidationError } from "./http";
 
-const PHONE_RE = /^[6-9]\d{9}$/;
 
 /** A request with the signed-in token. A rejected token signs the browser out. */
 async function call<T>(path: string, method: "GET" | "POST" | "PATCH" = "GET", body?: unknown): Promise<T> {
@@ -51,21 +50,27 @@ async function write<T>(path: string, method: "POST" | "PATCH", body?: unknown):
 
 /* ---------------- Sign-in ---------------- */
 
-/** Whether sign-in codes are texted, so screens only mention the development code when it applies. */
-export function useSmsLive(): boolean | undefined {
-  return useResource("settings", () => request<PublicSettings>("/settings")).data?.smsLive;
+/** Whether sign-in codes are emailed, so screens only mention the development code when it applies. */
+export function useCodesLive(): boolean | undefined {
+  return useResource("settings", () => request<PublicSettings>("/settings")).data?.codesLive;
 }
 
-export async function sendOtp(phone: string) {
-  if (!PHONE_RE.test(phone)) throw new ValidationError("phone");
-  return call<{ sent: true; expiresInSeconds: number }>("/auth/otp", "POST", { phone });
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+export const cleanEmail = (email: string) => email.trim().toLowerCase();
+
+/** Emails a 6-digit sign-in code. */
+export async function sendOtp(email: string) {
+  const e = cleanEmail(email);
+  if (!EMAIL_RE.test(e)) throw new ValidationError("email");
+  return call<{ sent: true; expiresInSeconds: number }>("/auth/otp", "POST", { email: e });
 }
 
-/** Checks the code and signs this browser in. The phone decides the role. */
-export async function verifyOtp(phone: string, code: string): Promise<Session> {
-  const s = await call<Omit<Session, "phone">>("/auth/verify", "POST", { phone, code });
+/** Checks the code and signs this browser in. The email decides the role. */
+export async function verifyOtp(email: string, code: string): Promise<Session> {
+  const e = cleanEmail(email);
+  const s = await call<Omit<Session, "email">>("/auth/verify", "POST", { email: e, code });
   resetResources();
-  const session = { ...s, phone };
+  const session = { ...s, email: e };
   setSession(session);
   return session;
 }
@@ -88,6 +93,9 @@ export const fetchMe = () => call<Me>("/auth/me");
 /** The registration wizard's answers, kept on this phone until sent. */
 export interface RegistrationDraft {
   step: number;
+  /** Signs in with this address; the code is emailed. */
+  email?: string;
+  /** For staff and buyers to call. */
   phone?: string;
   verified?: boolean;
   language?: "en" | "kn" | "hi" | "te";
@@ -129,6 +137,7 @@ export function clearRegistration() {
 export async function submitRegistration(d: RegistrationDraft) {
   const app = await write<Application>("/applications", "POST", {
     name: d.name,
+    phone: d.phone,
     village: d.village,
     mandal: d.mandal?.trim() || null,
     district: d.district,
@@ -307,6 +316,7 @@ export function decideListing(id: string, status: Extract<ListingStatus, "live" 
 export interface FarmerInput {
   name: string;
   phone?: string | null;
+  email?: string | null;
   village: string;
   mandal?: string | null;
   district: string;

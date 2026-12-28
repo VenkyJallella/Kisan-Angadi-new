@@ -33,6 +33,18 @@ def _phone(v: str) -> str:
 
 
 Phone = Annotated[str, AfterValidator(_phone)]
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _email(v: str) -> str:
+    v = v.strip().lower()
+    if len(v) > 254 or not EMAIL_RE.match(v):
+        raise ValueError("Enter an email address like name@gmail.com.")
+    return v
+
+
+Email = Annotated[str, AfterValidator(_email)]
 Text = Annotated[str, Field(min_length=1, max_length=200), AfterValidator(str.strip)]
 Pincode = Annotated[str, Field(pattern=r"^[1-9]\d{5}$")]
 OptionalText = Annotated[str, Field(max_length=200), AfterValidator(str.strip)] | None
@@ -84,6 +96,7 @@ class FarmerAdminOut(FarmerOut):
     """A member as staff see it: contact, pincode, where the location came from, masked payout details."""
 
     phone: str | None = None
+    email: str | None = None
     pincode: str | None = None
     language: Locale = "en"
     located_by: str | None = None
@@ -102,7 +115,7 @@ class PublicSettingsOut(Model):
     commission_percent: float
     payout_days: int
     payment_hold_minutes: int
-    sms_live: bool = False  # sign-in codes go out by SMS (otherwise the development code works)
+    codes_live: bool = False  # sign-in codes are emailed (otherwise the development code works)
 
 
 class ListingOut(Model):
@@ -144,7 +157,7 @@ def farmer_out(f: models.Farmer) -> FarmerOut:
 
 def farmer_admin_out(f: models.Farmer) -> FarmerAdminOut:
     return FarmerAdminOut(
-        **farmer_out(f).model_dump(), phone=f.phone, pincode=f.pincode, language=f.language,
+        **farmer_out(f).model_dump(), phone=f.phone, email=f.email, pincode=f.pincode, language=f.language,
         located_by=f.located_by, pay_to=mask_pay_to(f.upi, f.bank_account, f.ifsc),
     )
 
@@ -333,7 +346,7 @@ def payout_out(p: models.Payout) -> PayoutOut:
 
 
 class OtpIn(Model):
-    phone: Phone
+    email: Email
 
 
 class OtpSentOut(Model):
@@ -342,7 +355,7 @@ class OtpSentOut(Model):
 
 
 class VerifyIn(Model):
-    phone: Phone
+    email: Email
     code: Annotated[str, Field(pattern=r"^\d{6}$")]
 
 
@@ -354,7 +367,7 @@ class SessionOut(Model):
 
 
 class MeOut(Model):
-    phone: str
+    email: str
     role: Literal["farmer", "staff", "applicant"]
     farmer: FarmerOut | None = None
     application_id: str | None = None
@@ -374,6 +387,7 @@ class DocsIn(Model):
 
 class RegistrationIn(Model):
     name: Text
+    phone: Phone  # for staff and buyers to call; sign-in is by email
     village: Text
     mandal: OptionalText = None
     district: Text
@@ -394,6 +408,7 @@ class ApplicationOut(Model):
     id: str
     name: str
     phone: str
+    email: str | None = None
     village: str
     mandal: str | None = None
     district: str
@@ -423,7 +438,8 @@ def mask_pay_to(upi: str | None, account: str | None, ifsc: str | None) -> str |
 
 def application_out(a: models.Application) -> ApplicationOut:
     return ApplicationOut(
-        id=a.id, name=a.name, phone=a.phone, village=a.village, mandal=a.mandal, district=a.district, state=a.state,
+        id=a.id, name=a.name, phone=a.phone, email=a.email, village=a.village, mandal=a.mandal,
+        district=a.district, state=a.state,
         pincode=a.pincode, located=a.lat is not None,
         language=a.language, crops=a.crops, submitted_at=a.submitted_at, docs=a.docs, doc_files=a.doc_files or {},
         pay_to=mask_pay_to(a.upi, a.bank_account, a.ifsc), status=a.status, note=a.note,
@@ -441,6 +457,7 @@ class StaffFarmerIn(Model):
 
     name: Text
     phone: Phone | None = None
+    email: Email | None = None  # lets them sign in to the farmer app
     village: Text
     mandal: OptionalText = None
     district: Text
@@ -463,6 +480,7 @@ class StaffFarmerPatch(Model):
 
     name: Text | None = None
     phone: Phone | None = None
+    email: Email | None = None
     village: Text | None = None
     mandal: OptionalText = None
     district: Text | None = None

@@ -2,7 +2,7 @@ from app import geo, models
 from app.db import SessionLocal
 from app.seed import purge_sample
 
-from .conftest import STAFF_PHONE, sign_in
+from .conftest import STAFF_EMAIL, sign_in
 from .test_flows import upload
 
 PLACE = {
@@ -19,20 +19,21 @@ def test_staff_adds_a_member_located_by_village_then_pincode(client, staff, monk
         return (17.0754, 81.1012, "534460") if q == "534460, andhra pradesh" else None
 
     monkeypatch.setattr(geo, "_fetch", fetch)
-    r = client.post("/v1/admin/farmers", json={**PLACE, "phone": STAFF_PHONE}, headers=staff)
+    r = client.post("/v1/admin/farmers", json={**PLACE, "phone": "9963559936", "email": STAFF_EMAIL}, headers=staff)
     assert r.status_code == 201, r.text
     f = r.json()
-    assert f["verified"] and not f["sample"] and f["phone"] == STAFF_PHONE
+    assert f["verified"] and not f["sample"] and f["phone"] == "9963559936"
     assert (f["lat"], f["lng"], f["locatedBy"]) == (17.08, 81.1, "pincode")
     assert asked[0] == "endapalli, chintalapudi, eluru, andhra pradesh"  # most precise first
     # Public profile shows the mandal but never the phone or pincode.
     pub = client.get(f"/v1/farmers/{f['id']}").json()
     assert pub["mandal"] == "Chintalapudi" and "phone" not in pub and "pincode" not in pub
-    # The staff phone stays staff: signing in opens the console, not the farmer app.
-    assert client.post("/v1/auth/verify", json={"phone": STAFF_PHONE, "code": "000000"}).status_code != 200
-    assert client.get("/v1/auth/me", headers=staff).json()["role"] == "staff"
-    # A phone already used by another member is refused.
-    assert client.post("/v1/admin/farmers", json={**PLACE, "phone": STAFF_PHONE}, headers=staff).status_code == 409
+    # A staff email stays staff: signing in opens the console, not the farmer app.
+    assert client.get("/v1/auth/me", headers=sign_in(client, STAFF_EMAIL)).json()["role"] == "staff"
+    # A phone or email already used by another member is refused.
+    assert client.post("/v1/admin/farmers", json={**PLACE, "phone": "9963559936"}, headers=staff).status_code == 409
+    r = client.post("/v1/admin/farmers", json={**PLACE, "email": STAFF_EMAIL.upper()}, headers=staff)
+    assert r.json()["error"]["code"] == "email_taken"
 
 
 def test_staff_edits_a_member_and_gps_wins(client, staff):
@@ -85,4 +86,4 @@ def test_purge_sample_keeps_real_records(client, staff):
         assert db.query(models.Crop).count() > 0
         assert purge_sample(db) == 0
     assert client.get("/v1/listings").json() == []
-    assert sign_in(client, STAFF_PHONE)
+    assert sign_in(client, STAFF_EMAIL)

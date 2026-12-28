@@ -16,11 +16,11 @@ router = APIRouter(prefix="/applications", tags=["registration"])
 
 @router.post("", response_model=ApplicationOut, status_code=201)
 def apply(body: RegistrationIn, caller: CallerDep, db: DbDep):
-    """Sends a registration for staff verification, for the phone that signed in.
+    """Sends a registration for staff verification, for the email that signed in.
     Re-sending while one is open updates it. Documents are uploaded first (POST /uploads, kind=doc)
     and passed here by id."""
     if caller.role != "applicant":
-        raise ApiError(409, "already_member", "This phone already belongs to a member or staff.")
+        raise ApiError(409, "already_member", "This email already belongs to a member or staff.")
     if not (body.upi or (body.bank_account and body.ifsc)):
         raise ApiError(422, "pay_missing", "Enter a UPI ID, or an account number and IFSC code.")
     known = set(db.scalars(select(models.Crop.key)))
@@ -29,10 +29,11 @@ def apply(body: RegistrationIn, caller: CallerDep, db: DbDep):
 
     app = db.scalar(
         select(models.Application).where(
-            models.Application.phone == caller.phone,
+            models.Application.email == caller.email,
             models.Application.status.in_(["waiting", "needs_info"]),
         )
-    ) or models.Application(id=new_id(db, models.Application, "A-", 5), phone=caller.phone)
+    ) or models.Application(id=new_id(db, models.Application, "A-", 5), email=caller.email)
+    app.phone = body.phone
     app.name, app.village, app.district, app.state = body.name, body.village, body.district, body.state
     app.mandal, app.pincode = body.mandal or None, body.pincode
     located = body.lat is not None and body.lng is not None
@@ -40,7 +41,7 @@ def apply(body: RegistrationIn, caller: CallerDep, db: DbDep):
     app.language, app.crops = body.language, body.crops
     app.upi, app.bank_account, app.ifsc = body.upi, body.bank_account, body.ifsc
     files = {k: getattr(body.docs, k) for k in ("id", "land", "bank") if getattr(body.docs, k)}
-    owned_uploads(db, caller.phone, list(files.values()), ("doc", "photo"))
+    owned_uploads(db, caller.email, list(files.values()), ("doc", "photo"))
     app.docs = {k: "uploaded" if k in files else "missing" for k in ("id", "land", "bank")}
     app.doc_files = files
     app.submitted_at, app.status = now(), "waiting"

@@ -34,6 +34,8 @@ export interface Farmer {
 /** A member as staff see them (GET /admin/farmers). */
 export interface FarmerAdmin extends Farmer {
   phone?: string | null;
+  /** Signs in to the farmer app with this address. */
+  email?: string | null;
   pincode?: string | null;
   language: Locale;
   /** Where the location came from: the farm's GPS, or a lookup by village, pincode or district. */
@@ -149,6 +151,8 @@ export interface Application {
   id: string;
   name: string;
   phone: string;
+  /** The email they signed in and applied with. */
+  email?: string | null;
   village: string;
   mandal?: string | null;
   district: string;
@@ -175,13 +179,14 @@ export type Role = "farmer" | "staff" | "applicant";
 export interface Session {
   token: string;
   role: Role;
-  phone: string;
+  /** The signed-in email. Missing on sessions saved before sign-in moved from phone to email. */
+  email?: string;
   farmerId?: string | null;
   expiresAt: string;
 }
 
 export interface Me {
-  phone: string;
+  email: string;
   role: Role;
   farmer: Farmer | null;
   applicationId: string | null;

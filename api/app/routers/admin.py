@@ -59,8 +59,10 @@ def decide_application(app_id: str, body: ApplicationDecisionIn, _: StaffDep, db
     if body.status == "approved":
         if db.scalar(select(models.Farmer).where(models.Farmer.phone == app.phone)):
             raise ApiError(409, "phone_taken", "A member already uses this phone number.")
+        if app.email and db.scalar(select(models.Farmer).where(models.Farmer.email == app.email)):
+            raise ApiError(409, "email_taken", "A member already signs in with this email.")
         farmer = models.Farmer(
-            id=app.id.lower(), name=app.name, phone=app.phone, village=app.village, mandal=app.mandal,
+            id=app.id.lower(), name=app.name, phone=app.phone, email=app.email, village=app.village, mandal=app.mandal,
             district=app.district, state=app.state, pincode=app.pincode, verified=True,
             member_since=today().year, story={}, crops=app.crops, acres=0, language=app.language,
             upi=app.upi, bank_account=app.bank_account, ifsc=app.ifsc, sample=app.sample,
@@ -90,6 +92,14 @@ def _check_phone(db, phone: str | None, farmer_id: str | None = None) -> None:
         raise ApiError(409, "phone_taken", f"{other.name} already uses this phone number.")
 
 
+def _check_email(db, email: str | None, farmer_id: str | None = None) -> None:
+    if email is None:
+        return
+    other = db.scalar(select(models.Farmer).where(models.Farmer.email == email))
+    if other is not None and other.id != farmer_id:
+        raise ApiError(409, "email_taken", f"{other.name} already signs in with this email.")
+
+
 def _place(farmer: models.Farmer, lat: float | None, lng: float | None, db) -> None:
     """GPS from staff wins; otherwise look the place up now (the background job retries if it fails)."""
     if lat is not None and lng is not None:
@@ -108,11 +118,13 @@ def farmers(_: StaffDep, db: DbDep):
 @router.post("/farmers", response_model=FarmerAdminOut, status_code=201)
 def add_farmer(body: StaffFarmerIn, _: StaffDep, db: DbDep):
     """Adds a member directly, for farmers who register in person rather than in the app.
-    With a phone number they can also sign in to the farmer app (unless that phone is a staff phone)."""
+    With an email address they can also sign in to the farmer app (unless it is a staff email)."""
     _check_crops(db, body.crops)
     _check_phone(db, body.phone)
+    _check_email(db, body.email)
     farmer = models.Farmer(
-        id=new_id(db, models.Farmer, "f-", 5), name=body.name, phone=body.phone, village=body.village,
+        id=new_id(db, models.Farmer, "f-", 5), name=body.name, phone=body.phone, email=body.email,
+        village=body.village,
         mandal=body.mandal or None, district=body.district, state=body.state, pincode=body.pincode,
         verified=body.verified, member_since=today().year, story={"en": body.story} if body.story else {},
         crops=body.crops, acres=body.acres, language=body.language, upi=body.upi,
@@ -135,6 +147,9 @@ def edit_farmer(farmer_id: str, body: StaffFarmerPatch, _: StaffDep, db: DbDep):
     if "phone" in sent:
         _check_phone(db, body.phone, farmer.id)
         farmer.phone = body.phone
+    if "email" in sent:
+        _check_email(db, body.email, farmer.id)
+        farmer.email = body.email
     for field in ("name", "village", "district", "state", "language", "crops", "acres", "verified"):
         if field in sent and getattr(body, field) is not None:
             setattr(farmer, field, getattr(body, field))
@@ -175,7 +190,7 @@ def add_listing(body: StaffListingIn, caller: StaffDep, db: DbDep):
         raise ApiError(422, "unknown_crop", "Pick a crop from the list.")
     if body.harvested_on > today() or body.harvested_on < today() - timedelta(days=365):
         raise ApiError(422, "bad_date", "Harvest date must be within the last year.")
-    photos = owned_uploads(db, caller.phone, body.photo_ids, ("photo",))
+    photos = owned_uploads(db, caller.email, body.photo_ids, ("photo",))
     listing = models.Listing(
         id=new_id(db, models.Listing, f"{crop.key}-", 5), crop_key=crop.key, farmer_id=farmer.id,
         variety=body.variety or None, quantity=body.quantity, unit=body.unit, price=body.price,
@@ -206,7 +221,7 @@ def edit_listing(listing_id: str, body: StaffListingPatch, caller: StaffDep, db:
     if "photo_ids" in sent and body.photo_ids is not None:
         # Photos already on this lot may stay; new ones must be the caller's own uploads.
         new = [i for i in body.photo_ids if i not in (listing.photo_ids or [])]
-        owned_uploads(db, caller.phone, new, ("photo",))
+        owned_uploads(db, caller.email, new, ("photo",))
         listing.photo_ids, listing.photos = list(body.photo_ids), len(body.photo_ids)
     if "photo_credit" in sent:
         listing.photo_credit = body.photo_credit or None

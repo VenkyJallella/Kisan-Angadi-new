@@ -58,7 +58,7 @@ export function FarmerHome() {
         <h1 className="min-w-0 text-3xl leading-tight font-bold [font-stretch:105%]">{t("greeting", { name: farmer.name })}</h1>
         {farmer.sample ? <SampleTag className="mt-1 shrink-0 text-ink-soft" /> : null}
       </div>
-      <p className="mt-1 text-base text-ink-soft">{f("signedInAs", { name: session ? `${session.phone.slice(0, 5)} ${session.phone.slice(5)}` : farmer.name })}</p>
+      <p className="mt-1 text-base text-ink-soft">{f("signedInAs", { name: session?.email ?? farmer.name })}</p>
       {loadError ? <ErrorNote>{errorText(loadError)}</ErrorNote> : null}
 
       {/* Money first: it's what farmers check */}

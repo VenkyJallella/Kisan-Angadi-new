@@ -12,7 +12,7 @@ import {
   sendOtp,
   submitRegistration,
   uploadFile,
-  useSmsLive,
+  useCodesLive,
   verifyOtp,
   type RegistrationDraft,
 } from "@/lib/api/client";
@@ -29,7 +29,7 @@ import { Choice } from "@/components/form";
 import { ErrorNote, SuccessPanel } from "@/components/states";
 import { IconCamera } from "@/components/farmer/icons";
 
-const STEPS = ["phone", "otp", "lang", "name", "place", "crops", "bank", "docs", "review"] as const;
+const STEPS = ["email", "otp", "lang", "name", "phone", "place", "crops", "bank", "docs", "review"] as const;
 
 export function RegisterWizard({ crops }: { crops: Crop[] }) {
   const hydrated = useHydrated();
@@ -51,7 +51,7 @@ function Wizard({ crops }: { crops: Crop[] }) {
   const [member, setMember] = useState(false);
   const errorText = useErrorText();
   const [uploadingDoc, setUploadingDoc] = useState<string | null>(null);
-  const smsLive = useSmsLive();
+  const codesLive = useCodesLive();
   const [gps, setGps] = useState<"" | "busy" | "denied" | "failed">("");
 
   async function useFarmLocation() {
@@ -96,14 +96,14 @@ function Wizard({ crops }: { crops: Crop[] }) {
     setError("");
     try {
       switch (key) {
-        case "phone":
+        case "email":
           setBusy(true);
-          await sendOtp(d.phone ?? "");
+          await sendOtp(d.email ?? "");
           return go(step + 1);
         case "otp":
           setBusy(true);
           {
-            const session = await verifyOtp(d.phone ?? "", otp);
+            const session = await verifyOtp(d.email ?? "", otp);
             if (session.role !== "applicant") return setMember(true);
           }
           update({ verified: true, step: step + 1 });
@@ -112,6 +112,9 @@ function Wizard({ crops }: { crops: Crop[] }) {
           return go(step + 1);
         case "name":
           if (!d.name?.trim()) return setError(t("required"));
+          return go(step + 1);
+        case "phone":
+          if (!/^[6-9]\d{9}$/.test(d.phone ?? "")) return setError(t("phoneInvalid"));
           return go(step + 1);
         case "place":
           if (!d.village?.trim() || !d.district?.trim() || !d.state?.trim()) return setError(t("required"));
@@ -126,7 +129,7 @@ function Wizard({ crops }: { crops: Crop[] }) {
         case "docs":
           return go(step + 1);
         case "review": {
-          if (getSession()?.phone !== d.phone) {
+          if (getSession()?.email !== d.email?.trim().toLowerCase()) {
             update({ step: 0, verified: false });
             return setError(t("signInAgain"));
           }
@@ -171,8 +174,9 @@ function Wizard({ crops }: { crops: Crop[] }) {
   }
 
   const questions: Record<(typeof STEPS)[number], string> = {
+    email: t("emailQ"),
     phone: t("phoneQ"),
-    otp: t("otpQ", { phone: d.phone ?? "" }),
+    otp: t("otpQ", { email: d.email ?? "" }),
     lang: t("langQ"),
     name: t("nameQ"),
     place: t("placeQ"),
@@ -182,14 +186,15 @@ function Wizard({ crops }: { crops: Crop[] }) {
     review: t("reviewQ"),
   };
   const helps: Partial<Record<(typeof STEPS)[number], React.ReactNode>> = {
+    email: t("emailHelp"),
     phone: t("phoneHelp"),
-    otp: smsLive ? t("otpSent") : <span className="border-l-4 border-ink bg-slot px-2 font-semibold">{t("otpHelp")}</span>,
+    otp: codesLive ? t("otpSent") : <span className="border-l-4 border-ink bg-slot px-2 font-semibold">{t("otpHelp")}</span>,
     name: t("nameHelp"),
     crops: t("cropsHelp"),
     docs: t("docsHelp"),
   };
   const actionLabel =
-    key === "phone" ? t("sendCode") : key === "otp" ? t("verify") : key === "review" ? (busy ? t("submitting") : t("submit")) : busy ? c("working") : c("continue");
+    key === "email" ? t("sendCode") : key === "otp" ? t("verify") : key === "review" ? (busy ? t("submitting") : t("submit")) : busy ? c("working") : c("continue");
 
   const err = error ? <ErrorNote id="reg-error">{error}</ErrorNote> : null;
   const errProps = { invalid: !!error, "aria-describedby": error ? "reg-error" : undefined };
@@ -206,6 +211,14 @@ function Wizard({ crops }: { crops: Crop[] }) {
         backLabel={c("back")}
         action={<BigButton disabled={busy}>{actionLabel}</BigButton>}
       >
+        {key === "email" && (
+          <>
+            <label htmlFor="r-email" className="sr-only">{t("emailQ")}</label>
+            <FarmInput id="r-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="name@gmail.com" value={d.email ?? ""} onChange={(e) => update({ email: e.target.value.trim() })} {...errProps} />
+            {err}
+          </>
+        )}
+
         {key === "phone" && (
           <>
             <label htmlFor="r-phone" className="sr-only">{t("phoneQ")}</label>
@@ -222,7 +235,7 @@ function Wizard({ crops }: { crops: Crop[] }) {
             <label htmlFor="r-otp" className="sr-only">{questions.otp}</label>
             <FarmInput id="r-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} className="rate text-center !text-4xl tracking-[0.4em]" {...errProps} />
             {err}
-            <button type="button" className="mt-4 h-12 font-semibold underline underline-offset-4" onClick={() => { setOtp(""); setError(""); sendOtp(d.phone ?? "").catch((x) => setError(errorText(x))); }}>
+            <button type="button" className="mt-4 h-12 font-semibold underline underline-offset-4" onClick={() => { setOtp(""); setError(""); sendOtp(d.email ?? "").catch((x) => setError(errorText(x))); }}>
               {t("resend")}
             </button>
           </>
@@ -344,13 +357,14 @@ function Wizard({ crops }: { crops: Crop[] }) {
             <dl className="border-t-2 border-ink">
               {(
                 [
-                  [t("phoneQ"), `+91 ${d.phone}`, 0],
+                  [t("emailQ"), d.email, 0],
                   [t("langQ"), localeNames[(d.language ?? locale) as AppLocale], 2],
                   [t("nameQ"), d.name, 3],
-                  [t("placeQ"), [d.village, d.mandal, d.district, d.state, d.pincode].filter(Boolean).join(", ") + (d.lat != null ? `. ${t("farmLocated")}` : ""), 4],
-                  [t("cropsQ"), (d.crops ?? []).map((k) => pick(crops.find((x) => x.key === k)!.name, locale)).join(", "), 5],
-                  [t("bankQ"), d.upi || (d.bankAccount ? `A/c ••${d.bankAccount.slice(-4)}, ${d.ifsc}` : ""), 6],
-                  [t("docsQ"), Object.values(d.docs ?? {}).filter(Boolean).length + " / 3", 7],
+                  [t("phoneQ"), d.phone ? `+91 ${d.phone}` : "", 4],
+                  [t("placeQ"), [d.village, d.mandal, d.district, d.state, d.pincode].filter(Boolean).join(", ") + (d.lat != null ? `. ${t("farmLocated")}` : ""), 5],
+                  [t("cropsQ"), (d.crops ?? []).map((k) => pick(crops.find((x) => x.key === k)!.name, locale)).join(", "), 6],
+                  [t("bankQ"), d.upi || (d.bankAccount ? `A/c ••${d.bankAccount.slice(-4)}, ${d.ifsc}` : ""), 7],
+                  [t("docsQ"), Object.values(d.docs ?? {}).filter(Boolean).length + " / 3", 8],
                 ] as [string, string | undefined, number][]
               ).map(([q, a, s]) => (
                 <div key={q} className="flex items-start justify-between gap-3 border-b-2 border-ink py-3">

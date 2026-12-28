@@ -59,7 +59,7 @@ async def upload(
     if found is None or (kind == "photo" and found[0] == "application/pdf"):
         raise ApiError(415, "bad_type", "Use a JPG, PNG or WebP photo" + (" or a PDF." if kind == "doc" else "."))
     item = models.Upload(
-        id=secrets.token_hex(16), owner_phone=caller.phone, kind=kind, mime=found[0], size=len(data), created_at=now()
+        id=secrets.token_hex(16), owner=caller.email, kind=kind, mime=found[0], size=len(data), created_at=now()
     )
     path = upload_path(item)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -88,17 +88,17 @@ def get_file(upload_id: str, db: DbDep, caller=Depends(_optional_caller)):  # no
     if item.kind == "photo":
         return FileResponse(upload_path(item), media_type=item.mime,
                             headers={"Cache-Control": "public, max-age=31536000, immutable"})
-    if caller is None or (caller.role != "staff" and caller.phone != item.owner_phone):
+    if caller is None or (caller.role != "staff" and caller.email != item.owner):
         raise not_found("File")  # don't reveal that a private document exists
     return FileResponse(upload_path(item), media_type=item.mime, headers={"Cache-Control": "private, no-store"})
 
 
-def owned_uploads(db, caller_phone: str, ids: list[str], kinds: tuple[str, ...]) -> list[models.Upload]:
+def owned_uploads(db, caller_email: str, ids: list[str], kinds: tuple[str, ...]) -> list[models.Upload]:
     """The caller's own uploads with these ids, or a 422 naming the first that isn't."""
     out = []
     for upload_id in ids:
         item = db.get(models.Upload, upload_id)
-        if item is None or item.owner_phone != caller_phone or item.kind not in kinds:
+        if item is None or item.owner != caller_email or item.kind not in kinds:
             raise ApiError(422, "bad_upload", "Upload the file again; this one wasn't found.")
         out.append(item)
     return out

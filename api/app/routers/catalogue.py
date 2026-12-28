@@ -107,5 +107,5 @@ def public_settings():
     return PublicSettingsOut(
         commission_percent=s.commission_percent, payout_days=s.payout_days,
         payment_hold_minutes=s.payment_hold_minutes,
-        sms_live=s.otp_provider != "console" and bool(s.fast2sms_api_key),
+        codes_live=s.otp_provider != "console" and bool(s.smtp_user and s.smtp_password),
     )

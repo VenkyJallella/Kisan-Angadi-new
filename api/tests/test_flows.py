@@ -120,12 +120,11 @@ def upload(client, headers, kind="doc", data=b"\xff\xd8\xff\xe0 fake jpeg"):
 
 
 def test_registration_to_membership(client, staff):
-    phone = "9000055555"
-    applicant = sign_in(client, phone)
+    applicant = sign_in(client, "ramaiah@example.com")
     id_doc, land_doc = (upload(client, applicant).json()["id"] for _ in range(2))
     assert client.get("/v1/farmer/listings", headers=applicant).status_code == 403
     reg = {
-        "name": "Ramaiah K.", "village": "Tenali", "mandal": "Tenali", "district": "Guntur",
+        "name": "Ramaiah K.", "phone": "9000055555", "village": "Tenali", "mandal": "Tenali", "district": "Guntur",
         "state": "Andhra Pradesh", "pincode": "522201", "lat": 16.2391, "lng": 80.6401, "language": "te",
         "crops": ["turmeric", "chilli"], "upi": "ramaiah@okaxis",
         "docs": {"id": id_doc, "land": land_doc},
@@ -146,6 +145,7 @@ def test_registration_to_membership(client, staff):
     # The same session is now a member farmer.
     me = client.get("/v1/auth/me", headers=applicant).json()
     assert me["role"] == "farmer" and me["farmer"]["district"] == "Guntur"
+    assert decided.json()["email"] == "ramaiah@example.com"
     # The farm's GPS carries over, rounded to about 1 km, so buyers nearby find this farmer at once.
     f = me["farmer"]
     assert (f["mandal"], f["lat"], f["lng"]) == ("Tenali", 16.24, 80.64)

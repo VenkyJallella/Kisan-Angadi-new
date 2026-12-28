@@ -6,8 +6,8 @@ export interface PublicSettings {
   commissionPercent: number;
   payoutDays: number;
   paymentHoldMinutes: number;
-  /** Sign-in codes go out by SMS; otherwise the development code (123456) works. */
-  smsLive?: boolean;
+  /** Sign-in codes are emailed; otherwise the development code (123456) works. */
+  codesLive?: boolean;
 }
 
 /** Fills {commission} and {payoutDays} in text taken with t.raw() (lists of steps, FAQs, policies). */

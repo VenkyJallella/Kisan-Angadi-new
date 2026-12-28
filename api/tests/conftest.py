@@ -7,8 +7,8 @@ _tmp = Path(tempfile.mkdtemp())
 os.environ.update(
     KA_ENV="test",
     KA_DATABASE_URL=f"sqlite:///{(_tmp / 'test.db').as_posix()}",
-    KA_SEED_FARMER_PHONE="9876500001",
-    KA_SEED_STAFF_PHONE="9876500002",
+    KA_SEED_FARMER_EMAIL="lakshmamma@example.com",
+    KA_SEED_STAFF_EMAIL="staff@example.com",
     KA_OTP_PROVIDER="console",
     KA_DEV_OTP="123456",
     KA_RAZORPAY_KEY_ID="rzp_test_fake",
@@ -30,8 +30,8 @@ from app.errors import ApiError  # noqa: E402
 from app.main import app  # noqa: E402
 from app.seed import seed  # noqa: E402
 
-FARMER_PHONE = "9876500001"  # sample farmer Lakshmamma
-STAFF_PHONE = "9876500002"
+FARMER_EMAIL = "lakshmamma@example.com"  # sample farmer Lakshmamma
+STAFF_EMAIL = "staff@example.com"
 
 
 @pytest.fixture
@@ -44,21 +44,21 @@ def client():
         yield c
 
 
-def sign_in(client: TestClient, phone: str) -> dict[str, str]:
-    assert client.post("/v1/auth/otp", json={"phone": phone}).status_code == 200
-    r = client.post("/v1/auth/verify", json={"phone": phone, "code": "123456"})
+def sign_in(client: TestClient, email: str) -> dict[str, str]:
+    assert client.post("/v1/auth/otp", json={"email": email}).status_code == 200
+    r = client.post("/v1/auth/verify", json={"email": email, "code": "123456"})
     assert r.status_code == 200, r.text
     return {"Authorization": f"Bearer {r.json()['token']}"}
 
 
 @pytest.fixture
 def farmer(client):
-    return sign_in(client, FARMER_PHONE)
+    return sign_in(client, FARMER_EMAIL)
 
 
 @pytest.fixture
 def staff(client):
-    return sign_in(client, STAFF_PHONE)
+    return sign_in(client, STAFF_EMAIL)
 
 
 class FakeRazorpay:

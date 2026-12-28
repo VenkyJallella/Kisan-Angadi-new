@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ApiError, OfflineError, sendOtp, signOut, useSmsLive, ValidationError, verifyOtp } from "@/lib/api/client";
+import { ApiError, OfflineError, sendOtp, signOut, useCodesLive, ValidationError, verifyOtp } from "@/lib/api/client";
 import { useSession } from "@/lib/api/session";
 import { useHydrated } from "@/lib/api/useHydrated";
 import { ErrorNote } from "@/components/states";
@@ -10,7 +10,7 @@ import { ActionButton } from "./ui";
 /** English-only errors for the staff console. */
 export function staffError(e: unknown): string {
   if (e instanceof OfflineError) return "You're offline. Nothing was saved.";
-  if (e instanceof ValidationError) return "Enter a 10-digit mobile number.";
+  if (e instanceof ValidationError) return e.message === "email" ? "Enter an email address like name@gmail.com." : "Check the highlighted fields.";
   if (e instanceof ApiError) {
     if (e.code === "unreachable") return "The API isn't responding. Is it running?";
     return e.message;
@@ -28,8 +28,8 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
     return (
       <div className="max-w-lg py-10">
         <h1 className="text-3xl font-bold">Staff only</h1>
-        <p className="mt-2 text-lg">This phone ({session.phone}) is signed in, but it is not a staff account.</p>
-        <ActionButton tone="primary" onClick={() => signOut()}>Sign out and use another number</ActionButton>
+        <p className="mt-2 text-lg">{session.email ?? "This account"} is signed in, but it is not a staff account.</p>
+        <ActionButton tone="primary" onClick={() => signOut()}>Sign out and use another email</ActionButton>
       </div>
     );
   }
@@ -37,12 +37,12 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
 }
 
 function StaffSignIn() {
-  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const smsLive = useSmsLive();
+  const codesLive = useCodesLive();
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -50,10 +50,10 @@ function StaffSignIn() {
     setBusy(true);
     try {
       if (!sent) {
-        await sendOtp(phone);
+        await sendOtp(email);
         setSent(true);
       } else {
-        await verifyOtp(phone, code);
+        await verifyOtp(email, code);
       }
     } catch (x) {
       setError(x instanceof ApiError && x.code.startsWith("otp_") ? `${x.message}` : staffError(x));
@@ -66,22 +66,22 @@ function StaffSignIn() {
   return (
     <form onSubmit={submit} noValidate className="max-w-md py-10">
       <h1 className="text-3xl font-bold">Staff sign-in</h1>
-      <p className="mt-2 text-lg text-ink-soft">Use the mobile number registered as a staff account.</p>
-      <label htmlFor="st-phone" className="mt-6 block font-semibold">Mobile number</label>
-      <input id="st-phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={phone} disabled={sent} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} className={input} />
+      <p className="mt-2 text-lg text-ink-soft">Use the email registered as a staff account.</p>
+      <label htmlFor="st-email" className="mt-6 block font-semibold">Email</label>
+      <input id="st-email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} disabled={sent} onChange={(e) => setEmail(e.target.value.trim())} className={input} />
       {sent ? (
         <>
-          <label htmlFor="st-code" className="mt-4 block font-semibold">Code sent by SMS</label>
+          <label htmlFor="st-code" className="mt-4 block font-semibold">Code from the email</label>
           <input id="st-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className={`${input} rate tracking-[0.3em]`} />
           <p className="mt-2 border-l-4 border-ink bg-slot px-2 font-semibold">
-            {smsLive ? "We've sent a 6-digit code by SMS." : "Mocked in development: the code is 123456."}
+            {codesLive ? "We've emailed you a 6-digit code. Check spam if it isn't in the inbox." : "Mocked in development: the code is 123456."}
           </p>
         </>
       ) : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       <div className="mt-5 flex gap-2">
         <ActionButton tone="primary" type="submit" disabled={busy}>{busy ? "Working…" : sent ? "Sign in" : "Send code"}</ActionButton>
-        {sent ? <ActionButton onClick={() => { setSent(false); setCode(""); setError(""); }}>Change number</ActionButton> : null}
+        {sent ? <ActionButton onClick={() => { setSent(false); setCode(""); setError(""); }}>Change email</ActionButton> : null}
       </div>
     </form>
   );

@@ -41,10 +41,12 @@ Marketplace for **Kisan Angadi Farmer Producer Company Limited**: member farmers
 - `src/proxy.ts` (Next 16's name for middleware) handles locale redirects.
 
 ## Rules
-- Sample records are labelled "Sample data" in the UI. Sign-in codes go out by SMS through Fast2SMS (`api/app/sms.py`)
-  once `KA_OTP_PROVIDER=fast2sms` and the key are set; until then the code is mocked (123456), so sign-in, the farmer
-  app, staff console, registration and uploads sit behind the site password (deploy/Caddyfile). `/settings` reports
-  `smsLive`, and the sign-in screens only mention 123456 when it is false.
+- Sample records are labelled "Sample data" in the UI. Sign-in is by email: a 6-digit code sent over SMTP
+  (`api/app/mailer.py`, Gmail app password) once `KA_OTP_PROVIDER=email` and `KA_SMTP_USER`/`KA_SMTP_PASSWORD` are set.
+  The login is the lowercased email (DB columns still named `phone`/`owner_phone`); the phone stays a contact number.
+  Until mail is set the code is mocked (123456), so sign-in, the farmer app, staff console, registration and uploads
+  sit behind the site password (deploy/Caddyfile). `/settings` reports `codesLive`, and the sign-in screens only
+  mention 123456 when it is false. Staff come from `KA_SEED_STAFF_EMAIL`.
 - Payments are real: Razorpay only, no COD (`api/app/payments.py`). Unpaid orders hold stock 30 min, farmers see only
   paid orders, declines and cancels refund automatically. Uploads are stored under `KA_UPLOAD_DIR`; photos are public,
   documents staff/owner only. New DB columns need a server_default (`add_missing_columns` in `api/app/db.py`).

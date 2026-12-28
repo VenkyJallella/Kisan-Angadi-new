@@ -38,7 +38,7 @@ export function VerificationQueue({ cropNames }: { cropNames: Record<string, str
     setMsg(null);
     try {
       await decideApplication(a.id, status, note);
-      setMsg({ ok: true, text: status === "approved" ? `${a.name} approved. They can now sign in to the farmer app with this phone.` : status === "rejected" ? `${a.name} rejected.` : `Asked ${a.name} for more information${note ? `: ${note}` : ""}.` });
+      setMsg({ ok: true, text: status === "approved" ? `${a.name} approved. They can now sign in to the farmer app with their email.` : status === "rejected" ? `${a.name} rejected.` : `Asked ${a.name} for more information${note ? `: ${note}` : ""}.` });
       setNote("");
       setOpenId(null);
     } catch (x) {
@@ -123,7 +123,8 @@ export function VerificationQueue({ cropNames }: { cropNames: Record<string, str
               <h2 id="detail" className="text-2xl font-bold">{open.name}</h2>
               <button type="button" onClick={() => setOpenId(null)} className="h-12 px-2 font-semibold underline">Close</button>
             </div>
-            <p className="text-ink-soft">{[open.phone, open.village, open.mandal, open.district, open.pincode].filter(Boolean).join(", ")}</p>
+            <p className="break-all text-ink-soft">{open.email}</p>
+            <p className="text-ink-soft">{[open.phone ? `+91 ${open.phone}` : null, open.village, open.mandal, open.district, open.pincode].filter(Boolean).join(", ")}</p>
             {open.payTo ? <p className="mt-1">Pay to: <span className="stencil">{open.payTo}</span></p> : null}
             {open.note ? <p className="mt-2 border-l-4 border-turmeric pl-2">{open.note}</p> : null}
             <div className="mt-4 grid grid-cols-3 gap-2">

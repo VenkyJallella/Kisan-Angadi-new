@@ -50,7 +50,7 @@ def add_listing(body: NewListingIn, caller: FarmerDep, db: DbDep):
         raise ApiError(422, "unknown_crop", "Pick a crop from the list.")
     if body.harvested_on > today() or body.harvested_on < today() - timedelta(days=365):
         raise ApiError(422, "bad_date", "Harvest date must be within the last year.")
-    photos = owned_uploads(db, caller.phone, body.photo_ids, ("photo",))
+    photos = owned_uploads(db, caller.email, body.photo_ids, ("photo",))
     listing = models.Listing(
         id=new_id(db, models.Listing, f"{crop.key}-", 5), crop_key=crop.key, farmer_id=caller.farmer_id,
         variety=body.variety, quantity=body.quantity, unit=body.unit, price=body.price,

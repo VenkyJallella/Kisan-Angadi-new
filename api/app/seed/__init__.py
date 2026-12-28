@@ -41,7 +41,7 @@ def seed(db: Session) -> bool:
             id=f["id"], name=f["name"], village=f["village"], district=f["district"], state=f["state"],
             verified=f["verified"], member_since=f["memberSince"], story=f.get("story") or {},
             crops=f["crops"], acres=f["acres"], sample=True,
-            phone=s.seed_farmer_phone if f["id"] == "lakshmamma" else None,
+            email=s.seed_farmer_email if f["id"] == "lakshmamma" else None,
         ))
     db.flush()
 
@@ -134,8 +134,12 @@ def purge_sample(db: Session) -> int:
 
 
 def sync_staff(db: Session) -> None:
-    """Makes sure KA_SEED_STAFF_PHONE is a staff account, on every start (not only the first)."""
-    phone = get_settings().seed_staff_phone
-    if phone and db.get(models.Staff, phone) is None:
-        db.add(models.Staff(phone=phone, name="Staff"))
-        db.commit()
+    """Makes sure KA_SEED_STAFF_EMAIL is a staff account, on every start (not only the first)."""
+    email = (get_settings().seed_staff_email or "").strip().lower()
+    if email and db.get(models.Staff, email) is None:
+        db.add(models.Staff(login=email, name="Staff"))
+    # Sign-in moved from phone to email: phone staff accounts, sessions and codes no longer apply.
+    for model in (models.Staff, models.AuthSession, models.OtpChallenge):
+        for row in db.scalars(select(model).where(~model.login.contains("@"))).all():
+            db.delete(row)
+    db.commit()

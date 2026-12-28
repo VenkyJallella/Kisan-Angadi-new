@@ -32,8 +32,8 @@ The web build prerenders pages from the API, so the script starts the API first 
 
 ## Going public
 
-1. Connect a DLT-registered SMS gateway in `api/app/sms.py`, then set `KA_OTP_PROVIDER=sms` and `KA_ENV=prod`.
-2. Set `KA_SEED_SAMPLE_DATA=false` and remove the seed phones. Add real staff accounts.
+1. Set `KA_OTP_PROVIDER=email`, `KA_SMTP_USER` and `KA_SMTP_PASSWORD` (Gmail app password), then `KA_ENV=prod`.
+2. Set `KA_SEED_SAMPLE_DATA=false` and `KA_SEED_STAFF_EMAIL`. Add real staff accounts.
 3. Real payments and document uploads. Fill the remaining `[PLACEHOLDERS]` (WhatsApp, office address, policy terms).
 4. Remove the `import` line from `Caddyfile` and the `X-Robots-Tag` header, then redeploy.
 5. Move from SQLite to Postgres when there is real traffic, and add migrations (Alembic).

@@ -22,6 +22,8 @@ class Farmer(Base):
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
     name: Mapped[str] = mapped_column(String(120))
     phone: Mapped[str | None] = mapped_column(String(15), unique=True)
+    # Signs in with this address (a one-time code is emailed). Optional: staff manage farmers without one.
+    email: Mapped[str | None] = mapped_column(String(254), index=True)
     village: Mapped[str] = mapped_column(String(120))
     district: Mapped[str] = mapped_column(String(120), index=True)
     state: Mapped[str] = mapped_column(String(80))
@@ -147,6 +149,7 @@ class Application(Base):
     id: Mapped[str] = mapped_column(String(12), primary_key=True)
     name: Mapped[str] = mapped_column(String(120))
     phone: Mapped[str] = mapped_column(String(15), index=True)
+    email: Mapped[str | None] = mapped_column(String(254), index=True)  # the address that signed in and applied
     village: Mapped[str] = mapped_column(String(120))
     district: Mapped[str] = mapped_column(String(120))
     state: Mapped[str] = mapped_column(String(80))
@@ -170,13 +173,14 @@ class Application(Base):
 
 class Staff(Base):
     __tablename__ = "staff"
-    phone: Mapped[str] = mapped_column(String(15), primary_key=True)
+    # The sign-in email (the column kept its old name, "phone").
+    login: Mapped[str] = mapped_column("phone", String(254), primary_key=True)
     name: Mapped[str] = mapped_column(String(120))
 
 
 class OtpChallenge(Base):
     __tablename__ = "otp_challenges"
-    phone: Mapped[str] = mapped_column(String(15), primary_key=True)
+    login: Mapped[str] = mapped_column("phone", String(254), primary_key=True)  # the email the code went to
     code_hash: Mapped[str] = mapped_column(String(128))
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
     attempts: Mapped[int] = mapped_column(Integer, default=0)
@@ -187,7 +191,7 @@ class OtpChallenge(Base):
 class AuthSession(Base):
     __tablename__ = "sessions"
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
-    phone: Mapped[str] = mapped_column(String(15), index=True)
+    login: Mapped[str] = mapped_column("phone", String(254), index=True)  # the signed-in email
     role: Mapped[str] = mapped_column(String(10))  # farmer | staff | applicant
     farmer_id: Mapped[str | None] = mapped_column(ForeignKey("farmers.id"))
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
@@ -206,7 +210,7 @@ class Upload(Base):
 
     __tablename__ = "uploads"
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
-    owner_phone: Mapped[str] = mapped_column(String(15), index=True)
+    owner: Mapped[str] = mapped_column("owner_phone", String(254), index=True)  # who uploaded it (sign-in email)
     kind: Mapped[str] = mapped_column(String(10))  # photo (public) | doc (staff and owner only)
     mime: Mapped[str] = mapped_column(String(40))
     size: Mapped[int] = mapped_column(Integer)

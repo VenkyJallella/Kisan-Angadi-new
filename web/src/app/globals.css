@@ -4,16 +4,16 @@
    Kisan Angadi tokens. Source of truth: /DESIGN.md
    ------------------------------------------------------------------ */
 @theme {
-  --color-enamel: #1f3fa8;
-  --color-enamel-deep: #18338a; /* shutter slat lines only */
+  --color-enamel: #1a532b; /* paddy-field green */
+  --color-enamel-deep: #13421f; /* shutter slat lines only */
   --color-turmeric: #f5b700;
-  --color-leaf: #1e6b3a;
+  --color-leaf: #3b7417; /* young-shoot green: lighter and yellower than enamel */
   --color-chilli: #c8281e;
-  --color-limewash: #f5f7f6;
-  --color-ink: #16202b;
-  --color-ink-soft: #46515c; /* 7.9:1 on limewash */
-  --color-rule: #c9d1cd;
-  --color-slot: #e4e9e6;
+  --color-limewash: #f3f6ec;
+  --color-ink: #14231a;
+  --color-ink-soft: #475848; /* 7.0:1 on limewash */
+  --color-rule: #c6d1bd;
+  --color-slot: #e2e9d8;
 
   --font-sans: var(--font-anek-latin), var(--font-anek-kannada), var(--font-anek-devanagari), var(--font-anek-telugu), system-ui, sans-serif;
 
@@ -124,7 +124,7 @@ html[data-shutter="play"] .shutter {
 }
 .slats {
   background-color: var(--color-enamel);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='30'%3E%3Crect y='0' width='8' height='2' fill='%2318338a'/%3E%3Crect y='15' width='8' height='1' fill='%23274bbb'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='30'%3E%3Crect y='0' width='8' height='2' fill='%2313421f'/%3E%3Crect y='15' width='8' height='1' fill='%232a6a3a'/%3E%3C/svg%3E");
 }
 /* Crate face: horizontal slat rules every 20px */
 .crate-slats {

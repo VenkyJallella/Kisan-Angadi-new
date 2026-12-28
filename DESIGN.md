@@ -9,7 +9,7 @@ The site is a village shop opening for the day. We borrow from real things: hand
 rolling shutters, gunny-sack stencils, stacked crates and the market rate board. They become a sharp,
 flat, modern layout, not a rustic or vintage theme. No paper textures, no distressing, no fake wood.
 
-**Signature moment, used once.** On the first homepage visit, an enamel-blue shutter painted with
+**Signature moment, used once.** On the first homepage visit, an enamel-green shutter painted with
 "Kisan Angadi / ಕಿಸಾನ್ ಅಂಗಡಿ" rolls up in 1.15 s to reveal the produce.
 - The real page is in the HTML underneath. The shutter is `aria-hidden`.
 - An inline script decides before first paint (`html[data-shutter="play"|"skip"]`). It skips the shutter
@@ -20,14 +20,14 @@ flat, modern layout, not a rustic or vintage theme. No paper textures, no distre
 
 | Token | Hex | Use |
 |---|---|---|
-| `enamel` | `#1F3FA8` | Brand, signboards, large painted areas |
+| `enamel` | `#1A532B` | Brand, signboards, large painted areas. Deep paddy-field green |
 | `turmeric` | `#F5B700` | Main action. Text on it is **always ink** |
-| `leaf` | `#1E6B3A` | Verified and success **only** |
+| `leaf` | `#3B7417` | Verified and success **only**. Young-shoot green, kept apart from enamel |
 | `chilli` | `#C8281E` | Errors and urgent low stock **only** |
-| `limewash` | `#F5F7F6` | Page background |
-| `ink` | `#16202B` | Text, rules, shelf planks |
-| `ink-soft` | `#46515C` | Secondary text on limewash |
-| `rule` / `slot` | `#C9D1CD` / `#E4E9E6` | Hairlines, photo slots |
+| `limewash` | `#F3F6EC` | Page background |
+| `ink` | `#14231A` | Text, rules, shelf planks |
+| `ink-soft` | `#475848` | Secondary text on limewash |
+| `rule` / `slot` | `#C6D1BD` / `#E2E9D8` | Hairlines, photo slots |
 
 Big flat areas of colour. No gradients, no shadows, no transparency effects.
 
@@ -35,17 +35,17 @@ Big flat areas of colour. No gradients, no shadows, no transparency effects.
 
 | Text on background | Ratio | OK for |
 |---|---|---|
-| ink on limewash | 15.3 | all |
-| limewash/white on enamel | 8.4 / 9.0 | all |
+| ink on limewash | 14.9 | all |
+| limewash/white on enamel | 8.3 / 9.1 | all |
 | ink on turmeric | 9.1 | all |
 | turmeric on ink | 9.1 | all |
 | turmeric on enamel | 5.0 | all (AA) |
-| enamel on limewash | 8.4 | all |
-| leaf on limewash | 6.1 | all |
-| limewash on leaf | 6.5 | all |
-| chilli on limewash | 5.2 | all |
-| limewash on chilli | 5.6 | all |
-| **leaf on turmeric** | ~3.8 | **never**: use the filled leaf badge instead |
+| enamel on limewash | 8.3 | all |
+| leaf on limewash | 5.2 | all |
+| limewash on leaf | 5.2 | all |
+| chilli on limewash | 5.1 | all |
+| limewash on chilli | 5.1 | all |
+| **leaf on turmeric** | 3.2 | **never**: use the filled leaf badge instead |
 | **chilli on enamel** | fails | **never** |
 
 ## Type

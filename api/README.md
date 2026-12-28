@@ -17,22 +17,22 @@ uv run uvicorn app.main:app --reload --port 8000
 
 ## Mocked in development
 
-- **OTP**: no SMS is sent. The code is always `123456` (`KA_DEV_OTP`), and it is logged on the console.
-  This mode is refused when `KA_ENV=prod`. A real gateway goes in `app/sms.py`.
+- **OTP**: no email is sent. The code is always `123456` (`KA_DEV_OTP`). Refused when `KA_ENV=prod`.
+  `KA_OTP_PROVIDER=email` plus `KA_SMTP_USER`/`KA_SMTP_PASSWORD` sends real codes (`app/mailer.py`).
 - **Payments**: checkout records the buyer's choice (UPI, card, cash); no money moves.
   Staff mark payouts as paid by hand.
 - **Uploads**: registration and new listings accept file names only; nothing is stored.
 
 ## Try it
 
-| Who | Phone (from `.env`) | Can |
+| Who | Email (from `.env`) | Can |
 | --- | --- | --- |
-| Sample farmer Lakshmamma | 9876500001 | `/v1/farmer/*`: list produce, answer orders, see payouts |
-| Sample staff | 9876500002 | `/v1/admin/*`: verify farmers, approve lots, move orders, record payouts |
-| Any other phone | anything valid | apply for membership (`POST /v1/applications`) |
+| Sample farmer Lakshmamma | lakshmamma@example.com | `/v1/farmer/*`: list produce, answer orders, see payouts |
+| Sample staff | staff@example.com | `/v1/admin/*`: verify farmers, approve lots, move orders, record payouts |
+| Any other email | anything valid | apply for membership (`POST /v1/applications`) |
 
-Sign in with `POST /v1/auth/otp {"phone"}` then `POST /v1/auth/verify {"phone","code"}`, and send
-`Authorization: Bearer <token>`. The role comes from the phone and is re-checked on every request,
+Sign in with `POST /v1/auth/otp {"email"}` then `POST /v1/auth/verify {"email","code"}`, and send
+`Authorization: Bearer <token>`. The role comes from the email and is re-checked on every request,
 so an approved applicant becomes a farmer straight away.
 
 ## Endpoints (all under `/v1`)
@@ -63,7 +63,7 @@ translated message. Validation errors are FastAPI's standard 422.
 ## Before production
 
 - Alembic migrations instead of `create_all`; Postgres via `KA_DATABASE_URL`.
-- An SMS gateway (DLT-registered sender and template), a payment gateway, and file storage for documents and photos.
+- A payment gateway, and file storage for documents and photos.
 - Set the real commission and payout days, and `KA_SEED_SAMPLE_DATA=false`.
 - Sample data: edit `app/seed/sample.json`; it is the only copy. Delete `kisan_angadi.db` to reseed.
 
