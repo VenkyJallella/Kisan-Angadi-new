@@ -115,3 +115,11 @@ def no_network_geocoding(monkeypatch):
     from app import geo
 
     monkeypatch.setattr(geo, "_fetch", lambda query: None)
+
+
+@pytest.fixture(autouse=True)
+def fresh_throttle():
+    """Each test starts with no sign-in codes sent from this test client's address."""
+    from app import throttle
+
+    throttle.reset()

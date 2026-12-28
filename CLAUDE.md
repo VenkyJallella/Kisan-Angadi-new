@@ -31,7 +31,7 @@ Marketplace for **Kisan Angadi Farmer Producer Company Limited**: member farmers
   Otherwise `api/app/geo.py` looks it up (village, then pincode, then district) via OpenStreetMap; `located_by` says which.
 - `api/`: FastAPI backend (see [api/README.md](api/README.md)). SQLAlchemy + SQLite in dev, camelCase JSON matching
   `web/src/lib/types.ts`. Run `uv run pytest` and `uv run ruff check app tests` in `api/` before calling work done.
-- `deploy/`: Docker Compose + Caddy for the VPS at kisanangadi.in (password-protected preview). See deploy/README.md.
+- `deploy/`: Docker Compose + Caddy for the VPS at kisanangadi.in (public since 2026-12-28). See deploy/README.md.
 - `site/`: old static prototype, superseded.
 
 ## i18n
@@ -44,8 +44,9 @@ Marketplace for **Kisan Angadi Farmer Producer Company Limited**: member farmers
 - Sample records are labelled "Sample data" in the UI. Sign-in is by email: a 6-digit code sent over SMTP
   (`api/app/mailer.py`, Gmail app password) once `KA_OTP_PROVIDER=email` and `KA_SMTP_USER`/`KA_SMTP_PASSWORD` are set.
   The login is the lowercased email (DB columns still named `phone`/`owner_phone`); the phone stays a contact number.
-  Until mail is set the code is mocked (123456), so sign-in, the farmer app, staff console, registration and uploads
-  sit behind the site password (deploy/Caddyfile). `/settings` reports `codesLive`, and the sign-in screens only
+  Live on the VPS since 2026-12-28, and the site is public (no site password). Sends are limited per address,
+  per visitor and per day (`api/app/throttle.py`). If codes ever go back to the mocked 123456, re-lock those
+  routes in deploy/Caddyfile first. `/settings` reports `codesLive`, and the sign-in screens only
   mention 123456 when it is false. Staff come from `KA_SEED_STAFF_EMAIL`.
 - Payments are real: Razorpay only, no COD (`api/app/payments.py`). Unpaid orders hold stock 30 min, farmers see only
   paid orders, declines and cancels refund automatically. Uploads are stored under `KA_UPLOAD_DIR`; photos are public,

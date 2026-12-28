@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     otp_ttl_minutes: int = 10
     otp_max_attempts: int = 5
     otp_max_sends_per_hour: int = 5
+    otp_max_sends_per_ip_hour: int = 10  # one visitor, any addresses
+    otp_max_sends_per_day: int = 400  # whole site; Gmail allows about 500 a day
     session_days: int = 30
 
     # Email for sign-in codes. Gmail: smtp.gmail.com, port 587, the address and a Google "app password".

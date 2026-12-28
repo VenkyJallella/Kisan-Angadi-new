@@ -1,9 +1,9 @@
 """Email sign-in. One flow for farmers, applicants and staff; the address decides the role."""
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Request, Response
 from sqlalchemy import select
 
-from .. import models
+from .. import models, throttle
 from ..schemas import MeOut, OtpIn, OtpSentOut, SessionOut, VerifyIn, farmer_out
 from ..security import CallerDep, DbDep, check_otp, create_session, end_session, start_otp
 
@@ -11,8 +11,9 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/otp", response_model=OtpSentOut)
-def send_code(body: OtpIn, db: DbDep):
+def send_code(body: OtpIn, db: DbDep, request: Request):
     """Emails a 6-digit code. MOCKED in development: nothing is sent and the code is KA_DEV_OTP."""
+    throttle.check_send(request.client.host if request.client else "unknown")
     return OtpSentOut(expires_in_seconds=start_otp(db, body.email))
 
 

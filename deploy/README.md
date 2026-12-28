@@ -2,15 +2,14 @@
 
 One server runs three containers with Docker Compose:
 
-- **caddy**: HTTPS for `kisanangadi.in` (certificates are automatic), redirects `www`, and asks for the site password.
+- **caddy**: HTTPS for `kisanangadi.in` (certificates are automatic) for both `kisanangadi.in` and `www`.
 - **web**: the Next.js site. **api**: FastAPI with SQLite in the `api-data` volume, served at `https://kisanangadi.in/api/v1`.
 
-## Preview mode (current)
+## Status
 
-Sign-in codes, payments and uploads are still mocked, so the whole site is behind one password (user `kisan`)
-and tells search engines not to index it. The password is created on the first deploy and saved on the server in
-`/opt/kisan-angadi/deploy/site-password.txt`. The app sends its sign-in token in `X-Session-Token`, so it does not
-clash with the password's `Authorization` header.
+The site is public. Sign-in codes go out by email (Gmail app password in `api.env`), with send limits in
+`api/app/throttle.py`. The old site password file (`site-password.txt`) is no longer used. The app sends its
+sign-in token in `X-Session-Token`.
 
 ## First time
 

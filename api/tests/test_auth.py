@@ -102,3 +102,8 @@ def test_real_code_is_emailed_and_only_that_code_works(client, monkeypatch):
     assert r.status_code == 502 and r.json()["error"]["code"] == "mail_failed"
     monkeypatch.setattr(s, "smtp_password", "")
     assert client.post("/v1/auth/otp", json={"email": "sita@example.com"}).json()["error"]["code"] == "mail_off"
+
+
+def test_one_visitor_cannot_mail_many_addresses(client):
+    codes = [client.post("/v1/auth/otp", json={"email": f"x{i}@example.com"}).status_code for i in range(11)]
+    assert codes == [200] * 10 + [429]
