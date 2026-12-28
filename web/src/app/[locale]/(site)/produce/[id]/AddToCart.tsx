@@ -29,8 +29,8 @@ export function QtyStepper({
   describedBy?: string;
 }) {
   return (
-    <div className={`flex w-full max-w-xs border-2 ${invalid ? "border-chilli" : "border-ink"}`}>
-      <button type="button" aria-label={labels.decrease} onClick={() => onChange(Math.max(min, value - step))} className="h-14 w-14 shrink-0 bg-slot text-2xl font-bold">
+    <div className={`flex w-full max-w-[15rem] border-2 ${invalid ? "border-chilli" : "border-ink"}`}>
+      <button type="button" aria-label={labels.decrease} onClick={() => onChange(Math.max(min, value - step))} className="h-12 w-12 shrink-0 bg-slot text-xl font-bold">
         −
       </button>
       <input
@@ -42,9 +42,9 @@ export function QtyStepper({
         aria-describedby={describedBy}
         value={Number.isFinite(value) ? value : ""}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="rate h-14 min-w-0 flex-1 bg-limewash text-center text-3xl [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+        className="rate h-12 min-w-0 flex-1 bg-limewash text-center text-2xl [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
       />
-      <button type="button" aria-label={labels.increase} onClick={() => onChange(value + step)} className="h-14 w-14 shrink-0 bg-slot text-2xl font-bold">
+      <button type="button" aria-label={labels.increase} onClick={() => onChange(value + step)} className="h-12 w-12 shrink-0 bg-slot text-xl font-bold">
         +
       </button>
     </div>
@@ -85,7 +85,7 @@ export function AddToCart({ listingId, unit, price, min, max }: { listingId: str
         setAdded(true);
       }}
     >
-      <label htmlFor="buy-qty" className="block text-lg font-semibold">{t("quantity")} ({c(`unitName.${unit}`)})</label>
+      <label htmlFor="buy-qty" className="block text-base font-semibold">{t("quantity")} ({c(`unitName.${unit}`)})</label>
       <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
         <QtyStepper
           id="buy-qty"
@@ -96,12 +96,12 @@ export function AddToCart({ listingId, unit, price, min, max }: { listingId: str
           invalid={!!error}
           describedBy={error ? "buy-qty-error" : undefined}
         />
-        <p className="text-lg">
-          {t("total")}: <span className="rate text-3xl">₹{formatRupees(Math.max(0, qty) * price, locale)}</span>
+        <p className="text-base">
+          {t("total")}: <span className="rate text-2xl">₹{formatRupees(Math.max(0, qty) * price, locale)}</span>
         </p>
       </div>
       {error ? <ErrorNote id="buy-qty-error">{error}</ErrorNote> : null}
-      <button type="submit" className="mt-5 h-14 w-full bg-turmeric px-6 text-lg font-bold text-ink sm:w-auto">
+      <button type="submit" className="mt-5 h-12 w-full bg-turmeric px-8 text-base font-bold text-ink sm:w-auto">
         {t("add")}
       </button>
     </form>

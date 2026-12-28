@@ -29,7 +29,7 @@ export function PhotoSlot({
       <div className={`relative ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt={alt ?? ""} loading="lazy" className="block h-full w-full object-cover" />
-        <span className={`absolute bottom-0 left-0 m-2 bg-limewash/90 px-1.5 py-0.5 leading-tight text-ink ${compact ? "text-cap" : "text-cap sm:text-base"}`}>
+        <span className={`absolute bottom-0 left-0 m-2 bg-limewash/90 px-1.5 py-0.5 leading-tight text-ink text-cap`}>
           {t("illustrative")}
         </span>
       </div>

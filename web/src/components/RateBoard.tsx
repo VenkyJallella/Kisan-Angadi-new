@@ -29,7 +29,7 @@ export function RateBoard({
       <div className="px-4 py-8 sm:px-8 lg:px-10">
         <div className="flex items-start justify-between gap-4 border-b-4 border-turmeric pb-4">
           <div>
-            <h2 id={id} className="sign text-3xl sm:text-4xl">
+            <h2 id={id} className="sign text-2xl sm:text-3xl">
               {title}
             </h2>
             {subtitle ? <p className="mt-1 text-lg">{subtitle}</p> : null}

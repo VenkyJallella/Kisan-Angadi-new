@@ -194,7 +194,7 @@ export function CheckoutForm({ all, centres }: { all: ListingWithFarmer[]; centr
           </ul>
           <div className="flex items-baseline justify-between px-5 py-4">
             <span className="text-lg font-bold">{cartT("total")}</span>
-            <span className="rate text-5xl text-enamel">₹{formatRupees(subtotal, locale)}</span>
+            <span className="rate text-4xl text-enamel">₹{formatRupees(subtotal, locale)}</span>
           </div>
           <div className="px-5 pb-5">
             {state === "failed" ? <ErrorNote>{t("failed")}</ErrorNote> : null}

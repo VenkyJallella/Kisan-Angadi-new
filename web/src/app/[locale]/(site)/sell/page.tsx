@@ -24,7 +24,7 @@ export default async function SellPage() {
     <>
       <div className="bg-enamel text-limewash">
         <div className="mx-auto max-w-[90rem] px-4 pt-12 pb-14 sm:px-8">
-          <h1 className="sign max-w-5xl text-[clamp(2rem,4.5vw,3.75rem)]">{t("title")}</h1>
+          <h1 className="sign max-w-5xl text-[clamp(1.75rem,3.6vw,3rem)]">{t("title")}</h1>
           <p className="measure mt-6 text-lg sm:text-xl">{t("lede")}</p>
         </div>
       </div>

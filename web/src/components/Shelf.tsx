@@ -27,21 +27,23 @@ export function Shelf({
   const t = useTranslations("common");
   const locale = useLocale();
   const qty = useQtyLabel();
-  const cols = items
-    .map((l) => `minmax(10rem, ${Math.max(1, Math.round(Math.sqrt(approxKg(l)) / 4))}fr)`)
-    .join(" ");
+  const weights = items.map((l) => Math.max(1, Math.round(Math.sqrt(approxKg(l)) / 4)));
+  // A short shelf keeps room for more instead of stretching one lot across the page.
+  const spare = items.length < 4 ? ((4 - items.length) * weights.reduce((a, b) => a + b, 0)) / items.length : 0;
+  const cols = weights.map((w) => `minmax(10rem, ${w}fr)`).concat(spare ? [`minmax(0, ${spare}fr)`] : []).join(" ");
   const H = `h${headingLevel}` as "h2" | "h3";
 
   return (
-    <div className="relative">
+    <div>
       <ul
         className="grid gap-y-5 sm:grid-rows-[auto_auto] sm:gap-x-4 sm:gap-y-0 sm:[grid-template-columns:var(--cols)]"
-        style={{ "--cols": cols } as CSSProperties}
+        style={{ "--cols": cols, "--end": items.length + 1 } as CSSProperties}
       >
-        {items.map((l) => (
+        {items.map((l, i) => (
           <li
             key={l.id}
-            className="grid min-w-0 grid-cols-[7.5rem_minmax(0,1fr)] sm:row-span-2 sm:grid-cols-1 sm:grid-rows-subgrid"
+            style={{ "--col": i + 1 } as CSSProperties}
+            className="grid min-w-0 grid-cols-[7.5rem_minmax(0,1fr)] sm:[grid-row:1/span_2] sm:[grid-column:var(--col)] sm:grid-cols-1 sm:grid-rows-subgrid"
           >
             <PhotoSlot
               hint={l.photoHint}
@@ -71,9 +73,9 @@ export function Shelf({
             </div>
           </li>
         ))}
+        {/* the plank: one piece under every lot on wide screens, and no longer than the lots */}
+        <li aria-hidden="true" className="hidden h-3 self-start bg-ink sm:block sm:[grid-row:2] sm:[grid-column:1/var(--end)]" />
       </ul>
-      {/* the plank: one piece under every lot on wide screens */}
-      <div className="absolute inset-x-0 top-44 hidden h-3 bg-ink sm:block" aria-hidden="true" />
     </div>
   );
 }

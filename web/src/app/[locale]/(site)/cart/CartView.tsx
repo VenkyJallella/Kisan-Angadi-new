@@ -123,7 +123,7 @@ export function CartView({ all }: { all: ListingWithFarmer[] }) {
             <div className="flex justify-between gap-4"><dt>{t("delivery")}</dt><dd>{t("deliveryAtCheckout")}</dd></div>
             <div className="flex items-baseline justify-between gap-4 border-t-4 border-turmeric pt-3">
               <dt className="font-bold">{t("total")}</dt>
-              <dd className="rate text-5xl text-turmeric">₹{formatRupees(subtotal, locale)}</dd>
+              <dd className="rate text-4xl text-turmeric">₹{formatRupees(subtotal, locale)}</dd>
             </div>
           </dl>
           {hasErrors ? (

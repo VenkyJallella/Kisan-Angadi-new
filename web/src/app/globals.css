@@ -58,15 +58,15 @@ body {
    Type voices (width axis = brand voice)
    ------------------------------------------------------------------ */
 @utility sign {
-  /* Painted signboard: widest, heaviest */
-  font-stretch: 125%;
-  font-weight: 800;
-  line-height: 0.92;
+  /* Painted signboard: wide and heavy, kept short of the widest cut so headings don't shout */
+  font-stretch: 112.5%;
+  font-weight: 750;
+  line-height: 1;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
 @utility sign-light {
-  font-stretch: 125%;
+  font-stretch: 112.5%;
   font-weight: 500;
   line-height: 1;
 }

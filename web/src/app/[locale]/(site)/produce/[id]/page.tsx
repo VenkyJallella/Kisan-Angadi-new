@@ -38,11 +38,11 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
 
   return (
     <>
-      <div className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] gap-10 px-4 py-10 sm:px-8 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-start gap-8 px-4 py-8 sm:px-8 lg:grid-cols-2 lg:gap-14 lg:py-12">
         {/* Photos */}
-        <div className="lg:col-span-7">
-          <PhotoSlot hint={l.photoHint} src={urls[0]} illustrative={!!l.photoCredit} alt={`${pick(l.crop, locale)}, ${l.farmer.name}`} className="aspect-[4/3] w-full border-b-[12px] border-ink" />
-          {l.photoCredit && urls.length ? <p className="mt-2 text-base text-ink-soft">{c("illustrativeLong", { credit: l.photoCredit })}</p> : null}
+        <div className="lg:sticky lg:top-6">
+          <PhotoSlot hint={l.photoHint} src={urls[0]} illustrative={!!l.photoCredit} alt={`${pick(l.crop, locale)}, ${l.farmer.name}`} className="aspect-[4/3] w-full overflow-hidden border border-rule" />
+          {l.photoCredit && urls.length ? <p className="mt-2 text-cap text-ink-soft">{c("illustrativeLong", { credit: l.photoCredit })}</p> : null}
           {photos > 1 ? (
             <ul className="mt-2 grid grid-cols-3 gap-2" aria-label={pick(l.crop, locale)}>
               {Array.from({ length: photos - 1 }).map((_, i) => (
@@ -55,12 +55,12 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
         </div>
 
         {/* The lot */}
-        <div className="lg:col-span-5">
+        <div>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h1 className="sign text-[clamp(1.875rem,3.6vw,3rem)]">{pick(l.crop, locale)}</h1>
+              <h1 className="sign text-[clamp(1.75rem,2.6vw,2.25rem)]">{pick(l.crop, locale)}</h1>
               {otherNames.length ? (
-                <p className="mt-2 text-lg text-ink-soft">
+                <p className="mt-1 text-base text-ink-soft">
                   {otherNames.map((x, i) => (
                     <span key={x} lang={x}>{i ? " / " : ""}{l.crop[x]}</span>
                   ))}
@@ -70,11 +70,11 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
             {l.sample ? <SampleTag className="mt-2 text-ink-soft" /> : null}
           </div>
 
-          <div className="mt-6 border-y-4 border-ink py-4">
-            <Rate price={l.price} unit={l.unit} size="xl" className="text-enamel" unitClassName="text-ink text-lg" />
+          <div className="mt-5 border-y border-rule py-4">
+            <Rate price={l.price} unit={l.unit} size="lg" className="text-enamel" unitClassName="text-ink-soft" />
           </div>
 
-          <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 text-lg">
+          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 text-base sm:grid-cols-3">
             {l.variety ? (
               <div className="col-span-2">
                 <dt className="text-base text-ink-soft">{t("variety")}</dt>
@@ -96,11 +96,11 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
               <dd className="font-semibold">{formatDate(l.harvestedOn, locale, { year: "numeric" })}</dd>
             </div>
           </dl>
-          <p className="mt-4 text-base text-ink-soft">{t("pickup", { district: l.farmer.district })}</p>
+          <p className="mt-4 text-cap text-ink-soft">{t("pickup", { district: l.farmer.district })}</p>
 
-          <div className="mt-8">
+          <div className="mt-6 border-t border-rule pt-6">
             {l.status === "sold_out" ? (
-              <p className="border-l-8 border-chilli py-2 pl-4 text-lg font-semibold">{t("soldOut", { name: l.farmer.name })}</p>
+              <p className="border-l-4 border-chilli py-2 pl-4 text-base font-semibold">{t("soldOut", { name: l.farmer.name })}</p>
             ) : (
               <AddToCart listingId={l.id} unit={l.unit} price={l.price} min={l.minOrder} max={l.quantity} />
             )}
@@ -110,25 +110,25 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
 
       {/* The farmer */}
       <section aria-labelledby="grower" className="bg-enamel text-limewash">
-        <div className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] gap-6 px-4 py-10 sm:px-8 lg:grid-cols-12 lg:items-end">
+        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-10 sm:px-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-5">
-            <p className="text-lg">{t("grownBy")}</p>
-            <h2 id="grower" className="sign mt-1 text-4xl text-turmeric">{l.farmer.name}</h2>
-            <p className="mt-2 text-lg">{[l.farmer.village, l.farmer.mandal, l.farmer.district, l.farmer.state].filter(Boolean).join(", ")}</p>
+            <p className="text-base">{t("grownBy")}</p>
+            <h2 id="grower" className="sign mt-1 text-2xl text-turmeric sm:text-3xl">{l.farmer.name}</h2>
+            <p className="mt-2 text-base">{[l.farmer.village, l.farmer.mandal, l.farmer.district, l.farmer.state].filter(Boolean).join(", ")}</p>
             {l.farmer.verified ? <Verified filled className="mt-3" /> : null}
-          </div>
-          <blockquote className="measure text-xl lg:col-span-5">“{pick(l.farmer.story, locale)}”</blockquote>
-          <div className="lg:col-span-2 lg:text-right">
-            <Link href={`/farmers/${l.farmer.id}`} className="inline-grid h-14 place-items-center bg-turmeric px-5 text-lg font-bold text-ink">
+            <Link href={`/farmers/${l.farmer.id}`} className="mt-5 flex min-h-12 w-fit items-center bg-turmeric px-5 py-2 text-base font-bold text-ink">
               {t("visitShop", { name: l.farmer.name })}
             </Link>
           </div>
+          {pick(l.farmer.story, locale)?.trim() ? (
+            <blockquote className="measure text-lg lg:col-span-7 lg:self-center">“{pick(l.farmer.story, locale)}”</blockquote>
+          ) : null}
         </div>
       </section>
 
       {more.length ? (
-        <section aria-labelledby="more" className="mx-auto max-w-[90rem] px-4 py-14 sm:px-8">
-          <h2 id="more" className="mb-6 text-2xl font-bold [font-stretch:110%]">{t("more", { name: l.farmer.name })}</h2>
+        <section aria-labelledby="more" className="mx-auto max-w-6xl px-4 py-12 sm:px-8">
+          <h2 id="more" className="mb-6 text-xl font-bold [font-stretch:110%]">{t("more", { name: l.farmer.name })}</h2>
           <Shelf items={more} />
         </section>
       ) : null}

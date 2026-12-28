@@ -43,7 +43,7 @@ export default async function Home() {
           </div>
 
           <div className="grid grid-cols-[minmax(0,1fr)] gap-8 pt-10 pb-12 sm:pt-14 lg:grid-cols-12 lg:items-end lg:pb-16">
-            <h1 className="sign text-[clamp(2.25rem,5.5vw,4.75rem)] lg:col-span-12">{t("title")}</h1>
+            <h1 className="sign text-[clamp(1.875rem,4.4vw,3.75rem)] lg:col-span-12">{t("title")}</h1>
             <p className="measure text-lg sm:text-xl lg:col-span-6">{t("lede")}</p>
             <SearchBox id="search-home" className="lg:col-span-5 lg:col-start-8" />
           </div>
@@ -89,7 +89,7 @@ export default async function Home() {
         {/* Two doors: buying and selling */}
         <section className="grid grid-cols-[minmax(0,1fr)] border-y-2 border-ink lg:grid-cols-2">
           <div className="px-4 py-12 sm:px-8 lg:py-16 lg:pr-12 lg:pl-[max(2rem,calc((100vw-90rem)/2+2rem))]">
-            <h2 className="sign text-3xl sm:text-4xl">{t("buyTitle")}</h2>
+            <h2 className="sign text-2xl sm:text-3xl">{t("buyTitle")}</h2>
             <ol className="mt-8 space-y-6">
               {buySteps.map((s, i) => (
                 <li key={i} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-3 border-t-2 border-ink pt-4">
@@ -106,7 +106,7 @@ export default async function Home() {
             </Link>
           </div>
           <div className="on-turmeric bg-turmeric px-4 py-12 text-ink sm:px-8 lg:py-16 lg:pl-12">
-            <h2 className="sign text-3xl sm:text-4xl">{t("sellTitle")}</h2>
+            <h2 className="sign text-2xl sm:text-3xl">{t("sellTitle")}</h2>
             <ol className="mt-8 space-y-6">
               {sellSteps.map((s, i) => (
                 <li key={i} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-3 border-t-2 border-ink pt-4">
@@ -140,7 +140,7 @@ export default async function Home() {
             />
           </div> : null}
           <div className={items.length ? "lg:col-span-5 lg:pt-4" : "lg:col-span-7"}>
-            <h2 className="sign text-3xl sm:text-4xl">{t("bulkTitle")}</h2>
+            <h2 className="sign text-2xl sm:text-3xl">{t("bulkTitle")}</h2>
             <p className="measure mt-4 text-lg">{t("bulkBody")}</p>
             <Link href="/bulk" className="mt-6 inline-grid h-14 place-items-center border-2 border-ink px-6 text-lg font-bold hover:bg-ink hover:text-limewash">
               {t("bulkCta")}
@@ -152,7 +152,7 @@ export default async function Home() {
       <section aria-labelledby="strip" className="on-turmeric bg-turmeric text-ink">
         <div className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] gap-6 px-4 py-10 sm:px-8 md:grid-cols-[1fr_auto] md:items-center">
           <div>
-            <h2 id="strip" className="sign text-3xl sm:text-4xl">{t("stripTitle")}</h2>
+            <h2 id="strip" className="sign text-2xl sm:text-3xl">{t("stripTitle")}</h2>
             <p className="measure mt-3 text-lg">{t("stripBody")}</p>
           </div>
           <Link href="/farmer/register" className="grid h-14 place-items-center bg-ink px-6 text-lg font-bold text-limewash">

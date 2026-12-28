@@ -6,7 +6,7 @@ const sizes = {
   sm: "text-2xl",
   md: "text-3xl",
   lg: "text-4xl",
-  xl: "text-5xl sm:text-6xl",
+  xl: "text-4xl sm:text-5xl",
 } as const;
 
 /** A rate-board price: condensed numerals, and the unit is always shown. */

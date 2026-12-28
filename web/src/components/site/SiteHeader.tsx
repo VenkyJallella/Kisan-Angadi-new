@@ -16,11 +16,11 @@ export function SiteHeader() {
         <Link href="/" className="sign py-3 text-xl text-turmeric">
           {t("brand")}
         </Link>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 xl:order-3">
           <LangSwitch className="hidden sm:flex" />
           <CartLink />
         </div>
-        <NavLinks className="order-3 -mx-2 w-full border-t-2 border-limewash/25 lg:order-none lg:mx-0 lg:w-auto lg:border-0" />
+        <NavLinks className="order-3 -mx-2 w-full border-t-2 border-limewash/25 xl:order-2 xl:mx-0 xl:ml-auto xl:w-auto xl:border-0" />
         <LangSwitch className="order-4 -mx-2 w-full border-t-2 border-limewash/25 sm:hidden" />
       </div>
     </header>
