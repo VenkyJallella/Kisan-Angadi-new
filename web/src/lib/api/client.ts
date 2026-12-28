@@ -24,10 +24,10 @@ import type {
   Session,
   Unit,
 } from "../types";
-import { photoUrl } from "./format";
+import { photoUrl, type PublicSettings } from "./format";
 import { ApiError, OfflineError, ValidationError, request } from "./http";
 import { getSession, setSession } from "./session";
-import { invalidate, resetResources } from "./store";
+import { invalidate, resetResources, useResource } from "./store";
 
 export { ApiError, OfflineError, ValidationError } from "./http";
 
@@ -50,6 +50,11 @@ async function write<T>(path: string, method: "POST" | "PATCH", body?: unknown):
 }
 
 /* ---------------- Sign-in ---------------- */
+
+/** Whether sign-in codes are texted, so screens only mention the development code when it applies. */
+export function useSmsLive(): boolean | undefined {
+  return useResource("settings", () => request<PublicSettings>("/settings")).data?.smsLive;
+}
 
 export async function sendOtp(phone: string) {
   if (!PHONE_RE.test(phone)) throw new ValidationError("phone");

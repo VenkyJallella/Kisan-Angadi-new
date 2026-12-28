@@ -561,6 +561,8 @@
       "sendCode": "Send code",
       "otpQ": "Enter the code we sent to {phone}",
       "otpHelp": "Mocked: use 123456.",
+      "otpSent": "We've sent a 6-digit code by SMS. It works for 10 minutes.",
+      "smsFailed": "We couldn't send the code by SMS. Try again in a minute, or call us.",
       "verify": "Verify",
       "resend": "Send the code again",
       "otpWrong": "That code isn't right. Check the SMS and try again.",

@@ -17,13 +17,21 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:3000", "http://localhost:3100"]
 
     # OTP. "console" logs the code instead of sending an SMS and accepts `dev_otp`;
-    # it is refused when env=prod. Plug a real SMS gateway in app/sms.py.
-    otp_provider: Literal["console", "sms"] = "console"
+    # it is refused when env=prod. "fast2sms" sends a real SMS (app/sms.py).
+    otp_provider: Literal["console", "fast2sms"] = "console"
     dev_otp: str = "123456"
     otp_ttl_minutes: int = 10
     otp_max_attempts: int = 5
     otp_max_sends_per_hour: int = 5
     session_days: int = 30
+
+    # Fast2SMS. route "otp": their OTP API (needs website verification in the Fast2SMS panel and an OTP
+    # template id). route "dlt": a DLT-approved sender id and template, with the code as its one variable.
+    fast2sms_api_key: str = ""
+    fast2sms_route: Literal["otp", "dlt"] = "otp"
+    fast2sms_otp_id: str = ""  # OTP API template id
+    fast2sms_sender_id: str = ""  # DLT route
+    fast2sms_template_id: str = ""  # DLT route: the approved message id
 
     # Business rules the company has not fixed yet. Shown as [PLACEHOLDERS] in the UI.
     commission_percent: float = 5.0  # platform commission on each sale, in percent

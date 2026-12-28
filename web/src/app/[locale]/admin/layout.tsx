@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
         </div>
         <AdminNav />
         <p className="hidden px-5 py-6 text-cap text-limewash/70 lg:block">
-          Changes here are saved to the API. In development the sign-in code is mocked (123456) and payouts move no money.
+          Changes here are saved straight away. Payouts are recorded here; the money itself is sent from the bank.
         </p>
         <StaffSignOut />
       </aside>

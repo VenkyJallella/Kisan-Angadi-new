@@ -41,8 +41,10 @@ Marketplace for **Kisan Angadi Farmer Producer Company Limited**: member farmers
 - `src/proxy.ts` (Next 16's name for middleware) handles locale redirects.
 
 ## Rules
-- Sample records are labelled "Sample data" in the UI. Only sign-in is still mocked (code 123456, no SMS provider yet),
-  so sign-in, the farmer app, staff console, registration and uploads sit behind the site password (deploy/Caddyfile).
+- Sample records are labelled "Sample data" in the UI. Sign-in codes go out by SMS through Fast2SMS (`api/app/sms.py`)
+  once `KA_OTP_PROVIDER=fast2sms` and the key are set; until then the code is mocked (123456), so sign-in, the farmer
+  app, staff console, registration and uploads sit behind the site password (deploy/Caddyfile). `/settings` reports
+  `smsLive`, and the sign-in screens only mention 123456 when it is false.
 - Payments are real: Razorpay only, no COD (`api/app/payments.py`). Unpaid orders hold stock 30 min, farmers see only
   paid orders, declines and cancels refund automatically. Uploads are stored under `KA_UPLOAD_DIR`; photos are public,
   documents staff/owner only. New DB columns need a server_default (`add_missing_columns` in `api/app/db.py`).

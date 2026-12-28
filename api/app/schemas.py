@@ -102,6 +102,7 @@ class PublicSettingsOut(Model):
     commission_percent: float
     payout_days: int
     payment_hold_minutes: int
+    sms_live: bool = False  # sign-in codes go out by SMS (otherwise the development code works)
 
 
 class ListingOut(Model):

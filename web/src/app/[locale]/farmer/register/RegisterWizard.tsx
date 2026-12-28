@@ -12,6 +12,7 @@ import {
   sendOtp,
   submitRegistration,
   uploadFile,
+  useSmsLive,
   verifyOtp,
   type RegistrationDraft,
 } from "@/lib/api/client";
@@ -50,6 +51,7 @@ function Wizard({ crops }: { crops: Crop[] }) {
   const [member, setMember] = useState(false);
   const errorText = useErrorText();
   const [uploadingDoc, setUploadingDoc] = useState<string | null>(null);
+  const smsLive = useSmsLive();
   const [gps, setGps] = useState<"" | "busy" | "denied" | "failed">("");
 
   async function useFarmLocation() {
@@ -181,7 +183,7 @@ function Wizard({ crops }: { crops: Crop[] }) {
   };
   const helps: Partial<Record<(typeof STEPS)[number], React.ReactNode>> = {
     phone: t("phoneHelp"),
-    otp: <span className="border-l-4 border-ink bg-slot px-2 font-semibold">{t("otpHelp")}</span>,
+    otp: smsLive ? t("otpSent") : <span className="border-l-4 border-ink bg-slot px-2 font-semibold">{t("otpHelp")}</span>,
     name: t("nameHelp"),
     crops: t("cropsHelp"),
     docs: t("docsHelp"),

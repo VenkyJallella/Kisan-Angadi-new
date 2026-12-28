@@ -3,7 +3,7 @@
 import { createContext, useContext, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { fetchMe, sendOtp, signOut, verifyOtp } from "@/lib/api/client";
+import { fetchMe, sendOtp, signOut, useSmsLive, verifyOtp } from "@/lib/api/client";
 import { useSession } from "@/lib/api/session";
 import { useResource } from "@/lib/api/store";
 import { useHydrated } from "@/lib/api/useHydrated";
@@ -65,6 +65,7 @@ export function FarmerGate({ children }: { children: React.ReactNode }) {
 function PhoneSignIn() {
   const t = useTranslations("farmer.signIn");
   const r = useTranslations("farmer.register");
+  const smsLive = useSmsLive();
   const c = useTranslations("common");
   const errorText = useErrorText();
   const [step, setStep] = useState(0);
@@ -99,7 +100,7 @@ function PhoneSignIn() {
         total={2}
         progressLabel={t("title")}
         question={step === 0 ? r("phoneQ") : r("otpQ", { phone })}
-        help={step === 0 ? t("help") : <span className="border-l-4 border-ink bg-slot px-2 font-semibold">{r("otpHelp")}</span>}
+        help={step === 0 ? t("help") : smsLive ? r("otpSent") : <span className="border-l-4 border-ink bg-slot px-2 font-semibold">{r("otpHelp")}</span>}
         onBack={step === 1 ? () => { setStep(0); setCode(""); setError(""); } : undefined}
         backLabel={c("back")}
         action={<BigButton disabled={busy}>{busy ? c("working") : step === 0 ? r("sendCode") : r("verify")}</BigButton>}

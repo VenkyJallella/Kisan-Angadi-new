@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ApiError, OfflineError, sendOtp, signOut, ValidationError, verifyOtp } from "@/lib/api/client";
+import { ApiError, OfflineError, sendOtp, signOut, useSmsLive, ValidationError, verifyOtp } from "@/lib/api/client";
 import { useSession } from "@/lib/api/session";
 import { useHydrated } from "@/lib/api/useHydrated";
 import { ErrorNote } from "@/components/states";
@@ -42,6 +42,7 @@ function StaffSignIn() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const smsLive = useSmsLive();
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -72,7 +73,9 @@ function StaffSignIn() {
         <>
           <label htmlFor="st-code" className="mt-4 block font-semibold">Code sent by SMS</label>
           <input id="st-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className={`${input} rate tracking-[0.3em]`} />
-          <p className="mt-2 border-l-4 border-ink bg-slot px-2 font-semibold">Mocked in development: the code is 123456.</p>
+          <p className="mt-2 border-l-4 border-ink bg-slot px-2 font-semibold">
+            {smsLive ? "We've sent a 6-digit code by SMS." : "Mocked in development: the code is 123456."}
+          </p>
         </>
       ) : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
