@@ -2,13 +2,14 @@
 
 import logging
 import secrets
+import threading
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import models, payments
+from . import mailer, models, payments
 from .config import get_settings
 from .errors import ApiError, not_found
 from .schemas import CheckoutIn, order_total
@@ -148,15 +149,25 @@ def delivery_fee(lines: list[tuple[models.Listing, float]]) -> int:
 
 
 METHODS = {"upi", "card", "netbanking", "wallet", "emi"}
+# The browser and the webhook often report the same payment at the same moment: one at a time.
+_payment_lock = threading.Lock()
 
 
 def record_payment(db: Session, order: models.Order, payment: dict) -> models.Order:
-    """Marks an order paid from a Razorpay payment entity, after checking it is for this order and
-    the full amount. Safe to call twice (browser and webhook both report the same payment)."""
+    """Marks an order paid from a Razorpay payment entity, only once Razorpay says it is captured,
+    for this order, in full and in rupees. Safe to call twice (browser and webhook report the same payment)."""
+    with _payment_lock:
+        db.refresh(order)
+        return _record_payment(db, order, payment)
+
+
+def _record_payment(db: Session, order: models.Order, payment: dict) -> models.Order:
     if order.payment_status in PAID:
         return order
     if payment.get("order_id") != order.rzp_order_id:
         raise ApiError(400, "payment_mismatch", "This payment is for a different order.")
+    if payment.get("currency", "INR") != "INR":
+        raise ApiError(400, "payment_mismatch", "This payment isn't in rupees.")
     amount = round(payment.get("amount", 0) / 100)
     if payment.get("status") == "authorized":
         payment = payments.capture(payment["id"], amount)
@@ -164,14 +175,52 @@ def record_payment(db: Session, order: models.Order, payment: dict) -> models.Or
         raise ApiError(402, "not_paid", "The payment hasn't gone through.")
     order.rzp_payment_id, order.paid_amount = payment["id"], amount
     order.payment = payment.get("method") if payment.get("method") in METHODS else "online"
-    order.payment_status = "paid"
     if amount < _total(order):
-        log.error("Order %s paid %s but totals %s", order.id, amount, _total(order))
+        # Never happens with a Razorpay order of the right amount; if it does, don't ship: give it back.
+        log.error("Order %s paid %s but totals %s: refunding", order.id, amount, _total(order))
+        order.payment_status = "paid"
+        _refund(db, order, amount, "paid less than the order total")
+        for line in order.lines:
+            if line.state != "declined":
+                _restore_stock(line, db)
+        _set_status(order, "cancelled")
+        db.commit()
+        raise ApiError(402, "underpaid", "The amount paid doesn't match the order. It has been refunded.")
+    order.payment_status = "paid"
     if order.status == "cancelled":
         # Paid after the hold ran out and the stock was released: give the money back.
         _refund(db, order, amount, "order expired before payment arrived")
     db.commit()
+    if order.status != "cancelled":
+        notify_paid(db, order)
     return order
+
+
+def notify_paid(db: Session, order: models.Order) -> None:
+    """Emails each farmer in a newly paid order, and the company inbox. Sent in the background."""
+    s = get_settings()
+    notes: list[tuple[str, str, str]] = []
+    by_farmer: dict[str, list[models.OrderLine]] = {}
+    for line in order.lines:
+        by_farmer.setdefault(line.farmer_id, []).append(line)
+    for farmer_id, lines in by_farmer.items():
+        farmer = db.get(models.Farmer, farmer_id)
+        if farmer and farmer.email:
+            what = ", ".join(f"{line.qty:g} {line.unit} {line.crop_name}" for line in lines)
+            notes.append((farmer.email, f"New order {order.id}: {what}",
+                          f"Namaskara {farmer.name},\n\nA buyer has paid for {what} (order {order.id}).\n"
+                          "Please open the farmer app and accept or decline it today: https://kisanangadi.in/farmer"))
+    if s.seed_staff_email:
+        lines_text = "\n".join(
+            f"- {line.qty:g} {line.unit} {line.crop_name} from {line.farmer_name}" for line in order.lines
+        )
+        notes.append((s.seed_staff_email, f"Paid order {order.id}: Rs {order.paid_amount}",
+                      f"Order {order.id} is paid (Rs {order.paid_amount}, delivery Rs {order.delivery_fee}).\n\n"
+                      f"{lines_text}\n\nBuyer: {order.buyer_name}, {order.buyer_phone}\n"
+                      f"Deliver to: {order.deliver_to}\n\n"
+                      "https://kisanangadi.in/admin/orders"))
+    for to, subject, body in notes:
+        threading.Thread(target=mailer.send_notice, args=(to, subject, body), daemon=True).start()
 
 
 def expire_unpaid(db: Session) -> int:

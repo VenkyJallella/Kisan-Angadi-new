@@ -7,6 +7,7 @@ import { localeNames, routing, type AppLocale } from "@/i18n/routing";
 import {
   ApiError,
   clearRegistration,
+  fetchMe,
   loadRegistration,
   saveRegistration,
   sendOtp,
@@ -49,6 +50,8 @@ function Wizard({ crops }: { crops: Crop[] }) {
   const [otp, setOtp] = useState("");
   const [appId, setAppId] = useState(d.applicationId ?? "");
   const [member, setMember] = useState(false);
+  // An application from this email is already with staff: its number.
+  const [applied, setApplied] = useState("");
   const errorText = useErrorText();
   const [uploadingDoc, setUploadingDoc] = useState<string | null>(null);
   const codesLive = useCodesLive();
@@ -105,6 +108,8 @@ function Wizard({ crops }: { crops: Crop[] }) {
           {
             const session = await verifyOtp(d.email ?? "", otp);
             if (session.role !== "applicant") return setMember(true);
+            const me = await fetchMe();
+            if (me.applicationStatus === "waiting") return setApplied(me.applicationId ?? "");
           }
           update({ verified: true, step: step + 1 });
           return;
@@ -144,18 +149,31 @@ function Wizard({ crops }: { crops: Crop[] }) {
         update({ step: 0, verified: false });
         setError(t("signInAgain"));
       } else if (x instanceof ApiError && x.code === "already_member") setMember(true);
+      else if (x instanceof ApiError && x.code === "already_applied") setApplied(x.message.match(/A-\d+/)?.[0] ?? "");
       else setError(errorText(x));
     } finally {
       setBusy(false);
     }
   }
 
-  if (member) {
+  if (member || applied) {
+    // Not a success: this email can't register again. Say why, and what to do instead.
     return (
-      <div className="px-4 py-10">
-        <SuccessPanel title={t("alreadyMember")}>
-          <Link href="/farmer" className="grid h-16 w-full place-items-center bg-turmeric text-xl font-bold text-ink">{t("doneCta")}</Link>
-        </SuccessPanel>
+      <div className="mx-auto max-w-xl px-4 py-10">
+        <div role="alert" className="border-l-8 border-chilli bg-white px-5 py-6">
+          <p className="text-2xl font-bold [font-stretch:105%]">{t("emailTaken")}</p>
+          <p className="measure mt-2 text-farm">{member ? t("alreadyMember") : t("alreadyApplied", { id: applied || "A-…" })}</p>
+          <div className="mt-6 grid gap-3">
+            <Link href="/farmer" className="grid h-14 w-full place-items-center bg-turmeric text-xl font-bold text-ink">{t("doneCta")}</Link>
+            <button
+              type="button"
+              onClick={() => { setMember(false); setApplied(""); setOtp(""); update({ step: 0, verified: false, email: "" }); }}
+              className="h-14 px-2 text-lg font-semibold underline underline-offset-4"
+            >
+              {t("useOtherEmail")}
+            </button>
+          </div>
+        </div>
       </div>
     );
   }

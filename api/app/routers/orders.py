@@ -75,5 +75,10 @@ async def razorpay_webhook(
         if order is None:
             log.warning("Webhook for unknown Razorpay order %s", payment.get("order_id"))
         else:
-            record_payment(db, order, payment)
+            try:
+                record_payment(db, order, payment)
+            except ApiError as e:
+                if e.status >= 500:
+                    raise  # Razorpay unreachable: answer 5xx so Razorpay retries the webhook later
+                log.warning("Webhook for %s not recorded: %s", order.id, e.code)
     return {"ok": True}

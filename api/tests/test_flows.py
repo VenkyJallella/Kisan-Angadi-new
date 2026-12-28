@@ -132,6 +132,9 @@ def test_registration_to_membership(client, staff):
     assert client.post("/v1/applications", json={**reg, "upi": None}, headers=applicant).status_code == 422
     assert client.post("/v1/applications", json={**reg, "pincode": "52220"}, headers=applicant).status_code == 422
     app = client.post("/v1/applications", json=reg, headers=applicant).json()
+    # One application per email while staff are checking it.
+    again = client.post("/v1/applications", json=reg, headers=applicant)
+    assert again.status_code == 409 and again.json()["error"]["code"] == "already_applied"
     assert app["docs"] == {"id": "uploaded", "land": "uploaded", "bank": "missing"}
     assert app["docFiles"] == {"id": id_doc, "land": land_doc}
     # Documents are private: the applicant and staff can open them, nobody else.
@@ -150,3 +153,56 @@ def test_registration_to_membership(client, staff):
     f = me["farmer"]
     assert (f["mandal"], f["lat"], f["lng"]) == ("Tenali", 16.24, 80.64)
     assert client.post("/v1/applications", json=reg, headers=applicant).status_code == 409
+
+
+def test_underpaid_payment_is_refunded_not_marked_paid(client, rzp):
+    r = order(client, ("ragi-gubbi", 10))
+    oid = r.json()["order"]["id"]
+    proof = rzp.pay(r.json()["razorpayOrderId"], amount=100)  # 1 rupee, not 380
+    bad = client.post(f"/v1/orders/{oid}/payment", json=proof)
+    assert bad.status_code == 402 and bad.json()["error"]["code"] == "underpaid"
+    t = client.get(f"/v1/orders/{oid}").json()
+    assert t["status"] == "cancelled" and t["paymentStatus"] == "refunded"
+    assert rzp.refunds[-1][1] == 1
+    assert client.get("/v1/listings/ragi-gubbi").json()["quantity"] == 480  # stock back
+
+
+def test_failed_or_unverified_payment_is_not_success(client, rzp):
+    r = order(client, ("ragi-gubbi", 10))
+    oid = r.json()["order"]["id"]
+    failed = rzp.pay(r.json()["razorpayOrderId"], status="failed")
+    assert client.post(f"/v1/orders/{oid}/payment", json=failed).status_code == 402
+    forged = {**rzp.pay(r.json()["razorpayOrderId"]), "razorpaySignature": "0" * 64}
+    assert client.post(f"/v1/orders/{oid}/payment", json=forged).status_code == 400
+    assert client.get(f"/v1/orders/{oid}").json()["paymentStatus"] == "pending"
+
+
+def test_webhook_for_refused_payment_still_answers_ok(client, rzp):
+    import hashlib
+    import hmac
+    import json
+
+    r = order(client, ("ragi-gubbi", 10))
+    pay_id = rzp.pay(r.json()["razorpayOrderId"], status="failed")["razorpayPaymentId"]
+    body = json.dumps({"event": "payment.captured", "payload": {"payment": {"entity": rzp.payments[pay_id]}}}).encode()
+    sig = hmac.new(b"fake_webhook_secret", body, hashlib.sha256).hexdigest()
+    hook = client.post("/v1/payments/razorpay/webhook", content=body, headers={"x-razorpay-signature": sig})
+    assert hook.status_code == 200
+    assert client.get(f"/v1/orders/{r.json()['order']['id']}").json()["paymentStatus"] == "pending"
+
+
+def test_paid_order_emails_farmer_and_company(client, rzp, monkeypatch):
+    from app import mailer
+
+    sent: list[tuple[str, str]] = []
+    monkeypatch.setattr(mailer, "send_notice", lambda to, subject, body: sent.append((to, subject)))
+    paid_order(client, rzp, ("ragi-gubbi", 10))
+    import time
+
+    for _ in range(50):
+        if len(sent) >= 2:
+            break
+        time.sleep(0.02)
+    to = sorted(t for t, _ in sent)
+    assert to == ["lakshmamma@example.com", "staff@example.com"]
+    assert all("KA-" in s for _, s in sent)

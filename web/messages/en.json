@@ -507,7 +507,10 @@
     "unverifiedBody": "We couldn't confirm the payment for order {id} yet. Don't pay again: if money left your account, the order is confirmed automatically within a few minutes, or the money is refunded. Track the order to see.",
     "payFailed": "The payment didn't go through. No money was taken. Try again or use another method.",
     "payFailedWith": "The payment didn't go through: {reason}",
-    "paymentsOff": "Online payment isn't available right now. Please try again later."
+    "paymentsOff": "Online payment isn't available right now. Please try again later.",
+    "refundedTitle": "Payment refunded",
+    "refundedBody": "The payment for order {id} couldn't be used: it arrived after the 30-minute hold ended, or didn't match the order total. We've refunded it in full. Banks take 5–7 working days to show it. Please order again.",
+    "orderAgain": "Order again"
   },
   "track": {
     "title": "Track an order",
@@ -613,7 +616,10 @@
       "docUploading": "Uploading…",
       "docAdded": "Added",
       "fileType": "Use a photo (JPG, PNG or WebP) or a PDF.",
-      "fileTooBig": "That file is too big. Use one under 10 MB."
+      "fileTooBig": "That file is too big. Use one under 10 MB.",
+      "emailTaken": "This email is already registered",
+      "alreadyApplied": "This email has already applied. Application {id} is with our staff; they will call you within one working day.",
+      "useOtherEmail": "Register with another email"
     },
     "add": {
       "title": "Add produce",

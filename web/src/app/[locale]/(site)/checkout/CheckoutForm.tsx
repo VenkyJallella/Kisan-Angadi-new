@@ -27,7 +27,7 @@ export function CheckoutForm({ all }: { all: ListingWithFarmer[] }) {
   const [v, setV] = useState<CheckoutDetails>({ name: "", phone: "", delivery: "doorstep", address: "" });
   const [err, setErr] = useState<Record<string, string>>({});
   const [state, setState] = useState<
-    "idle" | "placing" | "paying" | "unpaid" | "payFailed" | "unverified" | "failed" | "offline" | "changed" | "down" | "paymentsOff"
+    "idle" | "placing" | "paying" | "unpaid" | "payFailed" | "unverified" | "refunded" | "failed" | "offline" | "changed" | "down" | "paymentsOff"
   >("idle");
   const [placed, setPlaced] = useState<Order | null>(null);
   // An order waiting for payment: the stock is held, so paying again reuses it instead of ordering twice.
@@ -50,17 +50,29 @@ export function CheckoutForm({ all }: { all: ListingWithFarmer[] }) {
   if (pending && state !== "paying") {
     return (
       <div className="mt-8 max-w-3xl space-y-4">
-        <h2 className="text-3xl font-bold [font-stretch:110%]">{state === "unverified" ? t("unverifiedTitle") : t("unpaidTitle")}</h2>
+        <h2 className="text-3xl font-bold [font-stretch:110%]">
+          {state === "refunded" ? t("refundedTitle") : state === "unverified" ? t("unverifiedTitle") : t("unpaidTitle")}
+        </h2>
         <p className="measure text-lg">
-          {state === "unverified" ? t("unverifiedBody", { id: pending.order.id }) : t("unpaidBody", { id: pending.order.id })}
+          {state === "refunded"
+            ? t("refundedBody", { id: pending.order.id })
+            : state === "unverified"
+              ? t("unverifiedBody", { id: pending.order.id })
+              : t("unpaidBody", { id: pending.order.id })}
         </p>
         {state === "payFailed" ? <ErrorNote>{payError ? t("payFailedWith", { reason: payError }) : t("payFailed")}</ErrorNote> : null}
         {state === "down" ? <ErrorNote>{c("apiDown")}</ErrorNote> : null}
         {state === "offline" ? <ErrorNote>{c("offlineAction")}</ErrorNote> : null}
         <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={() => startPayment(pending)} className="h-14 bg-turmeric px-6 text-lg font-bold text-ink">
-            {t("payNow", { total: formatRupees(pending.amount / 100, locale) })}
-          </button>
+          {state === "refunded" ? (
+            <button type="button" onClick={() => { setPending(null); setState("idle"); }} className="h-14 bg-turmeric px-6 text-lg font-bold text-ink">
+              {t("orderAgain")}
+            </button>
+          ) : state === "unverified" ? null : (
+            <button type="button" onClick={() => startPayment(pending)} className="h-14 bg-turmeric px-6 text-lg font-bold text-ink">
+              {t("payNow", { total: formatRupees(pending.amount / 100, locale) })}
+            </button>
+          )}
           <Link href={`/orders/track?id=${pending.order.id}`} className="grid h-14 place-items-center border-2 border-ink px-6 text-lg font-bold">{t("track")}</Link>
         </div>
       </div>
@@ -120,12 +132,17 @@ export function CheckoutForm({ all }: { all: ListingWithFarmer[] }) {
     }
     try {
       const order = await confirmPayment(start.order.id, result.proof);
-      clear();
-      setPending(null);
-      setPlaced(order);
-    } catch {
+      if (order.paymentStatus === "paid") {
+        clear();
+        setPending(null);
+        setPlaced(order);
+      } else {
+        // Paid after the hold ran out: the server refunded it. Never show this as a success.
+        setState(order.paymentStatus === "refunded" || order.paymentStatus === "partially_refunded" ? "refunded" : "unverified");
+      }
+    } catch (x) {
       // Money may have moved. The webhook or the 30-minute check will still match it, or refund it.
-      setState("unverified");
+      setState(x instanceof ApiError && x.code === "underpaid" ? "refunded" : "unverified");
     }
     window.scrollTo({ top: 0 });
   }

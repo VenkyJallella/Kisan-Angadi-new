@@ -17,7 +17,8 @@ router = APIRouter(prefix="/applications", tags=["registration"])
 @router.post("", response_model=ApplicationOut, status_code=201)
 def apply(body: RegistrationIn, caller: CallerDep, db: DbDep):
     """Sends a registration for staff verification, for the email that signed in.
-    Re-sending while one is open updates it. Documents are uploaded first (POST /uploads, kind=doc)
+    One open application per email: refused while staff are checking it, updated when they asked
+    for more information. Documents are uploaded first (POST /uploads, kind=doc)
     and passed here by id."""
     if caller.role != "applicant":
         raise ApiError(409, "already_member", "This email already belongs to a member or staff.")
@@ -27,12 +28,15 @@ def apply(body: RegistrationIn, caller: CallerDep, db: DbDep):
     if unknown := [c for c in body.crops if c not in known]:
         raise ApiError(422, "unknown_crop", f"Unknown crops: {', '.join(unknown)}")
 
-    app = db.scalar(
+    open_app = db.scalar(
         select(models.Application).where(
             models.Application.email == caller.email,
             models.Application.status.in_(["waiting", "needs_info"]),
         )
-    ) or models.Application(id=new_id(db, models.Application, "A-", 5), email=caller.email)
+    )
+    if open_app and open_app.status == "waiting":
+        raise ApiError(409, "already_applied", f"This email has already applied ({open_app.id}). Staff will call you.")
+    app = open_app or models.Application(id=new_id(db, models.Application, "A-", 5), email=caller.email)
     app.phone = body.phone
     app.name, app.village, app.district, app.state = body.name, body.village, body.district, body.state
     app.mandal, app.pincode = body.mandal or None, body.pincode

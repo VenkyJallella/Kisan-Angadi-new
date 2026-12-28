@@ -52,3 +52,27 @@ def send_code(email: str, code: str) -> None:
         log.error("Sign-in email to %s failed: %s", mask(email), e)
         raise ApiError(502, "mail_failed", "We couldn't email the code. Try again in a minute.") from e
     log.info("Sign-in code emailed to %s", mask(email))
+
+
+def send_notice(to: str, subject: str, body: str) -> None:
+    """A plain notice (new order and the like). Never raises: a failed notice mustn't fail the order."""
+    s = get_settings()
+    if s.otp_provider == "console" or not (s.smtp_user and s.smtp_password):
+        log.info("Notice to %s not emailed (mail off): %s", mask(to), subject)
+        return
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = f"Kisan Angadi <{s.mail_from or s.smtp_user}>"
+    msg["To"] = to
+    msg["Reply-To"] = s.mail_from or s.smtp_user
+    msg["Date"] = formatdate(usegmt=True)
+    msg["Message-ID"] = make_msgid(domain="kisanangadi.in")
+    msg.set_content(body + "\n\nKisan Angadi Farmer Producer Company Limited\nhttps://kisanangadi.in\n")
+    try:
+        with smtplib.SMTP(s.smtp_host, s.smtp_port, timeout=20) as smtp:
+            smtp.starttls(context=ssl.create_default_context())
+            smtp.login(s.smtp_user, s.smtp_password)
+            smtp.send_message(msg)
+        log.info("Notice emailed to %s: %s", mask(to), subject)
+    except (OSError, smtplib.SMTPException) as e:
+        log.error("Notice to %s failed: %s", mask(to), e)
