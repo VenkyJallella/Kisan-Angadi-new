@@ -30,7 +30,7 @@ export const listingPhotos = (l: Pick<Listing, "photoIds">) => (l.photoIds ?? []
 export const SAMPLE_TODAY = "2026-12-24";
 
 export function approxKg(l: Pick<Listing, "quantity" | "unit">): number {
-  const perUnit: Record<Unit, number> = { kg: 1, quintal: 100, dozen: 1.5, piece: 0.5 };
+  const perUnit: Record<Unit, number> = { kg: 1, quintal: 100, dozen: 1.5, piece: 0.5, litre: 1 };
   return l.quantity * perUnit[l.unit];
 }
 

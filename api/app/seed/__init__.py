@@ -133,6 +133,19 @@ def purge_sample(db: Session) -> int:
     return gone
 
 
+def sync_crops(db: Session) -> None:
+    """Brings the crop list up to date on every start, so new crops reach a database seeded earlier."""
+    for c in json.loads(DATA.read_text(encoding="utf-8"))["crops"]:
+        crop = db.get(models.Crop, c["key"])
+        if crop is None:
+            db.add(models.Crop(key=c["key"], name=c["name"], category=c["category"],
+                               default_unit=c["defaultUnit"], harvest_months=c["harvestMonths"]))
+        else:
+            crop.name, crop.category = c["name"], c["category"]
+            crop.default_unit, crop.harvest_months = c["defaultUnit"], c["harvestMonths"]
+    db.commit()
+
+
 def sync_staff(db: Session) -> None:
     """Makes sure KA_SEED_STAFF_EMAIL is a staff account, on every start (not only the first)."""
     email = (get_settings().seed_staff_email or "").strip().lower()

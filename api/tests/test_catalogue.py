@@ -4,10 +4,27 @@ def test_health(client):
 
 def test_crops_have_all_four_languages(client):
     crops = client.get("/v1/crops").json()
-    assert len(crops) == 17
+    assert len(crops) == 90
+    assert all(set(c["name"]) == {"en", "kn", "hi", "te"} for c in crops)
     ragi = next(c for c in crops if c["key"] == "ragi")
     assert ragi["name"] == {"en": "Ragi", "kn": "ರಾಗಿ", "hi": "रागी", "te": "రాగి"}
     assert ragi["defaultUnit"] == "kg"
+
+
+def test_new_crops_reach_an_older_database(client):
+    from app import models
+    from app.db import SessionLocal
+    from app.seed import sync_crops
+
+    with SessionLocal() as db:
+        db.delete(db.get(models.Crop, "honey"))
+        db.get(models.Crop, "toor").category = "grains"
+        db.commit()
+        sync_crops(db)
+    crops = {c["key"]: c for c in client.get("/v1/crops").json()}
+    assert crops["honey"]["category"] == "pantry"
+    assert crops["toor"]["category"] == "pulses"
+    assert crops["milk"]["defaultUnit"] == "litre"
 
 
 def test_listings_are_live_only_and_camel_case(client):

@@ -14,7 +14,7 @@ import { useResource } from "@/lib/api/store";
 import { staffError } from "@/components/admin/AdminGate";
 import { formatDate, formatRupees, listingPhotos, photoUrl } from "@/lib/api/format";
 import { shrinkImage } from "@/lib/image";
-import type { ListingWithFarmer, Unit } from "@/lib/types";
+import { units, type ListingWithFarmer, type Unit } from "@/lib/types";
 import { ActionButton, Field, Notice, PageHead, Pill, Tabs, input, td, th } from "@/components/admin/ui";
 import { EmptyState, ErrorNote } from "@/components/states";
 import { PhotoSlot } from "@/components/PhotoSlot";
@@ -329,7 +329,7 @@ function LotForm({
           <span className="flex">
             <input id="l-qty" className={`${input} rate`} inputMode="decimal" value={v.quantity} onChange={(e) => set({ quantity: e.target.value.replace(/[^\d.]/g, "") })} />
             <select aria-label="Unit" className="h-12 border-2 border-l-0 border-ink bg-limewash px-2" value={v.unit} onChange={(e) => set({ unit: e.target.value as Unit })}>
-              {(["kg", "quintal", "dozen", "piece"] as const).map((u) => <option key={u}>{u}</option>)}
+              {units.map((u) => <option key={u}>{u}</option>)}
             </select>
           </span>
         </Field>

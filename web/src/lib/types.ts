@@ -1,9 +1,20 @@
 export type Locale = "en" | "kn" | "hi" | "te";
 
-export type Category = "grains" | "vegetables" | "fruit" | "spices";
-export const categories: Category[] = ["grains", "vegetables", "fruit", "spices"];
+export type Category =
+  | "grains"
+  | "pulses"
+  | "oilseeds"
+  | "vegetables"
+  | "greens"
+  | "fruit"
+  | "spices"
+  | "nuts"
+  | "flowers"
+  | "pantry";
+export const categories: Category[] = ["grains", "pulses", "oilseeds", "vegetables", "greens", "fruit", "spices", "nuts", "flowers", "pantry"];
+export const units: Unit[] = ["kg", "quintal", "dozen", "piece", "litre"];
 
-export type Unit = "kg" | "quintal" | "dozen" | "piece";
+export type Unit = "kg" | "quintal" | "dozen" | "piece" | "litre";
 
 /** A string in every launch language. Kannada and Hindi may be missing for farmer-entered text. */
 export type Localized = { en: string; kn?: string; hi?: string; te?: string };

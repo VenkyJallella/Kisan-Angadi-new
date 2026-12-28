@@ -7,7 +7,7 @@ import { ValidationError, createListing, fileUrl, uploadFile } from "@/lib/api/c
 import { shrinkImage } from "@/lib/image";
 import { useHydrated } from "@/lib/api/useHydrated";
 import { formatDate, pick } from "@/lib/api/format";
-import type { Crop, Unit } from "@/lib/types";
+import { units, type Crop, type Unit } from "@/lib/types";
 import { useFarmer } from "@/components/farmer/FarmerGate";
 import { useErrorText } from "@/components/useErrorText";
 import { BigButton, FarmInput, WizardFrame } from "@/components/farmer/Wizard";
@@ -215,7 +215,7 @@ function Wizard({ crops }: { crops: Crop[] }) {
             <fieldset>
               <legend className="mb-2 text-xl font-semibold">{t("unit")}</legend>
               <div className="grid grid-cols-2 gap-2">
-                {(["kg", "quintal", "dozen", "piece"] as Unit[]).map((u) => (
+                {units.map((u) => (
                   <Choice key={u} name="unit" value={u} checked={unit === u} onChange={() => update({ unit: u })}>
                     <span className="text-xl font-bold">{c(`unitName.${u}`)}</span>
                   </Choice>

@@ -49,6 +49,15 @@ export function SiteFooter() {
           <li><Link className="inline-block py-1.5 hover:underline" href="/policies/refunds">{t("refunds")}</Link></li>
           <li><Link className="inline-block py-1.5 hover:underline" href="/policies/shipping">{t("shipping")}</Link></li>
         </ul>
+        <p className="w-full text-limewash/85">
+          {t.rich("credit", {
+            link: (chunks) => (
+              <a className="underline hover:text-turmeric" href="https://www.linkedin.com/in/venky-jallella/" target="_blank" rel="noopener noreferrer">
+                {chunks}
+              </a>
+            ),
+          })}
+        </p>
       </div>
     </footer>
   );

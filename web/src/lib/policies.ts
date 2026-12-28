@@ -1,7 +1,7 @@
 /**
  * Store policies (English only, like most Indian legal pages).
- * DRAFTS: every [BRACKETED] value is a decision the company has not made yet. Have the company's
- * CA or lawyer review the final text. Keep the content true to how the app works.
+ * Have the company's CA or lawyer review the text. Keep the content true to how the app works.
+ * A value still in [BRACKETS] is a decision the company has not made yet.
  */
 
 export type PolicySection = { heading: string; body: (string | string[])[] };
@@ -12,7 +12,7 @@ const COMPANY = "Kisan Angadi Farmer Producer Company Limited (CIN U01611AP2026P
 const CONTACT = [
   "Phone: +91 99635 59936",
   "Email: kisanangadi8@gmail.com",
-  "Office: [OPERATING ADDRESS]",
+  "Office: Endapalli (village), Chintalapudi (mandal), Eluru district, Andhra Pradesh 534460",
   "Hours: Monday to Saturday, 9 am to 6 pm",
 ];
 
@@ -39,7 +39,7 @@ export const policies: Policy[] = [
         heading: "Placing an order",
         body: [
           "When you place an order we send it to each farmer whose produce is in it. Each farmer accepts or declines their part. An order is confirmed only for the lines the farmers accept; you are never charged for a declined line.",
-          "Prices are in Indian rupees and include [TAX POSITION]. Delivery charges, if any, are shown at checkout before you pay. See the shipping and delivery policy.",
+          "Prices are in Indian rupees. Delivery charges, if any, are shown at checkout before you pay. See the shipping and delivery policy.",
           "We may refuse or cancel an order if the produce is no longer available, the price shown was clearly wrong, or the order looks fraudulent. If you have already paid, we refund you in full.",
         ],
       },
@@ -61,7 +61,7 @@ export const policies: Policy[] = [
       {
         heading: "Your account",
         body: [
-          "You sign in with your mobile number and a one-time code. Keep your phone secure. Tell us at once if you think someone else has used your account.",
+          "You sign in with your email address and a one-time code we email to you. Keep your email account secure. Tell us at once if you think someone else has used your account.",
         ],
       },
       {
@@ -73,7 +73,7 @@ export const policies: Policy[] = [
       {
         heading: "Law and disputes",
         body: [
-          "These terms are governed by the laws of India. Courts at [JURISDICTION CITY] have jurisdiction. Please contact us first; most problems are solved with a phone call.",
+          "These terms are governed by the laws of India. Courts at Eluru, Andhra Pradesh, have jurisdiction. Please contact us first; most problems are solved with a phone call.",
         ],
       },
       { heading: "Contact", body: [CONTACT] },
@@ -92,8 +92,8 @@ export const policies: Policy[] = [
         heading: "What we collect",
         body: [
           [
-            "Buyers: your name, mobile number, delivery address and your orders.",
-            "Farmers: your name, mobile number, village, district, state, preferred language, crops, ID and land documents, and the UPI ID or bank account for payouts.",
+            "Buyers: your name, mobile number, delivery address, email address if you give one, and your orders.",
+            "Farmers: your name, email address, mobile number, village, district, state, preferred language, crops, ID and land documents, and the UPI ID or bank account for payouts.",
             "Messages and bulk enquiries you send us, with the contact details you give.",
             "Technical data needed to run the site, such as a sign-in token and your cart, stored in your own browser.",
           ],
@@ -117,7 +117,7 @@ export const policies: Policy[] = [
           [
             "The farmers in your order see your name and the delivery details needed to fulfil it.",
             "Our staff, to check registrations, listings and orders.",
-            "Service providers that work for us: Razorpay for payments, and Hostinger, which hosts this website. When sign-in codes are sent by SMS, the SMS provider receives your mobile number.",
+            "Service providers that work for us: Razorpay for payments, and Hostinger, which hosts this website. Sign-in codes, receipts and order notices are sent through Google's Gmail service, which receives your email address.",
             "Authorities, when the law requires it.",
           ],
           "A farmer's public profile shows their name, village, district and crops. It never shows their phone number, documents or bank details.",
@@ -126,18 +126,18 @@ export const policies: Policy[] = [
       {
         heading: "How long we keep it",
         body: [
-          "We keep order records for [RETENTION PERIOD] for accounting and tax purposes, and other personal data only as long as your account is active or the law requires.",
+          "We keep customer and order records permanently, for accounting, tax and to help with any later question about an order. You can still ask us to correct your data, or to delete data the law does not require us to keep.",
         ],
       },
       {
         heading: "Your choices",
         body: [
-          "You can ask to see, correct or delete your personal data, or withdraw consent, by contacting the grievance officer below. We reply within [RESPONSE DAYS] days.",
+          "You can ask to see, correct or delete your personal data, or withdraw consent, by contacting the grievance officer below. We reply within one working day.",
         ],
       },
       {
         heading: "Grievance officer",
-        body: [["Name: [GRIEVANCE OFFICER NAME]", "Email: kisanangadi8@gmail.com", "Phone: +91 99635 59936", "Office: [OPERATING ADDRESS]"]],
+        body: [["Name: Gopala Krishna Marikanti", "Email: kisanangadi8@gmail.com", "Phone: +91 99635 59936", "Office: Endapalli (village), Chintalapudi (mandal), Eluru district, Andhra Pradesh 534460"]],
       },
     ],
   },
@@ -150,14 +150,14 @@ export const policies: Policy[] = [
         heading: "Cancelling an order",
         body: [
           "You can cancel free of charge until the farmer accepts your order. Call +91 99635 59936 with your order number.",
-          "After the farmer accepts, cancellation is [CANCELLATION AFTER ACCEPTANCE], because the produce may already be harvested or packed for you.",
+          "You can also cancel after the farmer accepts, as long as the order has not gone out for delivery. Call us with your order number and we refund you in full.",
           "If a farmer declines part of your order, that part is cancelled automatically and you are not charged for it.",
         ],
       },
       {
         heading: "Damaged, wrong or missing produce",
         body: [
-          "Check your order when it arrives. If anything is damaged, spoiled, wrong or missing, tell us within [REPORT WINDOW HOURS] hours of delivery, with your order number and a photo.",
+          "Check your order when it arrives. If anything is damaged, spoiled, wrong or missing, tell us within one day (24 hours) of delivery, with your order number and a photo.",
           "After checking, we replace the produce or refund the affected lines. Natural variation in size and colour, and weight differences within the tolerance in our terms, are not grounds for a refund.",
         ],
       },
@@ -184,7 +184,7 @@ export const policies: Policy[] = [
       {
         heading: "How long it takes",
         body: [
-          "Most orders are delivered within [DELIVERY DAYS] days of the farmer accepting them. Produce is harvested or packed after acceptance, so timing can change with weather and season. You can follow every step on the order tracking page.",
+          "Delivery time depends on how far you are from the farm: nearby orders arrive in a few days, and every order is delivered within two weeks of the farmer accepting it. Produce is harvested or packed after acceptance, so timing can change with weather and season. You can follow every step on the order tracking page.",
         ],
       },
       {
@@ -194,8 +194,12 @@ export const policies: Policy[] = [
       {
         heading: "If you are not home",
         body: [
-          "Our delivery partner calls the number on the order. If nobody can receive it, we [MISSED DELIVERY RULE]. Fresh produce cannot wait long, so please keep your phone on.",
+          "Our delivery partner calls the number on the order. If nobody can receive it, we arrange another attempt with you. Fresh produce cannot wait long, so please keep your phone on.",
         ],
+      },
+      {
+        heading: "If we deliver late",
+        body: ["If we miss the delivery time we gave you, we refund 50% of the order's delivery charge. Call or email us with your order number."],
       },
       {
         heading: "Bulk orders",

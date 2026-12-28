@@ -28,19 +28,22 @@
       "kg": "per kg",
       "quintal": "per quintal",
       "dozen": "per dozen",
-      "piece": "per piece"
+      "piece": "per piece",
+      "litre": "per litre"
     },
     "qty": {
       "kg": "{count} kg",
       "quintal": "{count, plural, one {# quintal} other {# quintals}}",
       "dozen": "{count, plural, one {# dozen} other {# dozens}}",
-      "piece": "{count, plural, one {# piece} other {# pieces}}"
+      "piece": "{count, plural, one {# piece} other {# pieces}}",
+      "litre": "{count, plural, one {# litre} other {# litres}}"
     },
     "unitName": {
       "kg": "kg",
       "quintal": "quintal",
       "dozen": "dozen",
-      "piece": "piece"
+      "piece": "piece",
+      "litre": "litre"
     },
     "from": "{qty} from {place}",
     "harvested": "Harvested {date}",
@@ -48,10 +51,16 @@
     "minOrder": "Minimum order {qty}",
     "category": {
       "all": "Everything",
-      "grains": "Grains and pulses",
+      "grains": "Grains and millets",
+      "pulses": "Pulses",
+      "oilseeds": "Oilseeds",
       "vegetables": "Vegetables",
+      "greens": "Leafy greens",
       "fruit": "Fruit",
-      "spices": "Spices"
+      "spices": "Spices",
+      "nuts": "Nuts and plantation crops",
+      "flowers": "Flowers",
+      "pantry": "Honey, jaggery, dairy and oils"
     },
     "months": [
       "January",
@@ -95,7 +104,9 @@
     "apiDown": "The service isn't responding. Try again in a minute.",
     "illustrative": "Illustrative photo",
     "illustrativeLong": "Illustrative photo, not from this lot. {credit}",
-    "deliveryCharge": "Delivery"
+    "deliveryCharge": "Delivery",
+    "cropSearch": "Find a crop",
+    "cropNone": "Nothing matches “{q}”. Call +91 99635 59936 and we will add it."
   },
   "nav": {
     "main": "Main",
@@ -122,7 +133,8 @@
     "terms": "Terms",
     "refunds": "Refunds",
     "preview": "Prices are set by each member farmer.",
-    "shipping": "Shipping"
+    "shipping": "Shipping",
+    "credit": "Developed and maintained by <link>Venky Jallella</link>"
   },
   "shutter": {
     "label": "Kisan Angadi"
@@ -231,7 +243,7 @@
       "A bank passbook page or UPI ID"
     ],
     "costTitle": "What it costs",
-    "cost": "Membership needs one share in the company, at [SHARE VALUE]. The company keeps {commission}% of each sale to run collection centres and delivery. There are no other fees.",
+    "cost": "Membership is free: there is no share to buy. The company keeps {commission}% of each sale to run collection centres and delivery. There are no other fees.",
     "helpTitle": "Can't use a smartphone?",
     "help": "Your village coordinator can register you and list your produce for you. Call +91 99635 59936 and ask for the coordinator near you.",
     "cta": "Register as a farmer",
@@ -291,11 +303,6 @@
         "item": "Toor dal, unpolished",
         "qty": "10 quintals",
         "rate": "₹14,000 per quintal"
-      },
-      {
-        "item": "Freight to Bengaluru",
-        "qty": "1 truck",
-        "rate": "₹[FREIGHT]"
       }
     ],
     "tonne": "tonne"
@@ -336,7 +343,7 @@
       },
       {
         "q": "What does it cost?",
-        "a": "One share at [SHARE VALUE]. You can hold more shares, but every member still has one vote."
+        "a": "Nothing. Membership is free and there is no share to buy. The company keeps a small commission on each sale."
       },
       {
         "q": "What do I get?",

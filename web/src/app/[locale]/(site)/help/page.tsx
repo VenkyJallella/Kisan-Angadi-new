@@ -47,9 +47,9 @@ export default async function HelpPage() {
       <p className="mt-3 text-base text-ink-soft">{t("hours")}</p>
       <dl className="mt-6 grid max-w-2xl grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 border-t-2 border-ink pt-4 text-lg">
         <dt className="font-bold">{t("office")}</dt>
-        <dd>[OPERATING ADDRESS]</dd>
+        <dd>Endapalli (village), Chintalapudi (mandal), Eluru district, Andhra Pradesh 534460</dd>
         <dt className="font-bold">{t("grievance")}</dt>
-        <dd className="[overflow-wrap:anywhere]">[GRIEVANCE OFFICER NAME], <Email address="kisanangadi8@gmail.com" /></dd>
+        <dd className="[overflow-wrap:anywhere]">Gopala Krishna Marikanti, <Email address="kisanangadi8@gmail.com" /></dd>
       </dl>
 
       <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-12">

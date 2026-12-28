@@ -9,8 +9,10 @@ from pydantic.alias_generators import to_camel
 
 from . import models
 
-Category = Literal["grains", "vegetables", "fruit", "spices"]
-Unit = Literal["kg", "quintal", "dozen", "piece"]
+Category = Literal[
+    "grains", "pulses", "oilseeds", "vegetables", "greens", "fruit", "spices", "nuts", "flowers", "pantry"
+]
+Unit = Literal["kg", "quintal", "dozen", "piece", "litre"]
 Locale = Literal["en", "kn", "hi", "te"]
 ListingStatus = Literal["live", "pending", "paused", "sold_out", "rejected"]
 OrderStatus = Literal["placed", "accepted", "packed", "out_for_delivery", "delivered", "cancelled"]

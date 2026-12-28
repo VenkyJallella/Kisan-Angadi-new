@@ -75,7 +75,7 @@
         "hi": "अरहर दाल",
         "te": "కంది పప్పు"
       },
-      "category": "grains",
+      "category": "pulses",
       "defaultUnit": "kg",
       "harvestMonths": [
         12,
@@ -91,7 +91,7 @@
         "hi": "मूंगफली",
         "te": "వేరుశెనగ"
       },
-      "category": "grains",
+      "category": "oilseeds",
       "defaultUnit": "kg",
       "harvestMonths": [
         9,
@@ -311,6 +311,1460 @@
         12,
         1,
         2
+      ]
+    },
+    {
+      "key": "maize",
+      "name": {
+        "en": "Maize",
+        "kn": "ಮೆಕ್ಕೆಜೋಳ",
+        "hi": "मक्का",
+        "te": "మొక్కజొన్న"
+      },
+      "category": "grains",
+      "defaultUnit": "quintal",
+      "harvestMonths": [
+        9,
+        10,
+        11,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "bajra",
+      "name": {
+        "en": "Bajra (pearl millet)",
+        "kn": "ಸಜ್ಜೆ",
+        "hi": "बाजरा",
+        "te": "సజ్జలు"
+      },
+      "category": "grains",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "key": "foxtail-millet",
+      "name": {
+        "en": "Foxtail millet",
+        "kn": "ನವಣೆ",
+        "hi": "कंगनी",
+        "te": "కొర్రలు"
+      },
+      "category": "grains",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "key": "little-millet",
+      "name": {
+        "en": "Little millet",
+        "kn": "ಸಾಮೆ",
+        "hi": "कुटकी",
+        "te": "సామలు"
+      },
+      "category": "grains",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "key": "kodo-millet",
+      "name": {
+        "en": "Kodo millet",
+        "kn": "ಹಾರಕ",
+        "hi": "कोदो",
+        "te": "అరికెలు"
+      },
+      "category": "grains",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "barnyard-millet",
+      "name": {
+        "en": "Barnyard millet",
+        "kn": "ಊದಲು",
+        "hi": "सांवा",
+        "te": "ఊదలు"
+      },
+      "category": "grains",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "key": "moong",
+      "name": {
+        "en": "Green gram (moong)",
+        "kn": "ಹೆಸರು ಕಾಳು",
+        "hi": "मूंग",
+        "te": "పెసలు"
+      },
+      "category": "pulses",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        8,
+        9,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "urad",
+      "name": {
+        "en": "Black gram (urad)",
+        "kn": "ಉದ್ದು",
+        "hi": "उड़द",
+        "te": "మినుములు"
+      },
+      "category": "pulses",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        9,
+        10,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "chana",
+      "name": {
+        "en": "Bengal gram (chana)",
+        "kn": "ಕಡಲೆ",
+        "hi": "चना",
+        "te": "శనగలు"
+      },
+      "category": "pulses",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "key": "horsegram",
+      "name": {
+        "en": "Horse gram",
+        "kn": "ಹುರುಳಿ",
+        "hi": "कुलथी",
+        "te": "ఉలవలు"
+      },
+      "category": "pulses",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        12,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "cowpea",
+      "name": {
+        "en": "Cowpea",
+        "kn": "ಅಲಸಂದೆ",
+        "hi": "लोबिया",
+        "te": "బొబ్బర్లు"
+      },
+      "category": "pulses",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "key": "sesame",
+      "name": {
+        "en": "Sesame",
+        "kn": "ಎಳ್ಳು",
+        "hi": "तिल",
+        "te": "నువ్వులు"
+      },
+      "category": "oilseeds",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        9,
+        10,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "sunflower",
+      "name": {
+        "en": "Sunflower seed",
+        "kn": "ಸೂರ್ಯಕಾಂತಿ",
+        "hi": "सूरजमुखी",
+        "te": "పొద్దుతిరుగుడు"
+      },
+      "category": "oilseeds",
+      "defaultUnit": "quintal",
+      "harvestMonths": [
+        10,
+        11,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "mustard",
+      "name": {
+        "en": "Mustard",
+        "kn": "ಸಾಸಿವೆ",
+        "hi": "सरसों",
+        "te": "ఆవాలు"
+      },
+      "category": "oilseeds",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "key": "castor",
+      "name": {
+        "en": "Castor seed",
+        "kn": "ಹರಳು",
+        "hi": "अरंडी",
+        "te": "ఆముదాలు"
+      },
+      "category": "oilseeds",
+      "defaultUnit": "quintal",
+      "harvestMonths": [
+        12,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "soybean",
+      "name": {
+        "en": "Soybean",
+        "kn": "ಸೋಯಾಬೀನ್",
+        "hi": "सोयाबीन",
+        "te": "సోయాబీన్"
+      },
+      "category": "oilseeds",
+      "defaultUnit": "quintal",
+      "harvestMonths": [
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "key": "brinjal",
+      "name": {
+        "en": "Brinjal",
+        "kn": "ಬದನೆಕಾಯಿ",
+        "hi": "बैंगन",
+        "te": "వంకాయ"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "okra",
+      "name": {
+        "en": "Okra (lady's finger)",
+        "kn": "ಬೆಂಡೆಕಾಯಿ",
+        "hi": "भिंडी",
+        "te": "బెండకాయ"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "drumstick",
+      "name": {
+        "en": "Drumstick",
+        "kn": "ನುಗ್ಗೆಕಾಯಿ",
+        "hi": "सहजन",
+        "te": "మునగకాయ"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "key": "cabbage",
+      "name": {
+        "en": "Cabbage",
+        "kn": "ಎಲೆಕೋಸು",
+        "hi": "पत्तागोभी",
+        "te": "క్యాబేజీ"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "cauliflower",
+      "name": {
+        "en": "Cauliflower",
+        "kn": "ಹೂಕೋಸು",
+        "hi": "फूलगोभी",
+        "te": "కాలీఫ్లవర్"
+      },
+      "category": "vegetables",
+      "defaultUnit": "piece",
+      "harvestMonths": [
+        11,
+        12,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "carrot",
+      "name": {
+        "en": "Carrot",
+        "kn": "ಗಜ್ಜರಿ",
+        "hi": "गाजर",
+        "te": "క్యారెట్"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "cucumber",
+      "name": {
+        "en": "Cucumber",
+        "kn": "ಸೌತೆಕಾಯಿ",
+        "hi": "खीरा",
+        "te": "దోసకాయ"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "key": "bottle-gourd",
+      "name": {
+        "en": "Bottle gourd",
+        "kn": "ಸೋರೆಕಾಯಿ",
+        "hi": "लौकी",
+        "te": "సొరకాయ"
+      },
+      "category": "vegetables",
+      "defaultUnit": "piece",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "bitter-gourd",
+      "name": {
+        "en": "Bitter gourd",
+        "kn": "ಹಾಗಲಕಾಯಿ",
+        "hi": "करेला",
+        "te": "కాకరకాయ"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "ridge-gourd",
+      "name": {
+        "en": "Ridge gourd",
+        "kn": "ಹೀರೆಕಾಯಿ",
+        "hi": "तोरई",
+        "te": "బీరకాయ"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "pumpkin",
+      "name": {
+        "en": "Pumpkin",
+        "kn": "ಕುಂಬಳಕಾಯಿ",
+        "hi": "कद्दू",
+        "te": "గుమ్మడికాయ"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        9,
+        10,
+        11,
+        12,
+        1
+      ]
+    },
+    {
+      "key": "capsicum",
+      "name": {
+        "en": "Capsicum",
+        "kn": "ದೊಣ್ಣೆ ಮೆಣಸಿನಕಾಯಿ",
+        "hi": "शिमला मिर्च",
+        "te": "క్యాప్సికం"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "green-chilli",
+      "name": {
+        "en": "Green chilli",
+        "kn": "ಹಸಿ ಮೆಣಸಿನಕಾಯಿ",
+        "hi": "हरी मिर्च",
+        "te": "పచ్చి మిరపకాయ"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "sweet-potato",
+      "name": {
+        "en": "Sweet potato",
+        "kn": "ಗೆಣಸು",
+        "hi": "शकरकंद",
+        "te": "చిలగడదుంప"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        11,
+        12,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "tapioca",
+      "name": {
+        "en": "Tapioca",
+        "kn": "ಮರಗೆಣಸು",
+        "hi": "टैपिओका",
+        "te": "కర్రపెండలం"
+      },
+      "category": "vegetables",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        12,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "spinach",
+      "name": {
+        "en": "Spinach",
+        "kn": "ಪಾಲಕ್",
+        "hi": "पालक",
+        "te": "పాలకూర"
+      },
+      "category": "greens",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "amaranth",
+      "name": {
+        "en": "Amaranth leaves",
+        "kn": "ದಂಟಿನ ಸೊಪ್ಪು",
+        "hi": "चौलाई",
+        "te": "తోటకూర"
+      },
+      "category": "greens",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "methi",
+      "name": {
+        "en": "Fenugreek leaves (methi)",
+        "kn": "ಮೆಂತ್ಯ ಸೊಪ್ಪು",
+        "hi": "मेथी",
+        "te": "మెంతికూర"
+      },
+      "category": "greens",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "coriander-leaves",
+      "name": {
+        "en": "Coriander leaves",
+        "kn": "ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪು",
+        "hi": "हरा धनिया",
+        "te": "కొత్తిమీర"
+      },
+      "category": "greens",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "curry-leaves",
+      "name": {
+        "en": "Curry leaves",
+        "kn": "ಕರಿಬೇವು",
+        "hi": "करी पत्ता",
+        "te": "కరివేపాకు"
+      },
+      "category": "greens",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "gongura",
+      "name": {
+        "en": "Gongura (sorrel leaves)",
+        "kn": "ಪುಂಡಿ ಸೊಪ್ಪು",
+        "hi": "गोंगुरा",
+        "te": "గోంగూర"
+      },
+      "category": "greens",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "mint",
+      "name": {
+        "en": "Mint",
+        "kn": "ಪುದೀನ",
+        "hi": "पुदीना",
+        "te": "పుదీనా"
+      },
+      "category": "greens",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "papaya",
+      "name": {
+        "en": "Papaya",
+        "kn": "ಪರಂಗಿ",
+        "hi": "पपीता",
+        "te": "బొప్పాయి"
+      },
+      "category": "fruit",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "guava",
+      "name": {
+        "en": "Guava",
+        "kn": "ಸೀಬೆ",
+        "hi": "अमरूद",
+        "te": "జామ"
+      },
+      "category": "fruit",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        1
+      ]
+    },
+    {
+      "key": "sapota",
+      "name": {
+        "en": "Sapota (chikoo)",
+        "kn": "ಸಪೋಟ",
+        "hi": "चीकू",
+        "te": "సపోటా"
+      },
+      "category": "fruit",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        9,
+        10
+      ]
+    },
+    {
+      "key": "watermelon",
+      "name": {
+        "en": "Watermelon",
+        "kn": "ಕಲ್ಲಂಗಡಿ",
+        "hi": "तरबूज",
+        "te": "పుచ్చకాయ"
+      },
+      "category": "fruit",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "key": "muskmelon",
+      "name": {
+        "en": "Muskmelon",
+        "kn": "ಕರಬೂಜ",
+        "hi": "खरबूजा",
+        "te": "కర్బూజ"
+      },
+      "category": "fruit",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "key": "jackfruit",
+      "name": {
+        "en": "Jackfruit",
+        "kn": "ಹಲಸು",
+        "hi": "कटहल",
+        "te": "పనస"
+      },
+      "category": "fruit",
+      "defaultUnit": "piece",
+      "harvestMonths": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "key": "sweet-lime",
+      "name": {
+        "en": "Sweet lime (mosambi)",
+        "kn": "ಮೋಸಂಬಿ",
+        "hi": "मौसमी",
+        "te": "బత్తాయి"
+      },
+      "category": "fruit",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "lemon",
+      "name": {
+        "en": "Lemon",
+        "kn": "ನಿಂಬೆಹಣ್ಣು",
+        "hi": "नींबू",
+        "te": "నిమ్మకాయ"
+      },
+      "category": "fruit",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "grapes",
+      "name": {
+        "en": "Grapes",
+        "kn": "ದ್ರಾಕ್ಷಿ",
+        "hi": "अंगूर",
+        "te": "ద్రాక్ష"
+      },
+      "category": "fruit",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "key": "custard-apple",
+      "name": {
+        "en": "Custard apple",
+        "kn": "ಸೀತಾಫಲ",
+        "hi": "सीताफल",
+        "te": "సీతాఫలం"
+      },
+      "category": "fruit",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "key": "pineapple",
+      "name": {
+        "en": "Pineapple",
+        "kn": "ಅನಾನಸ್",
+        "hi": "अनानास",
+        "te": "అనాస"
+      },
+      "category": "fruit",
+      "defaultUnit": "piece",
+      "harvestMonths": [
+        5,
+        6,
+        7,
+        8,
+        12,
+        1
+      ]
+    },
+    {
+      "key": "jamun",
+      "name": {
+        "en": "Jamun",
+        "kn": "ನೇರಳೆ ಹಣ್ಣು",
+        "hi": "जामुन",
+        "te": "నేరేడు"
+      },
+      "category": "fruit",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "key": "tender-coconut",
+      "name": {
+        "en": "Tender coconut",
+        "kn": "ಎಳನೀರು",
+        "hi": "हरा नारियल",
+        "te": "లేత కొబ్బరి"
+      },
+      "category": "fruit",
+      "defaultUnit": "piece",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "ginger",
+      "name": {
+        "en": "Ginger",
+        "kn": "ಶುಂಠಿ",
+        "hi": "अदरक",
+        "te": "అల్లం"
+      },
+      "category": "spices",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        12,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "garlic",
+      "name": {
+        "en": "Garlic",
+        "kn": "ಬೆಳ್ಳುಳ್ಳಿ",
+        "hi": "लहसुन",
+        "te": "వెల్లుల్లి"
+      },
+      "category": "spices",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "key": "cardamom",
+      "name": {
+        "en": "Cardamom",
+        "kn": "ಏಲಕ್ಕಿ",
+        "hi": "इलायची",
+        "te": "యాలకులు"
+      },
+      "category": "spices",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        1
+      ]
+    },
+    {
+      "key": "coriander-seed",
+      "name": {
+        "en": "Coriander seed",
+        "kn": "ಕೊತ್ತಂಬರಿ ಬೀಜ",
+        "hi": "धनिया बीज",
+        "te": "ధనియాలు"
+      },
+      "category": "spices",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "key": "tamarind",
+      "name": {
+        "en": "Tamarind",
+        "kn": "ಹುಣಸೆಹಣ್ಣು",
+        "hi": "इमली",
+        "te": "చింతపండు"
+      },
+      "category": "spices",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "key": "cashew",
+      "name": {
+        "en": "Cashew",
+        "kn": "ಗೋಡಂಬಿ",
+        "hi": "काजू",
+        "te": "జీడిపప్పు"
+      },
+      "category": "nuts",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "key": "arecanut",
+      "name": {
+        "en": "Areca nut",
+        "kn": "ಅಡಿಕೆ",
+        "hi": "सुपारी",
+        "te": "వక్క"
+      },
+      "category": "nuts",
+      "defaultUnit": "quintal",
+      "harvestMonths": [
+        11,
+        12,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "coffee",
+      "name": {
+        "en": "Coffee beans",
+        "kn": "ಕಾಫಿ ಬೀಜ",
+        "hi": "कॉफ़ी बीज",
+        "te": "కాఫీ గింజలు"
+      },
+      "category": "nuts",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        11,
+        12,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "copra",
+      "name": {
+        "en": "Copra (dry coconut)",
+        "kn": "ಕೊಬ್ಬರಿ",
+        "hi": "खोपरा",
+        "te": "ఎండు కొబ్బరి"
+      },
+      "category": "nuts",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "marigold",
+      "name": {
+        "en": "Marigold",
+        "kn": "ಚೆಂಡು ಹೂ",
+        "hi": "गेंदा",
+        "te": "బంతి పూలు"
+      },
+      "category": "flowers",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        9,
+        10,
+        11,
+        12,
+        1
+      ]
+    },
+    {
+      "key": "jasmine",
+      "name": {
+        "en": "Jasmine",
+        "kn": "ಮಲ್ಲಿಗೆ",
+        "hi": "मोगरा",
+        "te": "మల్లెపూలు"
+      },
+      "category": "flowers",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "key": "rose",
+      "name": {
+        "en": "Rose",
+        "kn": "ಗುಲಾಬಿ",
+        "hi": "गुलाब",
+        "te": "గులాబీ"
+      },
+      "category": "flowers",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "chrysanthemum",
+      "name": {
+        "en": "Chrysanthemum",
+        "kn": "ಸೇವಂತಿಗೆ",
+        "hi": "गुलदाउदी",
+        "te": "చామంతి"
+      },
+      "category": "flowers",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        9,
+        10,
+        11,
+        12,
+        1
+      ]
+    },
+    {
+      "key": "crossandra",
+      "name": {
+        "en": "Crossandra (kanakambaram)",
+        "kn": "ಕನಕಾಂಬರ",
+        "hi": "अबोली",
+        "te": "కనకాంబరం"
+      },
+      "category": "flowers",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "tuberose",
+      "name": {
+        "en": "Tuberose",
+        "kn": "ಸುಗಂಧರಾಜ",
+        "hi": "रजनीगंधा",
+        "te": "లిల్లీ పూలు"
+      },
+      "category": "flowers",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "honey",
+      "name": {
+        "en": "Honey",
+        "kn": "ಜೇನುತುಪ್ಪ",
+        "hi": "शहद",
+        "te": "తేనె"
+      },
+      "category": "pantry",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        3,
+        4,
+        5,
+        6,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "jaggery",
+      "name": {
+        "en": "Jaggery",
+        "kn": "ಬೆಲ್ಲ",
+        "hi": "गुड़",
+        "te": "బెల్లం"
+      },
+      "category": "pantry",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        12,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "key": "milk",
+      "name": {
+        "en": "Milk",
+        "kn": "ಹಾಲು",
+        "hi": "दूध",
+        "te": "పాలు"
+      },
+      "category": "pantry",
+      "defaultUnit": "litre",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "ghee",
+      "name": {
+        "en": "Ghee",
+        "kn": "ತುಪ್ಪ",
+        "hi": "घी",
+        "te": "నెయ్యి"
+      },
+      "category": "pantry",
+      "defaultUnit": "kg",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "groundnut-oil",
+      "name": {
+        "en": "Groundnut oil (cold-pressed)",
+        "kn": "ಕಡಲೆಕಾಯಿ ಎಣ್ಣೆ",
+        "hi": "मूंगफली तेल",
+        "te": "వేరుశనగ నూనె"
+      },
+      "category": "pantry",
+      "defaultUnit": "litre",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "coconut-oil",
+      "name": {
+        "en": "Coconut oil (cold-pressed)",
+        "kn": "ತೆಂಗಿನ ಎಣ್ಣೆ",
+        "hi": "नारियल तेल",
+        "te": "కొబ్బరి నూనె"
+      },
+      "category": "pantry",
+      "defaultUnit": "litre",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "key": "sesame-oil",
+      "name": {
+        "en": "Sesame oil (cold-pressed)",
+        "kn": "ಎಳ್ಳೆಣ್ಣೆ",
+        "hi": "तिल का तेल",
+        "te": "నువ్వుల నూనె"
+      },
+      "category": "pantry",
+      "defaultUnit": "litre",
+      "harvestMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
       ]
     }
   ],

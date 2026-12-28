@@ -15,7 +15,7 @@ from .errors import ApiError, not_found
 from .schemas import CheckoutIn, order_total
 from .security import now
 
-KG_PER_UNIT = {"kg": 1.0, "quintal": 100.0, "dozen": 1.5, "piece": 0.5}  # same as web approxKg
+KG_PER_UNIT = {"kg": 1.0, "quintal": 100.0, "dozen": 1.5, "piece": 0.5, "litre": 1.0}  # same as web approxKg
 ORDER_FLOW = ["placed", "accepted", "packed", "out_for_delivery", "delivered"]
 PAID = ("paid", "partially_refunded", "refunded")  # payment states of an order that was paid
 log = logging.getLogger("kisan_angadi.orders")
