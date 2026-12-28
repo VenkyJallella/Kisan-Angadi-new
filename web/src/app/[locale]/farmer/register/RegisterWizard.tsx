@@ -40,6 +40,7 @@ export function RegisterWizard({ crops }: { crops: Crop[] }) {
 
 function Wizard({ crops }: { crops: Crop[] }) {
   const t = useTranslations("farmer.register");
+  const s = useTranslations("farmer.signIn");
   const c = useTranslations("common");
   const locale = useLocale() as AppLocale;
   const router = useRouter();
@@ -234,6 +235,10 @@ function Wizard({ crops }: { crops: Crop[] }) {
             <label htmlFor="r-email" className="sr-only">{t("emailQ")}</label>
             <FarmInput id="r-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="name@gmail.com" value={d.email ?? ""} onChange={(e) => update({ email: e.target.value.trim() })} {...errProps} />
             {err}
+            <p className="mt-6 text-farm">
+              {s("haveAccount")}{" "}
+              <Link href="/farmer/sign-in" className="inline-flex min-h-12 items-center font-semibold underline underline-offset-4">{s("signIn")}</Link>
+            </p>
           </>
         )}
 
