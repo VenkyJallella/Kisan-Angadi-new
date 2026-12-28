@@ -55,54 +55,65 @@ export function FarmerHome() {
   return (
     <div>
       <div className="flex flex-wrap-reverse items-start justify-between gap-x-3 gap-y-2">
-        <h1 className="min-w-0 text-3xl leading-tight font-bold [font-stretch:105%]">{t("greeting", { name: farmer.name })}</h1>
+        <div className="min-w-0">
+          <h1 className="text-2xl leading-tight font-bold [font-stretch:105%] sm:text-3xl">{t("greeting", { name: farmer.name })}</h1>
+          <p className="mt-1 text-base break-all text-ink-soft">{f("signedInAs", { name: session?.email ?? farmer.name })}</p>
+        </div>
         {farmer.sample ? <SampleTag className="mt-1 shrink-0 text-ink-soft" /> : null}
       </div>
-      <p className="mt-1 text-base text-ink-soft">{f("signedInAs", { name: session?.email ?? farmer.name })}</p>
       {loadError ? <ErrorNote>{errorText(loadError)}</ErrorNote> : null}
 
       {/* Money first: it's what farmers check */}
-      <div className="mt-6 grid grid-cols-2 gap-2">
-        <Link href="/farmer/orders?tab=money" className="bg-enamel p-4 text-limewash">
+      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <Link href="/farmer/orders?tab=money" className="bg-enamel p-4 text-limewash sm:p-5">
           <span className="block text-farm">{t("moneyDue")}</span>
-          <span className="rate mt-1 block text-5xl text-turmeric">₹{formatRupees(due, locale)}</span>
+          <span className="rate mt-2 block text-4xl text-turmeric sm:text-5xl">₹{formatRupees(due, locale)}</span>
         </Link>
-        <Link href="/farmer/orders?tab=money" className="border-2 border-ink p-4">
-          <span className="block text-farm">{t("paidMonth")}</span>
-          <span className="rate mt-1 block text-5xl">₹{formatRupees(paid, locale)}</span>
+        <Link href="/farmer/orders?tab=money" className="border border-rule bg-white p-4 hover:border-ink sm:p-5">
+          <span className="block text-farm text-ink-soft">{t("paidMonth")}</span>
+          <span className="rate mt-2 block text-4xl sm:text-5xl">₹{formatRupees(paid, locale)}</span>
+        </Link>
+        <Link href="/farmer/produce" className="col-span-2 flex items-center justify-between gap-3 border border-rule bg-white p-4 hover:border-ink sm:p-5 lg:col-span-1 lg:block">
+          <span className="block text-farm text-ink-soft">{t("onShelf")}</span>
+          <span className="rate block text-4xl lg:mt-2 lg:text-5xl">{t("lots", { count: live })}</span>
         </Link>
       </div>
 
-      <section aria-labelledby="todo" className="mt-8">
-        <h2 id="todo" className="border-b-4 border-ink pb-2 text-2xl font-bold">{t("todo")}</h2>
+      <section aria-labelledby="todo" className="mt-8 border border-rule bg-white">
+        <h2 id="todo" className="flex items-center justify-between gap-3 border-b border-rule px-4 py-3 text-xl font-bold sm:px-5">
+          {t("todo")}
+          {waiting.length ? <span className="rate grid h-8 min-w-8 place-items-center bg-turmeric px-2 text-xl text-ink">{waiting.length}</span> : null}
+        </h2>
         {shown.length === 0 ? (
-          <p className="mt-4 text-farm text-ink-soft">{t("todoNone")}</p>
+          <p className="px-4 py-6 text-farm text-ink-soft sm:px-5">{t("todoNone")}</p>
         ) : (
-          <ul>
+          <ul className="divide-y divide-rule">
             {shown.map((o) => {
               const mine = o.lines.filter((l) => l.farmerId === farmer.id);
               const note = notice[o.id];
               return (
-                <li key={o.id} className="border-b-2 border-rule py-4">
-                  {mine.map((l) => (
-                    <p key={l.listingId} className="text-xl font-bold">
-                      {t("orderLine", { qty: qty(l.qty, l.unit), crop: lineCropName(l, locale), buyer: o.buyerName })}
-                    </p>
-                  ))}
-                  <p className="stencil text-base text-ink-soft">{o.id}</p>
-                  {note ? (
-                    note.ok ? (
-                      <p role="status" className={`mt-3 border-l-4 pl-3 text-farm font-semibold ${mine.some((l) => l.state === "accepted") ? "border-leaf text-leaf" : "border-ink"}`}>{note.text}</p>
-                    ) : (
-                      <ErrorNote>{note.text}</ErrorNote>
-                    )
-                  ) : null}
+                <li key={o.id} className="px-4 py-4 sm:px-5 lg:flex lg:items-center lg:justify-between lg:gap-6">
+                  <div className="min-w-0">
+                    {mine.map((l) => (
+                      <p key={l.listingId} className="text-xl font-bold">
+                        {t("orderLine", { qty: qty(l.qty, l.unit), crop: lineCropName(l, locale), buyer: o.buyerName })}
+                      </p>
+                    ))}
+                    <p className="stencil mt-1 text-base text-ink-soft">{o.id}</p>
+                    {note ? (
+                      note.ok ? (
+                        <p role="status" className={`mt-3 border-l-4 pl-3 text-farm font-semibold ${mine.some((l) => l.state === "accepted") ? "border-leaf text-leaf" : "border-ink"}`}>{note.text}</p>
+                      ) : (
+                        <ErrorNote>{note.text}</ErrorNote>
+                      )
+                    ) : null}
+                  </div>
                   {!note?.ok ? (
-                    <div className="mt-3 grid grid-cols-2 gap-2">
+                    <div className="mt-3 grid grid-cols-2 gap-2 lg:mt-0 lg:w-80 lg:shrink-0">
                       <button type="button" disabled={busy === o.id} onClick={() => answer(o.id, true)} className="h-14 bg-turmeric text-xl font-bold text-ink disabled:opacity-60">
                         {t("accept")}
                       </button>
-                      <button type="button" disabled={busy === o.id} onClick={() => answer(o.id, false)} className="h-14 border-2 border-ink text-xl font-bold disabled:opacity-60">
+                      <button type="button" disabled={busy === o.id} onClick={() => answer(o.id, false)} className="h-14 border-2 border-ink bg-white text-xl font-bold disabled:opacity-60">
                         {t("decline")}
                       </button>
                     </div>
@@ -114,18 +125,8 @@ export function FarmerHome() {
         )}
       </section>
 
-      <section className="mt-8 flex flex-wrap items-end justify-between gap-4 border-2 border-ink p-4">
-        <div className="min-w-0">
-          <h2 className="text-farm">{t("onShelf")}</h2>
-          <Link href="/farmer/produce" className="rate text-4xl whitespace-nowrap underline underline-offset-4">{t("lots", { count: live })}</Link>
-        </div>
-        <Link href="/farmer/produce/new" className="grid h-14 grow place-items-center bg-turmeric px-5 text-xl font-bold whitespace-nowrap text-ink sm:grow-0">
-          {t("addCta")}
-        </Link>
-      </section>
-
-      <p className="mt-10 text-center">
-        <button type="button" onClick={() => signOut()} className="h-12 px-3 text-farm font-semibold underline underline-offset-4">{s("signOut")}</button>
+      <p className="mt-10 text-center lg:text-left">
+        <button type="button" onClick={() => signOut()} className="h-12 px-3 text-farm font-semibold underline underline-offset-4 lg:px-0">{s("signOut")}</button>
       </p>
     </div>
   );

@@ -167,7 +167,7 @@ function Wizard({ crops }: { crops: Crop[] }) {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={photoUrl ?? fileUrl(d.photoId!)} alt={t("photoAlt")} className={`aspect-[4/3] w-full border-b-[12px] border-ink object-cover ${uploading ? "opacity-60" : ""}`} />
             ) : (
-              <span className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 border-4 border-dashed border-ink bg-slot text-xl font-bold">
+              <span className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 border-2 border-dashed border-enamel bg-slot text-xl font-bold text-enamel hover:bg-rule">
                 <IconCamera />
                 {t("photoQ")}
               </span>

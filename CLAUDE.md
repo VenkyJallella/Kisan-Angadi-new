@@ -12,7 +12,8 @@ Marketplace for **Kisan Angadi Farmer Producer Company Limited**: member farmers
 - `web/src/app/[locale]/`: every route sits under the locale segment.
   - `(home)`: homepage with the shutter. `(site)`: marketing and marketplace pages (sell, bulk, season, about,
     help, browse, produce/[id], farmers/[id], cart, checkout, orders/track).
-  - `farmer/`: farmer app. `(app)` has the bottom tab bar; `register` and `produce/new` are full-screen wizards.
+  - `farmer/`: farmer app. `(app)` has a bottom tab bar on phones and a sidebar from `lg`; `register` and
+    `produce/new` are one-question wizards (a centred card from `sm`). White cards (`bg-white`, `border-rule`) on limewash.
   - `admin/`: staff console (overview, farmer applications, members, listings, orders). English only on purpose.
     Staff add members and lots directly (`/admin/farmers`, `/admin/listings` in the API); a staff lot may be a
     draft with price 0 and can't be approved until price and quantity are set. Stock pictures carry `photoCredit`,

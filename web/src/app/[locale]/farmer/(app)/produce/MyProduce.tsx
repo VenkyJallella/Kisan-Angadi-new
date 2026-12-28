@@ -32,7 +32,12 @@ export function MyProduce() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold [font-stretch:105%]">{t("title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold [font-stretch:105%] sm:text-3xl">{t("title")}</h1>
+        {mine.length ? (
+          <Link href="/farmer/produce/new" className="hidden h-12 items-center bg-turmeric px-5 text-farm font-bold text-ink sm:flex lg:hidden">{t("emptyCta")}</Link>
+        ) : null}
+      </div>
       {mine.length === 0 ? (
         <EmptyState
           className="mt-6"
@@ -40,7 +45,7 @@ export function MyProduce() {
           action={<Link href="/farmer/produce/new" className="grid h-16 place-items-center bg-turmeric text-xl font-bold text-ink">{t("emptyCta")}</Link>}
         />
       ) : (
-        <ul className="mt-6 space-y-4">
+        <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {mine.map((l) => <Row key={l.id} l={l} />)}
         </ul>
       )}
@@ -77,20 +82,23 @@ function Row({ l }: { l: Listing }) {
   const editable = l.status === "live" || l.status === "paused";
 
   return (
-    <li className="border-2 border-ink">
-      <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3 p-3">
-        <PhotoSlot hint={l.photoHint} src={listingPhotos(l)[0]} className="h-24 w-full" hideLabel />
+    <li className="flex flex-col border border-rule bg-white">
+      <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 p-4 md:grid-cols-1 md:gap-3">
+        <div className="relative">
+          <PhotoSlot hint={l.photoHint} src={listingPhotos(l)[0]} illustrative={!!l.photoCredit} className="h-24 w-full md:aspect-[16/9] md:h-auto" hideLabel compact />
+          <span className={`absolute top-0 left-0 hidden px-2 py-0.5 text-base font-semibold md:inline-block ${statusTone[l.status]}`}>{t(`status.${l.status}`)}</span>
+        </div>
         <div className="min-w-0">
-          <span className={`inline-block px-2 py-0.5 text-base font-semibold ${statusTone[l.status]}`}>{t(`status.${l.status}`)}</span>
-          <p className="mt-1 text-2xl leading-tight font-bold">{pick(l.crop, locale)}</p>
-          <Rate price={l.price} unit={l.unit} size="sm" />
-          <p className="text-farm">{t("left")}: {qty(l.quantity, l.unit)}</p>
+          <span className={`inline-block px-2 py-0.5 text-base font-semibold md:hidden ${statusTone[l.status]}`}>{t(`status.${l.status}`)}</span>
+          <p className="mt-1 text-xl leading-tight font-bold md:mt-0">{pick(l.crop, locale)}</p>
+          <Rate price={l.price} unit={l.unit} size="sm" className="mt-1" />
+          <p className="mt-1 text-farm text-ink-soft">{t("left")}: <span className="font-semibold text-ink">{qty(l.quantity, l.unit)}</span></p>
         </div>
       </div>
 
       {editing ? (
         <form
-          className="space-y-4 border-t-2 border-ink p-3"
+          className="mt-auto space-y-4 border-t border-rule p-4"
           onSubmit={(e) => {
             e.preventDefault();
             save({ price, quantity });
@@ -99,32 +107,32 @@ function Row({ l }: { l: Listing }) {
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className="block text-farm font-semibold">{t("price")} (₹ {c(`per.${l.unit}`)})</span>
-              <input type="number" inputMode="numeric" min={1} value={price} onChange={(e) => setPrice(Number(e.target.value))} className="rate mt-1 h-14 w-full border-2 border-ink bg-limewash px-3 text-3xl" />
+              <input type="number" inputMode="numeric" min={1} value={price} onChange={(e) => setPrice(Number(e.target.value))} className="rate mt-1 h-14 w-full border-2 border-ink-soft bg-white px-3 text-2xl focus:border-enamel focus:outline-none" />
             </label>
             <label className="block">
               <span className="block text-farm font-semibold">{t("left")} ({c(`unitName.${l.unit}`)})</span>
-              <input type="number" inputMode="decimal" min={0} value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} className="rate mt-1 h-14 w-full border-2 border-ink bg-limewash px-3 text-3xl" />
+              <input type="number" inputMode="decimal" min={0} value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} className="rate mt-1 h-14 w-full border-2 border-ink-soft bg-white px-3 text-2xl focus:border-enamel focus:outline-none" />
             </label>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button type="submit" disabled={busy} className="h-14 bg-turmeric text-xl font-bold text-ink disabled:opacity-60">{busy ? c("working") : t("saveChanges")}</button>
-            <button type="button" onClick={() => setEditing(false)} className="h-14 border-2 border-ink text-xl font-bold">{c("cancel")}</button>
+            <button type="button" onClick={() => setEditing(false)} className="h-14 border-2 border-ink bg-white text-xl font-bold">{c("cancel")}</button>
           </div>
         </form>
       ) : editable ? (
-        <div className="grid grid-cols-3 border-t-2 border-ink">
-          <button type="button" onClick={() => setEditing(true)} className="min-h-14 px-1 text-farm font-bold">{c("edit")}</button>
-          <button type="button" disabled={busy} onClick={() => save({ status: l.status === "paused" ? "live" : "paused" })} className="min-h-14 border-x-2 border-ink px-1 text-farm font-bold">
+        <div className="mt-auto grid grid-cols-3 divide-x divide-rule border-t border-rule">
+          <button type="button" onClick={() => setEditing(true)} className="min-h-14 px-1 text-farm font-bold text-enamel hover:bg-slot">{c("edit")}</button>
+          <button type="button" disabled={busy} onClick={() => save({ status: l.status === "paused" ? "live" : "paused" })} className="min-h-14 px-1 text-farm font-bold text-enamel hover:bg-slot">
             {l.status === "paused" ? t("resume") : t("pause")}
           </button>
-          <button type="button" disabled={busy} onClick={() => save({ status: "sold_out", quantity: 0 })} className="min-h-14 px-1 text-farm font-bold">
+          <button type="button" disabled={busy} onClick={() => save({ status: "sold_out", quantity: 0 })} className="min-h-14 px-1 text-farm font-bold text-enamel hover:bg-slot">
             {t("soldOut")}
           </button>
         </div>
       ) : null}
 
       {msg ? (
-        <div className="px-3 pb-3">
+        <div className="px-4 pb-4">
           {msg.ok ? <p role="status" className="border-l-4 border-leaf pl-3 text-farm font-semibold text-leaf">{msg.text}</p> : <ErrorNote>{msg.text}</ErrorNote>}
         </div>
       ) : null}
