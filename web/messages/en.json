@@ -603,7 +603,7 @@
       "submit": "Send for verification",
       "submitting": "Sending…",
       "doneTitle": "Sent for verification",
-      "doneBody": "Company staff will check your documents and call you within [VERIFY DAYS] days. Your application number is {id}.",
+      "doneBody": "Company staff will check your documents and call you within one working day. Your application number is {id}.",
       "doneCta": "Go to the farmer app",
       "startOver": "Start again",
       "required": "Answer this to continue.",
